@@ -86,13 +86,12 @@ describe('generate command via bin/run', () => {
       });
 
       then('stderr matches snapshot', () => {
-        // drop the oclif source-map warn — it embeds this machine's absolute worktree path.
-        // it spans several lines and carries ansi escapes, so the cut matches its full text
-        const stderrPortable = asPlainText(
-          result.stderr.replace(
-            /Warning: Could not find source[\s\S]*?compiled source\.\n?/g,
-            '',
-          ),
+        // drop the oclif "could not find source" warn — it embeds this machine's absolute worktree
+        // path, and shows only in some environments. it spans several lines behind oclif's ` ›   `
+        // prefix, so the cut runs on plain text and takes the prefix too: stderr reads the same either way
+        const stderrPortable = asPlainText(result.stderr).replace(
+          /(?: ›\s+)?Warning: Could not find source[\s\S]*?compiled source\.\n?/g,
+          '',
         );
         expect(stderrPortable).toMatchSnapshot();
       });
