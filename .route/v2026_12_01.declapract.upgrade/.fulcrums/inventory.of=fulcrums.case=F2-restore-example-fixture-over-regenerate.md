@@ -24,4 +24,4 @@ the one doubt, a non-import edit in `domain.objects/Price.ts`, is answered: its 
 
 ## verdict
 
-open; awaits human review at route end.
+ruled by the driver, 2026-12-06: **upheld**. the 10% gap closed in 3.1: every one of the 539 fixture diff lines was import-shaped before the restore. since then, unit 287/287 and integration 65/65 passed locally, and every ci shard passed at `34bb52f`, all against the restored fixture. open to the director's review.

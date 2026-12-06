@@ -2,7 +2,7 @@ slug: 'drive-declapract-upgrade-route'
 source: 'peer:human'
 status:
   choice: 'blocked'
-  reason: 'global commit block lifted; tree quota still unset: rhx git.commit.uses set --quant 3'
+  reason: '3.4 reviews done; guard awaits human: rhx route.stone.set --stone 3.4.reflect.cicd.defects --as approved'
 updatedAt: '2026-12-06'
 why:
   ask: 'drive on, fulcrum, and converge'

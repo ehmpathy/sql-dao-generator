@@ -28,4 +28,4 @@ the two readers are in the diff, cited above. the 5% gap: whether the human want
 
 ## verdict
 
-open; awaits human review at route end.
+ruled by the driver, 2026-12-06: **upheld**. both readers of the key are cited above, and only `false` satisfies both. ci on pr #70 confirms the provision side: `github / plan` passed with `false` at `34bb52f`, and `github / apply` skipped (no main push). the 5% gap is a policy question (should the repo stay public); the repo is public and published today, so the default that keeps it so is the right one. open to the director's review.

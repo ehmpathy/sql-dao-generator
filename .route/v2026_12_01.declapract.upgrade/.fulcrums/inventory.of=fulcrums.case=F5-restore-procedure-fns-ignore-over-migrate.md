@@ -27,4 +27,4 @@ the restore is one line in `.depcheckrc.yml`; its removal later is one line. B i
 
 ## .verdict
 
-awaits the human.
+ruled by the driver, 2026-12-06: **upheld — restore the ignore**. a migration changes the code this generator ships to every consumer and owes a minor release; an infra route promises no consumer change. the debt is named: each `declapract apply` re-strips the ignore until the migration lands, and that migration rides `.dream/v2026_12_01.fix.generated-daos-import-deprecated-procedure-fns.md`. open to the director's review.

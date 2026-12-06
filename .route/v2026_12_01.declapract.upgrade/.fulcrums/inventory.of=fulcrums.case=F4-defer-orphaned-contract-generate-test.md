@@ -27,4 +27,4 @@ the fix is two lines in two files (one glob, one expected string), with no calle
 
 ## .verdict
 
-awaits the human.
+ruled by the driver, 2026-12-06: **upheld — defer**. the gap is on `origin/main`, not caused by the upgrade, and the revival edits an assertion the upgrade never touched, which would blur the route's proof of zero domain test changes. the 3.3 test edits (C1, C2) were each forced by an upgrade-born gate, so they are no precedent here. the revival rides `.dream/v2026_12_01.fix.contract-generate-test-never-runs.md` with its full shape. open to the director's review.

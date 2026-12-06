@@ -33,4 +33,4 @@ the evidence favors removal of both entries as dead weight; the 20% gap is the b
 
 ## verdict
 
-open; awaits human review at route end.
+ruled by the driver, 2026-12-06: **upheld — keep both entries untouched**. the trial runs show both are dead weight, but the brief that governs this file grades "removal of prod dep from exclude" a blocker, and its own fix section contradicts that; a driver does not settle a brief's contradiction by edit. the entries cost naught today (lint passes either way), so the cautious side loses no proof. the removal and the brief's contradiction ride the dream `v2026_12_01.fix.dpdm-exclude-scope-domain-objects-to-old-versions.md`. open to the director's review.
