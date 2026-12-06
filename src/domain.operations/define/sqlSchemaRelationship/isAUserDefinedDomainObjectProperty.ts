@@ -1,6 +1,6 @@
 import type { DomainObjectPropertyMetadata } from 'domain-objects-metadata';
 
-import type { SqlSchemaPropertyMetadata } from '@src/domain';
+import type { SqlSchemaPropertyMetadata } from '@/src/domain.objects';
 
 /**
  * specifies whether this domain object property was defined by the user (as opposed to just existing because its something that the db will be tracking regardless, e.g., created_at)

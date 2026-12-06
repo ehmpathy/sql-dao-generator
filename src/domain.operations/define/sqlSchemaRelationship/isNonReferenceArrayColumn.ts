@@ -1,4 +1,4 @@
-import type { SqlSchemaPropertyMetadata } from '@src/domain.objects/SqlSchemaPropertyMetadata';
+import type { SqlSchemaPropertyMetadata } from '@/src/domain.objects/SqlSchemaPropertyMetadata';
 
 /**
  * .what = whether a sql-schema property is a native array column (text[]/numeric[]/enum[]), not a relation

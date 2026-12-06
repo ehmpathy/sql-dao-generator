@@ -1,10 +1,10 @@
 import { snakeCase } from 'change-case';
 import { UnexpectedCodePathError } from 'helpful-errors';
 
-import type { SqlSchemaToDomainObjectRelationship } from '@src/domain.objects/SqlSchemaToDomainObjectRelationship';
-import { UnexpectedCodePathDetectedError } from '@src/domain.operations/UnexpectedCodePathDetectedError';
+import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
+import { isUuidReferenceArrayProperty } from '@/src/domain.operations/define/isUuidReferenceArrayProperty';
+import { UnexpectedCodePathDetectedError } from '@/src/domain.operations/UnexpectedCodePathDetectedError';
 
-import { isUuidReferenceArrayProperty } from '../isUuidReferenceArrayProperty';
 import { isNativeArrayColumnProperty } from './isNativeArrayColumnProperty';
 
 const getMostCommonPrefixRedactedTableNameToken = (input: {

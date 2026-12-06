@@ -1,4 +1,4 @@
-import type { SqlSchemaToDomainObjectRelationship } from '@src/domain.objects/SqlSchemaToDomainObjectRelationship';
+import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
 
 import { getOneCastNameForProperty } from './getOneCastNameForProperty';
 

@@ -1,11 +1,11 @@
 import { given, then, when } from 'test-fns';
 
-import { SqlSchemaPropertyMetadata } from '@src/domain.objects/SqlSchemaPropertyMetadata';
+import { SqlSchemaPropertyMetadata } from '@/src/domain.objects/SqlSchemaPropertyMetadata';
 import {
   SqlSchemaReferenceMetadata,
   SqlSchemaReferenceMethod,
-} from '@src/domain.objects/SqlSchemaReferenceMetadata';
-import { SqlSchemaToDomainObjectRelationship } from '@src/domain.objects/SqlSchemaToDomainObjectRelationship';
+} from '@/src/domain.objects/SqlSchemaReferenceMetadata';
+import { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
 
 import { defineQuerySelectExpressionForSqlSchemaProperty } from './defineQuerySelectExpressionForSqlSchemaProperty';
 import { getOneDbObjectKeyForProperty } from './getOneDbObjectKeyForProperty';

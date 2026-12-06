@@ -1,8 +1,8 @@
 import type { DomainObjectMetadata } from 'domain-objects-metadata';
 import { isPresent } from 'type-fns';
 
-import type { SqlSchemaToDomainObjectRelationship } from '@src/domain';
-import { defineQuerySelectExpressionForSqlSchemaProperty } from '@src/domain.operations/define/databaseAccessObjects/defineQuerySelectExpressionForSqlSchemaProperty';
+import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects';
+import { defineQuerySelectExpressionForSqlSchemaProperty } from '@/src/domain.operations/define/databaseAccessObjects/defineQuerySelectExpressionForSqlSchemaProperty';
 
 export const defineSqlSchemaViewDomainObjectHydrated = ({
   domainObject,

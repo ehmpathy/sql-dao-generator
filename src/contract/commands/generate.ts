@@ -1,7 +1,7 @@
 import { Command, Flags } from '@oclif/core';
 import { resolve as asAbsolutePath } from 'path';
 
-import { generate } from '@src/domain.operations/commands/generate';
+import { generate } from '@/src/domain.operations/commands/generate';
 
 // biome-ignore lint/style/noDefaultExport: oclif commands require default exports
 export default class Generate extends Command {

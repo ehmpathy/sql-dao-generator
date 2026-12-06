@@ -1,4 +1,4 @@
-import { SqlSchemaReferenceMethod } from '@src/domain.objects/SqlSchemaReferenceMetadata';
+import { SqlSchemaReferenceMethod } from '@/src/domain.objects/SqlSchemaReferenceMetadata';
 
 import { isNonReferenceArrayColumn } from './isNonReferenceArrayColumn';
 

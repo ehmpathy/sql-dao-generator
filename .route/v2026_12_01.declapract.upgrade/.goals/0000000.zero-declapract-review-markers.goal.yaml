@@ -1,0 +1,14 @@
+slug: 'zero-declapract-review-markers'
+source: 'peer:human'
+status:
+  choice: 'fulfilled'
+  reason: 'count was 0 before and after; no marker to act on; no pr open'
+why:
+  ask: 'eliminate every @declapract:review marker in this branch; report count before and after'
+  purpose: 'upgrade routes passed with markers left, which then reached review unaddressed'
+  benefit: 'no upgrade tree ships an unaddressed practice marker'
+what:
+  outcome: 'grepsafe finds 0 markers in source, hidden dirs included'
+how:
+  task: 'count markers over every dir incl. hidden; fix or remove each; reseed wrong practices'
+  gate: '0 markers in source; tests green; recheck before the 3.3 push'

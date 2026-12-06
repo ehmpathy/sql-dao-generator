@@ -1,13 +1,13 @@
 import { camelCase, snakeCase } from 'change-case';
 import type { DomainObjectPropertyMetadata } from 'domain-objects-metadata';
 
-import type { SqlSchemaPropertyMetadata } from '@src/domain.objects/SqlSchemaPropertyMetadata';
-import { SqlSchemaReferenceMethod } from '@src/domain.objects/SqlSchemaReferenceMetadata';
-import type { SqlSchemaToDomainObjectRelationship } from '@src/domain.objects/SqlSchemaToDomainObjectRelationship';
-import { asDbObjectKeyForDeclaredRef } from '@src/domain.operations/define/databaseAccessObjects/asDbObjectKeyForDeclaredRef';
-import { getOneDbObjectKeyForProperty } from '@src/domain.operations/define/databaseAccessObjects/getOneDbObjectKeyForProperty';
-import { isAUserDefinedDomainObjectProperty } from '@src/domain.operations/define/sqlSchemaRelationship/isAUserDefinedDomainObjectProperty';
-import { UnexpectedCodePathDetectedError } from '@src/domain.operations/UnexpectedCodePathDetectedError';
+import type { SqlSchemaPropertyMetadata } from '@/src/domain.objects/SqlSchemaPropertyMetadata';
+import { SqlSchemaReferenceMethod } from '@/src/domain.objects/SqlSchemaReferenceMetadata';
+import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
+import { asDbObjectKeyForDeclaredRef } from '@/src/domain.operations/define/databaseAccessObjects/asDbObjectKeyForDeclaredRef';
+import { getOneDbObjectKeyForProperty } from '@/src/domain.operations/define/databaseAccessObjects/getOneDbObjectKeyForProperty';
+import { isAUserDefinedDomainObjectProperty } from '@/src/domain.operations/define/sqlSchemaRelationship/isAUserDefinedDomainObjectProperty';
+import { UnexpectedCodePathDetectedError } from '@/src/domain.operations/UnexpectedCodePathDetectedError';
 
 /**
  * .what = the key a nested property is written under, inside `json_build_object`

@@ -3,7 +3,7 @@ import {
   isPrimitiveArrayProperty,
 } from 'domain-objects-metadata';
 
-import type { SqlSchemaToDomainObjectRelationship } from '@src/domain.objects/SqlSchemaToDomainObjectRelationship';
+import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
 
 import { DAO_CAST_NAME_DATE, DAO_CAST_NAME_NUMBER } from './constants';
 

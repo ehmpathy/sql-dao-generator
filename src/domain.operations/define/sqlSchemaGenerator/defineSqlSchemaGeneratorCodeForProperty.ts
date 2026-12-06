@@ -9,10 +9,9 @@ import {
 import { UnexpectedCodePathError } from 'helpful-errors';
 import { isPresent } from 'type-fns';
 
-import type { SqlSchemaPropertyMetadata } from '@src/domain.objects/SqlSchemaPropertyMetadata';
-import { UserInputError } from '@src/domain.operations/UserInputError';
-
-import { isUuidReferenceArrayProperty } from '../isUuidReferenceArrayProperty';
+import type { SqlSchemaPropertyMetadata } from '@/src/domain.objects/SqlSchemaPropertyMetadata';
+import { isUuidReferenceArrayProperty } from '@/src/domain.operations/define/isUuidReferenceArrayProperty';
+import { UserInputError } from '@/src/domain.operations/UserInputError';
 
 // define the prop.* expression for a scalar primitive type; shared by the solo-property and array-element branches so the two can not drift apart. returns null for non-primitive types (e.g. ENUM), so the caller can continue its branch ladder
 const definePropExpressionForPrimitiveType = (

@@ -3,7 +3,7 @@ import {
   DomainObjectVariant,
 } from 'domain-objects-metadata';
 
-import { UserInputError } from '@src/domain.operations/UserInputError';
+import { UserInputError } from '@/src/domain.operations/UserInputError';
 
 export const assertDomainObjectIsSafeToHaveSqlSchema = ({
   domainObject,

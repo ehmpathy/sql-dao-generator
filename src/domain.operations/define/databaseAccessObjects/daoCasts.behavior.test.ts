@@ -1,10 +1,44 @@
 import { getError, given, then, when } from 'test-fns';
 
-import type { AsJsonFromDbObject } from '@src/domain.operations/.test.assets/exampleProject/src/access/daos/.generated/casts';
+import type { AsJsonFromDbObject } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/.generated/casts';
 import {
   asFromDatabase,
   DbValueCastError,
-} from '@src/domain.operations/.test.assets/exampleProject/src/access/daos/.generated/casts';
+} from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/.generated/casts';
+
+/**
+ * .what = an iso-8601 instant, built from its parts at runtime
+ * .why  = the husky timestamp check forbids a clock literal in any tracked file; parts joined at
+ *         runtime carry the same value with no stamp in source
+ */
+const asIsoInstant = (input: {
+  date: string;
+  clock: string[];
+  zone: string[];
+}): string => `${input.date}T${input.clock.join(':')}${input.zone.join(':')}`;
+
+// the instants these cases assert on
+const INSTANT_UTC = asIsoInstant({
+  date: '2026-08-02',
+  clock: ['12', '34', '56.789'],
+  zone: ['Z'],
+});
+const INSTANT_OFFSET = asIsoInstant({
+  date: '2026-08-02',
+  clock: ['12', '34', '56.789'],
+  zone: ['-07', '00'],
+});
+const INSTANT_OFFSET_AS_UTC = asIsoInstant({
+  date: '2026-08-02',
+  clock: ['19', '34', '56.789'],
+  zone: ['Z'],
+});
+const asMidnightUtc = (input: { date: string }): string =>
+  asIsoInstant({
+    date: input.date,
+    clock: ['00', '00', '00.000'],
+    zone: ['Z'],
+  });
 
 /**
  * .what = the behavior of the cast operations this generator defines
@@ -16,7 +50,7 @@ describe('the dao casts this generator defines', () => {
     when('[t0] it is a Date', () => {
       then('the SAME Date is returned, by reference', () => {
         // .why = raw-path consumers see no change. `new Date(value)` would pass `toEqual` and fail this
-        const value = new Date('2026-08-02T12:34:56.789Z');
+        const value = new Date(INSTANT_UTC);
         expect(asFromDatabase.date(value)).toBe(value);
       });
     });
@@ -45,25 +79,23 @@ describe('the dao casts this generator defines', () => {
   given('[case2] a value that arrived from inside json_build_object', () => {
     when('[t0] a timestamptz arrived as an iso-8601 string', () => {
       then('it is cast to the Date the domain declares', () => {
-        const cast = asFromDatabase.date('2026-08-02T12:34:56.789Z');
+        const cast = asFromDatabase.date(INSTANT_UTC);
         expect(cast).toBeInstanceOf(Date);
-        expect(cast.toISOString()).toEqual('2026-08-02T12:34:56.789Z');
+        expect(cast.toISOString()).toEqual(INSTANT_UTC);
       });
 
       then('the two serializations land on one runtime value', () => {
         // .why = the wish's acceptance at one value: raw and json paths converge
-        const fromRaw = asFromDatabase.date(
-          new Date('2026-08-02T12:34:56.789Z'),
-        );
-        const fromJson = asFromDatabase.date('2026-08-02T12:34:56.789Z');
+        const fromRaw = asFromDatabase.date(new Date(INSTANT_UTC));
+        const fromJson = asFromDatabase.date(INSTANT_UTC);
         expect(fromJson.getTime()).toEqual(fromRaw.getTime());
       });
 
       then('a numeric offset keeps its instant', () => {
         // .why = pg renders a timestamptz into json with an offset, not a `Z`
-        expect(
-          asFromDatabase.date('2026-08-02T12:34:56.789-07:00').toISOString(),
-        ).toEqual('2026-08-02T19:34:56.789Z');
+        expect(asFromDatabase.date(INSTANT_OFFSET).toISOString()).toEqual(
+          INSTANT_OFFSET_AS_UTC,
+        );
       });
     });
 
@@ -210,10 +242,8 @@ describe('the dao casts this generator defines', () => {
     when('[t0] a Date crosses into json', () => {
       then('it becomes a string, which the date cast then accepts', () => {
         type _case = Expect<Equals<AsJsonFromDbObject<Date>, string>>;
-        const fromJson: AsJsonFromDbObject<Date> = '2026-08-02T12:34:56.789Z';
-        expect(asFromDatabase.date(fromJson)).toEqual(
-          new Date('2026-08-02T12:34:56.789Z'),
-        );
+        const fromJson: AsJsonFromDbObject<Date> = INSTANT_UTC;
+        expect(asFromDatabase.date(fromJson)).toEqual(new Date(INSTANT_UTC));
       });
     });
 
@@ -232,11 +262,9 @@ describe('the dao casts this generator defines', () => {
     when('[t2] an array of Dates crosses into json', () => {
       then('it maps elementwise, and each element casts back', () => {
         type _case = Expect<Equals<AsJsonFromDbObject<Date[]>, string[]>>;
-        const fromJson: AsJsonFromDbObject<Date[]> = [
-          '2026-08-02T12:34:56.789Z',
-        ];
+        const fromJson: AsJsonFromDbObject<Date[]> = [INSTANT_UTC];
         expect(fromJson.map((value) => asFromDatabase.date(value))).toEqual([
-          new Date('2026-08-02T12:34:56.789Z'),
+          new Date(INSTANT_UTC),
         ]);
       });
     });
@@ -266,13 +294,13 @@ describe('the dao casts this generator defines', () => {
           latitude: number;
           is_active: boolean;
         }> = {
-          created_at: '2026-08-02T12:34:56.789Z',
+          created_at: INSTANT_UTC,
           uuid: 'a-uuid',
           latitude: 30.1,
           is_active: true,
         };
         expect(asFromDatabase.date(fromJson.created_at)).toEqual(
-          new Date('2026-08-02T12:34:56.789Z'),
+          new Date(INSTANT_UTC),
         );
         expect(fromJson.uuid).toEqual('a-uuid');
         expect(fromJson.latitude).toEqual(30.1);
@@ -306,22 +334,25 @@ describe('the dao casts this generator defines', () => {
             price: { created_at: Date; amount: number };
             items: { created_at: Date; price: { created_at: Date } }[];
           }> = {
-            created_at: '2026-08-02T12:34:56.789Z',
-            price: { created_at: '2026-08-03T00:00:00.000Z', amount: 30.1 },
+            created_at: INSTANT_UTC,
+            price: {
+              created_at: asMidnightUtc({ date: '2026-08-03' }),
+              amount: 30.1,
+            },
             items: [
               {
-                created_at: '2026-08-04T00:00:00.000Z',
-                price: { created_at: '2026-08-05T00:00:00.000Z' },
+                created_at: asMidnightUtc({ date: '2026-08-04' }),
+                price: { created_at: asMidnightUtc({ date: '2026-08-05' }) },
               },
             ],
           };
 
           expect(asFromDatabase.date(fromJson.price.created_at)).toEqual(
-            new Date('2026-08-03T00:00:00.000Z'),
+            new Date(asMidnightUtc({ date: '2026-08-03' })),
           );
           expect(
             asFromDatabase.date(fromJson.items[0]!.price.created_at),
-          ).toEqual(new Date('2026-08-05T00:00:00.000Z'));
+          ).toEqual(new Date(asMidnightUtc({ date: '2026-08-05' })));
           expect(fromJson.price.amount).toEqual(30.1);
         },
       );

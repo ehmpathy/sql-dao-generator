@@ -1,7 +1,7 @@
 import type { DomainObjectMetadata } from 'domain-objects-metadata';
 
-import type { SqlSchemaToDomainObjectRelationship } from '@src/domain.objects/SqlSchemaToDomainObjectRelationship';
-import { UnexpectedCodePathDetectedError } from '@src/domain.operations/UnexpectedCodePathDetectedError';
+import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
+import { UnexpectedCodePathDetectedError } from '@/src/domain.operations/UnexpectedCodePathDetectedError';
 
 import { defineDaoCastsCodeFile } from './defineDaoCastsCodeFile';
 import { defineDaoCodeFilesForDomainObject } from './defineDaoCodeFilesForDomainObject';

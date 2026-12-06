@@ -6,7 +6,7 @@ import {
 import { getError } from 'helpful-errors';
 import { given, then, when } from 'test-fns';
 
-import { SqlSchemaReferenceMethod } from '@src/domain.objects/SqlSchemaReferenceMetadata';
+import { SqlSchemaReferenceMethod } from '@/src/domain.objects/SqlSchemaReferenceMetadata';
 
 import {
   DirectlyNestedNonDomainObjectReferenceForbiddenError,

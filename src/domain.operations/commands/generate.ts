@@ -1,15 +1,15 @@
 import chalk from 'chalk';
 
-import { readConfig } from '@src/domain.operations/config/getConfig/readConfig';
-import { defineDaoCodeFilesForDomainObjects } from '@src/domain.operations/define/databaseAccessObjects/defineDaoCodeFilesForDomainObjects';
-import { defineSqlSchemaControlCodeFilesForDomainObjects } from '@src/domain.operations/define/sqlSchemaControl/defineSqlSchemaControlCodeFilesForDomainObjects';
-import { defineSqlSchemaGeneratorCodeFilesForDomainObjects } from '@src/domain.operations/define/sqlSchemaGenerator/defineSqlSchemaGeneratorCodeFilesForDomainObjects';
-import { defineSqlSchemaRelationshipsForDomainObjects } from '@src/domain.operations/define/sqlSchemaRelationship/defineSqlSchemaRelationshipsForDomainObjects';
-import { runSqlCodeGenerator } from '@src/domain.operations/run/runSqlCodeGenerator';
-import { runSqlSchemaGenerator } from '@src/domain.operations/run/runSqlSchemaGenerator';
-import { saveGeneratedDatabaseAccessObjectCodeFiles } from '@src/domain.operations/save/saveGeneratedDatabaseAccessObjectCodeFiles';
-import { saveGeneratedSqlSchemaControlCodeFiles } from '@src/domain.operations/save/saveGeneratedSqlSchemaControlCodeFiles';
-import { saveGeneratedSqlSchemaGeneratorCodeFiles } from '@src/domain.operations/save/saveGeneratedSqlSchemaGeneratorCodeFiles';
+import { readConfig } from '@/src/domain.operations/config/getConfig/readConfig';
+import { defineDaoCodeFilesForDomainObjects } from '@/src/domain.operations/define/databaseAccessObjects/defineDaoCodeFilesForDomainObjects';
+import { defineSqlSchemaControlCodeFilesForDomainObjects } from '@/src/domain.operations/define/sqlSchemaControl/defineSqlSchemaControlCodeFilesForDomainObjects';
+import { defineSqlSchemaGeneratorCodeFilesForDomainObjects } from '@/src/domain.operations/define/sqlSchemaGenerator/defineSqlSchemaGeneratorCodeFilesForDomainObjects';
+import { defineSqlSchemaRelationshipsForDomainObjects } from '@/src/domain.operations/define/sqlSchemaRelationship/defineSqlSchemaRelationshipsForDomainObjects';
+import { runSqlCodeGenerator } from '@/src/domain.operations/run/runSqlCodeGenerator';
+import { runSqlSchemaGenerator } from '@/src/domain.operations/run/runSqlSchemaGenerator';
+import { saveGeneratedDatabaseAccessObjectCodeFiles } from '@/src/domain.operations/save/saveGeneratedDatabaseAccessObjectCodeFiles';
+import { saveGeneratedSqlSchemaControlCodeFiles } from '@/src/domain.operations/save/saveGeneratedSqlSchemaControlCodeFiles';
+import { saveGeneratedSqlSchemaGeneratorCodeFiles } from '@/src/domain.operations/save/saveGeneratedSqlSchemaGeneratorCodeFiles';
 
 export const generate = async ({ configPath }: { configPath: string }) => {
   // read the declarations from config

@@ -8,9 +8,9 @@ import { getError, given, then, when } from 'test-fns';
 import {
   asFromDatabase,
   DbValueCastError,
-} from '@src/domain.operations/.test.assets/exampleProject/src/access/daos/.generated/casts';
+} from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/.generated/casts';
+import { defineSqlSchemaRelationshipForDomainObject } from '@/src/domain.operations/define/sqlSchemaRelationship/defineSqlSchemaRelationshipForDomainObject';
 
-import { defineSqlSchemaRelationshipForDomainObject } from '../sqlSchemaRelationship/defineSqlSchemaRelationshipForDomainObject';
 import { getOneCastExpressionForProperty } from './getOneCastExpressionForProperty';
 
 /**

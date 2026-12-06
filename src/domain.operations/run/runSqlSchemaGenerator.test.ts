@@ -1,8 +1,8 @@
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import { given, then, when } from 'test-fns';
 
-import { DatabaseLanguage } from '@src/domain.objects/constants';
-import type { GeneratorConfig } from '@src/domain.objects/GeneratorConfig';
+import { DatabaseLanguage } from '@/src/domain.objects/constants';
+import type { GeneratorConfig } from '@/src/domain.objects/GeneratorConfig';
 
 import {
   runSqlSchemaGenerator,

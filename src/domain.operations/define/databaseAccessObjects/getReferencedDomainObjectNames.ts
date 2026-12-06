@@ -4,7 +4,7 @@ import {
 } from 'domain-objects-metadata';
 import { isPresent } from 'type-fns';
 
-import type { SqlSchemaToDomainObjectRelationship } from '@src/domain.objects/SqlSchemaToDomainObjectRelationship';
+import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
 
 export const getReferencedDomainObjectNames = (input: {
   sqlSchemaRelationship: SqlSchemaToDomainObjectRelationship;

@@ -1,7 +1,7 @@
 import type { DomainObjectMetadata } from 'domain-objects-metadata';
 import { isPresent } from 'type-fns';
 
-import { SqlSchemaPropertyMetadata } from '@src/domain.objects/SqlSchemaPropertyMetadata';
+import { SqlSchemaPropertyMetadata } from '@/src/domain.objects/SqlSchemaPropertyMetadata';
 
 export const defineDatabaseGeneratedSqlSchemaPropertiesForDomainObject = ({
   domainObject,

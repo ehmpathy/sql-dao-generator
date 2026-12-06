@@ -5,8 +5,8 @@ import {
 } from 'domain-objects-metadata';
 import { getError, given, then, when } from 'test-fns';
 
-import { createExampleDomainObjectMetadata } from '@src/domain.operations/.test.assets/createExampleDomainObject';
-import { UserInputError } from '@src/domain.operations/UserInputError';
+import { createExampleDomainObjectMetadata } from '@/src/domain.operations/.test.assets/createExampleDomainObject';
+import { UserInputError } from '@/src/domain.operations/UserInputError';
 
 import { defineSqlSchemaRelationshipForDomainObject } from './defineSqlSchemaRelationshipForDomainObject';
 

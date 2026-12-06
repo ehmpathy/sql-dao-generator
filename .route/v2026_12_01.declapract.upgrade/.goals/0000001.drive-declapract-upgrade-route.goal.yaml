@@ -1,0 +1,15 @@
+slug: 'drive-declapract-upgrade-route'
+source: 'peer:human'
+status:
+  choice: 'blocked'
+  reason: 'global commit block lifted; tree quota still unset: rhx git.commit.uses set --quant 3'
+updatedAt: '2026-12-06'
+why:
+  ask: 'drive on, fulcrum, and converge'
+  purpose: 'the upgrade route must reach its end with every stone passed, and fulcrums best-guessed rather than halted on'
+  benefit: 'sql-dao-generator lands on the current declapract practices with tests green'
+what:
+  outcome: 'route .route/v2026_12_01.declapract.upgrade finished; fulcrums F1-F5 itemized for human review'
+how:
+  task: 'drive stones 3.2 to 3.4; watch ci acceptance in 3.3 per seed S1'
+  gate: 'rhx route.drive reports no next stone; ci green incl. acceptance'
