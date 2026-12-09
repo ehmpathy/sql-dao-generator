@@ -1,9 +1,9 @@
 import { existsSync } from 'fs';
 
-import { DatabaseLanguage, GeneratorConfig } from '@src/domain';
-import { UserInputError } from '@src/domain.operations/UserInputError';
-import { readYmlFile } from '@src/utils/fileio/readYmlFile';
-import { getDirOfPath } from '@src/utils/filepaths/getDirOfPath';
+import { DatabaseLanguage, GeneratorConfig } from '@/src/domain.objects';
+import { UserInputError } from '@/src/domain.operations/UserInputError';
+import { readYmlFile } from '@/src/utils/fileio/readYmlFile';
+import { getDirOfPath } from '@/src/utils/filepaths/getDirOfPath';
 
 import { extractDomainObjectMetadatasFromConfigCriteria } from './extractDomainObjectMetadatasFromConfigCriteria';
 import { getAllPathsMatchingGlobs } from './getAllPathsMatchingGlobs';

@@ -1,9 +1,9 @@
 import { camelCase, snakeCase } from 'change-case';
 import type { DomainObjectMetadata } from 'domain-objects-metadata';
 
-import { GeneratedCodeFile } from '@src/domain.objects/GeneratedCodeFile';
-import type { SqlSchemaToDomainObjectRelationship } from '@src/domain.objects/SqlSchemaToDomainObjectRelationship';
-import { UnexpectedCodePathDetectedError } from '@src/domain.operations/UnexpectedCodePathDetectedError';
+import { GeneratedCodeFile } from '@/src/domain.objects/GeneratedCodeFile';
+import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
+import { UnexpectedCodePathDetectedError } from '@/src/domain.operations/UnexpectedCodePathDetectedError';
 
 import { defineSqlSchemaGeneratorCodeForDomainObject } from './defineSqlSchemaGeneratorCodeForDomainObject';
 import { defineSqlSchemaViewDomainObjectHydrated } from './defineSqlSchemaViewDomainObjectHydrated';

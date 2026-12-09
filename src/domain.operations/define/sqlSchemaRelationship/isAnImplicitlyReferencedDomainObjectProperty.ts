@@ -3,7 +3,7 @@ import type { DomainObjectPropertyMetadata } from 'domain-objects-metadata';
 import {
   type SqlSchemaPropertyMetadata,
   SqlSchemaReferenceMethod,
-} from '@src/domain';
+} from '@/src/domain.objects';
 
 import { isAUserDefinedDomainObjectProperty } from './isAUserDefinedDomainObjectProperty';
 

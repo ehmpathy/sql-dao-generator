@@ -1,7 +1,7 @@
 import pg from 'pg';
 import { given, then, when } from 'test-fns';
 
-import { setDbTypeParsers } from '@src/domain.operations/.test.assets/exampleProject/src/access/daos/.generated/casts';
+import { setDbTypeParsers } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/.generated/casts';
 
 import {
   DAO_CAST_IMPL_DATE,

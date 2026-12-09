@@ -5,9 +5,9 @@ import {
   isPrimitiveArrayProperty,
 } from 'domain-objects-metadata';
 
-import { SqlSchemaReferenceMethod } from '@src/domain.objects/SqlSchemaReferenceMetadata';
-import type { SqlSchemaToDomainObjectRelationship } from '@src/domain.objects/SqlSchemaToDomainObjectRelationship';
-import { UnexpectedCodePathDetectedError } from '@src/domain.operations/UnexpectedCodePathDetectedError';
+import { SqlSchemaReferenceMethod } from '@/src/domain.objects/SqlSchemaReferenceMetadata';
+import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
+import { UnexpectedCodePathDetectedError } from '@/src/domain.operations/UnexpectedCodePathDetectedError';
 
 import { getOneCastNameForProperty } from './getOneCastNameForProperty';
 import { getOneDbObjectKeyForProperty } from './getOneDbObjectKeyForProperty';

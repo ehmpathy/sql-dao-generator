@@ -2,9 +2,9 @@ import { camelCase } from 'change-case';
 import type { DomainObjectMetadata } from 'domain-objects-metadata';
 import { isPresent } from 'type-fns';
 
-import { SqlSchemaReferenceMethod } from '@src/domain.objects/SqlSchemaReferenceMetadata';
-import type { SqlSchemaToDomainObjectRelationship } from '@src/domain.objects/SqlSchemaToDomainObjectRelationship';
-import { isNotADatabaseGeneratedProperty } from '@src/domain.operations/define/sqlSchemaRelationship/isNotADatabaseGeneratedProperty';
+import { SqlSchemaReferenceMethod } from '@/src/domain.objects/SqlSchemaReferenceMetadata';
+import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
+import { isNotADatabaseGeneratedProperty } from '@/src/domain.operations/define/sqlSchemaRelationship/isNotADatabaseGeneratedProperty';
 
 import { castDomainObjectNameToDaoName } from './castDomainObjectNameToDaoName';
 import { DAO_CASTS_IMPORT_PATH, DAO_CASTS_NAMESPACE } from './constants';

@@ -5,7 +5,7 @@ import {
 } from 'domain-objects-metadata';
 import { given, then, when } from 'test-fns';
 
-import { defineSqlSchemaRelationshipForDomainObject } from '@src/domain.operations/define/sqlSchemaRelationship/defineSqlSchemaRelationshipForDomainObject';
+import { defineSqlSchemaRelationshipForDomainObject } from '@/src/domain.operations/define/sqlSchemaRelationship/defineSqlSchemaRelationshipForDomainObject';
 
 import {
   defineDaoFindByMethodCodeForDomainObject,

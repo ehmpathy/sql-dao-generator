@@ -5,8 +5,8 @@ import {
 } from 'domain-objects-metadata';
 import { isPresent } from 'type-fns';
 
-import { GeneratedCodeFile } from '@src/domain.objects/GeneratedCodeFile';
-import type { SqlSchemaToDomainObjectRelationship } from '@src/domain.objects/SqlSchemaToDomainObjectRelationship';
+import { GeneratedCodeFile } from '@/src/domain.objects/GeneratedCodeFile';
+import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
 
 import { castDomainObjectNameToDaoName } from './castDomainObjectNameToDaoName';
 import {

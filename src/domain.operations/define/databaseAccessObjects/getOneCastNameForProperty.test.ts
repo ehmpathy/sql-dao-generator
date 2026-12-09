@@ -5,7 +5,8 @@ import {
 } from 'domain-objects-metadata';
 import { given, then, when } from 'test-fns';
 
-import { defineSqlSchemaRelationshipForDomainObject } from '../sqlSchemaRelationship/defineSqlSchemaRelationshipForDomainObject';
+import { defineSqlSchemaRelationshipForDomainObject } from '@/src/domain.operations/define/sqlSchemaRelationship/defineSqlSchemaRelationshipForDomainObject';
+
 import {
   DAO_CAST_IMPL_DATE,
   DAO_CAST_IMPL_NUMBER,

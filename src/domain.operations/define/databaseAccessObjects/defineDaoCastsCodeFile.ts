@@ -1,4 +1,4 @@
-import { GeneratedCodeFile } from '@src/domain.objects/GeneratedCodeFile';
+import { GeneratedCodeFile } from '@/src/domain.objects/GeneratedCodeFile';
 
 import { DAO_CASTS_MODULE_NAME, DAO_GENERATED_DIR } from './constants';
 import { defineDaoCastsSectionAsDateFromDbValue } from './defineDaoCastsSectionAsDateFromDbValue';

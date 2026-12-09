@@ -4,7 +4,7 @@ import {
   isReferenceProperty,
 } from 'domain-objects-metadata';
 
-import type { SqlSchemaPropertyMetadata } from '@src/domain';
+import type { SqlSchemaPropertyMetadata } from '@/src/domain.objects';
 
 import { isAUserDefinedDomainObjectProperty } from './isAUserDefinedDomainObjectProperty';
 

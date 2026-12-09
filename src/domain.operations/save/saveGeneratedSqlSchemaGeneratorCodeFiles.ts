@@ -1,6 +1,6 @@
-import type { GeneratorConfig } from '@src/domain';
-import type { GeneratedCodeFile } from '@src/domain.objects/GeneratedCodeFile';
-import { getDirOfPath } from '@src/utils/filepaths/getDirOfPath';
+import type { GeneratorConfig } from '@/src/domain.objects';
+import type { GeneratedCodeFile } from '@/src/domain.objects/GeneratedCodeFile';
+import { getDirOfPath } from '@/src/utils/filepaths/getDirOfPath';
 
 import { saveCode } from './saveCode';
 

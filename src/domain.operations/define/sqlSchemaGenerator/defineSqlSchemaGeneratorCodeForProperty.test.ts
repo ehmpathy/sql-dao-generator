@@ -4,9 +4,9 @@ import {
 } from 'domain-objects-metadata';
 import { getError } from 'helpful-errors';
 
-import { SqlSchemaReferenceMethod } from '@src/domain.objects/SqlSchemaReferenceMetadata';
-import { createExampleDomainObjectMetadata } from '@src/domain.operations/.test.assets/createExampleDomainObject';
-import { UserInputError } from '@src/domain.operations/UserInputError';
+import { SqlSchemaReferenceMethod } from '@/src/domain.objects/SqlSchemaReferenceMetadata';
+import { createExampleDomainObjectMetadata } from '@/src/domain.operations/.test.assets/createExampleDomainObject';
+import { UserInputError } from '@/src/domain.operations/UserInputError';
 
 import { defineSqlSchemaGeneratorCodeForProperty } from './defineSqlSchemaGeneratorCodeForProperty';
 

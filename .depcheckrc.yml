@@ -45,3 +45,18 @@ ignores:
   - yalc
   - pg # used in test assets example project for database connection
   - "@types/pg"
+  - "@/*"
+  - "@/.*"
+  - rhachet*
+  - declastruct-aws
+  - declastruct-unix-network
+  - test-fns
+  - type-fns
+  - yaml
+ignorePatterns:
+  - .agent/.actors
+  - .agent/.cache
+  - .temp
+  - .claude
+  - .agent/repo=*
+  - "!.agent/repo=.this"

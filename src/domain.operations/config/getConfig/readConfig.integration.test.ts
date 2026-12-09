@@ -2,8 +2,8 @@ import { writeFileSync } from 'fs';
 import { join } from 'path';
 import { genTempDir, getError, given, then, useThen, when } from 'test-fns';
 
-import { GeneratorConfig } from '@src/domain';
-import { UserInputError } from '@src/domain.operations/UserInputError';
+import { GeneratorConfig } from '@/src/domain.objects';
+import { UserInputError } from '@/src/domain.operations/UserInputError';
 
 import { readConfig } from './readConfig';
 

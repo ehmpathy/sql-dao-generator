@@ -1,9 +1,9 @@
 import chalk from 'chalk';
 
-import { makeDirectoryAsync } from '@src/utils/fileio/makeDirAsync';
-import { writeFileAsync } from '@src/utils/fileio/writeFileAsync';
-import { getDirOfPath } from '@src/utils/filepaths/getDirOfPath';
-import { getNormalizedPath } from '@src/utils/filepaths/getNormalizedPath';
+import { makeDirectoryAsync } from '@/src/utils/fileio/makeDirAsync';
+import { writeFileAsync } from '@/src/utils/fileio/writeFileAsync';
+import { getDirOfPath } from '@/src/utils/filepaths/getDirOfPath';
+import { getNormalizedPath } from '@/src/utils/filepaths/getNormalizedPath';
 
 export const saveCode = async ({
   rootDir,

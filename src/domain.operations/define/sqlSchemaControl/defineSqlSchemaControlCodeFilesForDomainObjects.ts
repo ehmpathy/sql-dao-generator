@@ -1,8 +1,8 @@
 import type { DomainObjectMetadata } from 'domain-objects-metadata';
 import { UnexpectedCodePathError } from 'helpful-errors';
 
-import { GeneratedCodeFile } from '@src/domain.objects/GeneratedCodeFile';
-import type { SqlSchemaToDomainObjectRelationship } from '@src/domain.objects/SqlSchemaToDomainObjectRelationship';
+import { GeneratedCodeFile } from '@/src/domain.objects/GeneratedCodeFile';
+import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
 
 import { defineDependentReferenceAvailableProvisionOrder } from './defineDependentReferenceAvailableProvisionOrder';
 import { defineSqlSchemaControlCodeForDomainObject } from './defineSqlSchemaControlCodeForDomainObject';

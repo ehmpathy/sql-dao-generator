@@ -1,6 +1,6 @@
 import type { DomainObjectPropertyMetadata } from 'domain-objects-metadata';
 
-import type { SqlSchemaPropertyMetadata } from '@src/domain';
+import type { SqlSchemaPropertyMetadata } from '@/src/domain.objects';
 
 export const isNotADatabaseGeneratedProperty = (propertyRelationship: {
   domainObject: DomainObjectPropertyMetadata | null;

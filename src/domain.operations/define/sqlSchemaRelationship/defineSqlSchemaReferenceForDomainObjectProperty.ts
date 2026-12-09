@@ -14,11 +14,11 @@ import omit from 'lodash.omit';
 import {
   SqlSchemaReferenceMetadata,
   SqlSchemaReferenceMethod,
-} from '@src/domain.objects/SqlSchemaReferenceMetadata';
-import { UnexpectedCodePathDetectedError } from '@src/domain.operations/UnexpectedCodePathDetectedError';
-import { UserInputError } from '@src/domain.operations/UserInputError';
+} from '@/src/domain.objects/SqlSchemaReferenceMetadata';
+import { isUuidReferenceArrayProperty } from '@/src/domain.operations/define/isUuidReferenceArrayProperty';
+import { UnexpectedCodePathDetectedError } from '@/src/domain.operations/UnexpectedCodePathDetectedError';
+import { UserInputError } from '@/src/domain.operations/UserInputError';
 
-import { isUuidReferenceArrayProperty } from '../isUuidReferenceArrayProperty';
 import { getDomainObjectNameThatPropertyIsUnambigiouslyNaturallyNamedAfter } from './getDomainObjectNameThatPropertyIsUnambigiouslyNaturallyNamedAfter/getDomainObjectNameThatPropertyIsUnambigiouslyNaturallyNamedAfter';
 
 export class PropertyReferencingDomainObjectNotNamedCorrectlyError extends Error {

@@ -1,7 +1,7 @@
 import { UnexpectedCodePathError } from 'helpful-errors';
 import { isPresent } from 'type-fns';
 
-import type { SqlSchemaToDomainObjectRelationship } from '@src/domain';
+import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects';
 
 /**
  * .what = defines the order in which schemas must be provisioned to ensure their dependent references are available

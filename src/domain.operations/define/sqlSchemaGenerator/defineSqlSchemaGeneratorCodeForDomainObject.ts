@@ -5,9 +5,9 @@ import {
 } from 'domain-objects-metadata';
 import { isPresent } from 'type-fns';
 
-import type { SqlSchemaToDomainObjectRelationship } from '@src/domain.objects/SqlSchemaToDomainObjectRelationship';
-import { isNotADatabaseGeneratedProperty } from '@src/domain.operations/define/sqlSchemaRelationship/isNotADatabaseGeneratedProperty';
-import { UserInputError } from '@src/domain.operations/UserInputError';
+import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
+import { isNotADatabaseGeneratedProperty } from '@/src/domain.operations/define/sqlSchemaRelationship/isNotADatabaseGeneratedProperty';
+import { UserInputError } from '@/src/domain.operations/UserInputError';
 
 import { defineSqlSchemaGeneratorCodeForProperty } from './defineSqlSchemaGeneratorCodeForProperty';
 

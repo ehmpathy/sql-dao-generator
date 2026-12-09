@@ -1,7 +1,7 @@
 import chalk from 'chalk';
 import shell from 'shelljs';
 
-import type { GeneratorConfig } from '@src/domain';
+import type { GeneratorConfig } from '@/src/domain.objects';
 
 import { asHelpfulSqlSchemaGeneratorError } from './asHelpfulSqlSchemaGeneratorError';
 

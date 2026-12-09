@@ -4,7 +4,7 @@ import {
   DomainObjectVariant,
 } from 'domain-objects-metadata';
 
-import { defineSqlSchemaRelationshipForDomainObject } from '@src/domain.operations/define/sqlSchemaRelationship/defineSqlSchemaRelationshipForDomainObject';
+import { defineSqlSchemaRelationshipForDomainObject } from '@/src/domain.operations/define/sqlSchemaRelationship/defineSqlSchemaRelationshipForDomainObject';
 
 import { defineDaoUpsertMethodCodeForDomainObject } from './defineDaoUpsertMethodCodeForDomainObject';
 

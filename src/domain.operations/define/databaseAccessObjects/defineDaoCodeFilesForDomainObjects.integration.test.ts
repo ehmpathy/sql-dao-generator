@@ -1,6 +1,6 @@
 import { introspect } from 'domain-objects-metadata';
 
-import { defineSqlSchemaRelationshipsForDomainObjects } from '@src/domain.operations/define/sqlSchemaRelationship/defineSqlSchemaRelationshipsForDomainObjects';
+import { defineSqlSchemaRelationshipsForDomainObjects } from '@/src/domain.operations/define/sqlSchemaRelationship/defineSqlSchemaRelationshipsForDomainObjects';
 
 import { DAO_GENERATED_DIR } from './constants';
 import { defineDaoCodeFilesForDomainObjects } from './defineDaoCodeFilesForDomainObjects';

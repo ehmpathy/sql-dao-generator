@@ -1,4 +1,4 @@
-import { generate } from '@src/domain.operations/commands/generate';
+import { generate } from '@/src/domain.operations/commands/generate';
 
 import SqlCodeGenerator from './generate';
 

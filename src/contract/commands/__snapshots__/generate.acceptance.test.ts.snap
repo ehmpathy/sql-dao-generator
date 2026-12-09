@@ -116,7 +116,7 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
 ]
 `;
 
-exports[`generate command via bin/run given: [case1] the project is built when: [t2] bin/run generate is executed with valid config then: stderr matches snapshot 1`] = `" ›   "`;
+exports[`generate command via bin/run given: [case1] the project is built when: [t2] bin/run generate is executed with valid config then: stderr matches snapshot 1`] = `""`;
 
 exports[`generate command via bin/run given: [case1] the project is built when: [t2] bin/run generate is executed with valid config then: stdout matches snapshot 1`] = `
 "

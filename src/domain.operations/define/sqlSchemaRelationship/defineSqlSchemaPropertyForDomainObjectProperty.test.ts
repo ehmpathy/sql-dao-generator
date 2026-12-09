@@ -3,8 +3,8 @@ import {
   DomainObjectVariant,
 } from 'domain-objects-metadata';
 
-import { SqlSchemaReferenceMethod } from '@src/domain';
-import { createExampleDomainObjectMetadata } from '@src/domain.operations/.test.assets/createExampleDomainObject';
+import { SqlSchemaReferenceMethod } from '@/src/domain.objects';
+import { createExampleDomainObjectMetadata } from '@/src/domain.operations/.test.assets/createExampleDomainObject';
 
 import { defineSqlSchemaPropertyForDomainObjectProperty } from './defineSqlSchemaPropertyForDomainObjectProperty';
 

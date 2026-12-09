@@ -1,7 +1,7 @@
-import type { GeneratorConfig } from '@src/domain';
-import { GeneratedCodeFile } from '@src/domain.objects/GeneratedCodeFile';
-import { getNormalizedPath } from '@src/utils/filepaths/getNormalizedPath';
-import { getRelativePath } from '@src/utils/filepaths/getRelativePath';
+import type { GeneratorConfig } from '@/src/domain.objects';
+import { GeneratedCodeFile } from '@/src/domain.objects/GeneratedCodeFile';
+import { getNormalizedPath } from '@/src/utils/filepaths/getNormalizedPath';
+import { getRelativePath } from '@/src/utils/filepaths/getRelativePath';
 
 import { saveCode } from './saveCode';
 

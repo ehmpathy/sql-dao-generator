@@ -1,6 +1,6 @@
-import type { GeneratorConfig } from '@src/domain';
-import { UserInputError } from '@src/domain.operations/UserInputError';
-import { readYmlFile } from '@src/utils/fileio/readYmlFile';
+import type { GeneratorConfig } from '@/src/domain.objects';
+import { UserInputError } from '@/src/domain.operations/UserInputError';
+import { readYmlFile } from '@/src/utils/fileio/readYmlFile';
 
 export const getRelevantContentsOfSqlCodeGeneratorConfig = async ({
   pathToConfig,
