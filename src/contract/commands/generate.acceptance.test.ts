@@ -246,5 +246,133 @@ describe('generate command via bin/run', () => {
         });
       },
     );
+
+    when(
+      '[t6] bin/run generate is executed against a fixture that declares a nullable ref (ehmpathy/sql-dao-generator#52)',
+      () => {
+        // .why = the unit and integration clamps stop at the generated text; this one runs the command
+        //        and reads the cast it wrote to disk, the file a consumer reads
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-nullable-ref',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const configPath = path.join(
+          testDir,
+          'codegen.sql.dao.nullableRef.yml',
+        );
+
+        // .note = the command and the read of the file it wrote run once; every case below shares the result
+        const generated = useThen(
+          'the generate command completes and the cast is read',
+          async () => {
+            const result = await execAsync(
+              `./bin/run generate -c ${configPath}`,
+            );
+            const cast = fs.readFileSync(
+              path.join(
+                testDir,
+                'src/access/daos/shipmentDao/castFromDatabaseObject.ts',
+              ),
+              'utf-8',
+            );
+            return { result, cast };
+          },
+        );
+
+        then(
+          'the generate command reports what it generated, with no error',
+          () => {
+            expect(asPlainText(generated.result.stdout)).toContain(
+              '[GENERATED]',
+            );
+            expect(generated.result.stderr).not.toContain('ConstraintError');
+          },
+        );
+
+        then(
+          'the written cast guards and reads the ref from one _uuid key',
+          () => {
+            expect(generated.cast).toContain(
+              'carriageRef: dbObject.carriage_uuid === null ? null : { uuid: dbObject.carriage_uuid }',
+            );
+          },
+        );
+
+        then('stdout matches snapshot, the empty resource name masked', () => {
+          // .note = the sql-schema-generator step logs `for ''` with no resource name (a dependency's log line,
+          //         see the reseed dream); masked, so this snapshot does not pin the blemish
+          expect(
+            asPlainText(generated.result.stdout).replace(
+              /for '[^']*'/g,
+              'for <empty name masked>',
+            ),
+          ).toMatchSnapshot();
+        });
+
+        then('stderr matches snapshot, the oclif source warn dropped', () => {
+          // .note = same cut as [t2]: the warn embeds this machine's absolute worktree path
+          const stderrPortable = asPlainText(generated.result.stderr).replace(
+            /(?: ›\s+)?Warning: Could not find source[\s\S]*?compiled source\.\n?/g,
+            '',
+          );
+          expect(stderrPortable).toMatchSnapshot();
+        });
+
+        then('the written cast never names the absent _ref column', () => {
+          expect(generated.cast).not.toContain('carriage_ref');
+        });
+
+        then('the written cast matches snapshot', () => {
+          // .note = read from disk, so the import paths are the ones a consumer meets
+          // .note = trimmed of the file's final newline, so it reads as the definer's snapshot of the same cast does
+          expect(generated.cast.trimEnd()).toMatchSnapshot();
+        });
+
+        // .why = the text checks above prove the guard is written; this one runs the written cast,
+        //        so a null fk is shown to read as null at runtime, the defect of #52
+        // .note = the cast is run on a record in the shape the select returns; no database is crossed,
+        //         and the find-by query's columns are clamped by the text cases of the integration test
+        const castRun = useThen(
+          'the written cast is run on a null and a present fk',
+          async () => {
+            // expose the fixture's domain objects where the cast imports them from
+            fs.appendFileSync(
+              path.join(testDir, 'src/domain.objects/index.ts'),
+              "\nexport * from './nullableRef';\n",
+            );
+            fs.writeFileSync(
+              path.join(testDir, 'run.cast.ts'),
+              [
+                "import { castFromDatabaseObject } from './src/access/daos/shipmentDao/castFromDatabaseObject';",
+                'const base = { id: 1, uuid: "s-uuid", exid: "s-exid" };',
+                'const nullFk = castFromDatabaseObject({ ...base, carriage_uuid: null } as any);',
+                'const presentFk = castFromDatabaseObject({ ...base, carriage_uuid: "c-uuid" } as any);',
+                'console.log(JSON.stringify({ nullFk, presentFk }));',
+              ].join('\n'),
+            );
+            const { stdout } = await execAsync('npx tsx ./run.cast.ts', {
+              cwd: testDir,
+            });
+            return JSON.parse(stdout.trim().split('\n').pop() as string);
+          },
+        );
+
+        then(
+          'the run cast reads a null fk as null, never { uuid: null }',
+          () => {
+            expect(castRun.nullFk.carriageRef).toBeNull();
+          },
+        );
+
+        then('the run cast reads a present fk as { uuid }', () => {
+          expect(castRun.presentFk.carriageRef).toEqual({ uuid: 'c-uuid' });
+        });
+
+        then('the run cast outcomes match snapshot', () => {
+          expect(castRun).toMatchSnapshot();
+        });
+      },
+    );
   });
 });

@@ -43,9 +43,14 @@ Like an ORM, but without any magic or limitations - the code is in your hands an
 
 # Installation
 
-## 1. Save the package as a dev dependency
+## 1. Install the package, and the dependency its generated code imports
   ```sh
   npm install --save-dev sql-dao-generator
+  ```
+
+  the generated daos import `helpful-errors` at runtime, so declare it as a dependency too, at the version you choose (the generated code is tested against `helpful-errors@1.7.5`)
+  ```sh
+  npm install --save helpful-errors
   ```
 
 ## 2. Define a config yml

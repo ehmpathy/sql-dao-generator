@@ -1,0 +1,21 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`defineDaoCodeFilesForDomainObjects given: [case1] a domain object that declares a nullable ref in typescript when: [t0] the dao files are defined from the real introspection then: the whole cast matches its snapshot, path tokens unsubstituted 1`] = `
+"import { HasMetadata } from 'type-fns';
+
+import { Shipment } from '$PATH_TO_DOMAIN_OBJECT';
+import { SqlQueryFindShipmentByIdOutput as SqlQueryFindShipmentByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
+import { asFromDatabase } from '../.generated/casts';
+
+export type { SqlQueryFindShipmentByIdOutputStrict };
+
+export const castFromDatabaseObject = (
+  dbObject: SqlQueryFindShipmentByIdOutputStrict,
+): HasMetadata<Shipment> =>
+  new Shipment({
+    id: asFromDatabase.number(dbObject.id),
+    uuid: dbObject.uuid,
+    exid: dbObject.exid,
+    carriageRef: dbObject.carriage_uuid === null ? null : { uuid: dbObject.carriage_uuid },
+  }) as HasMetadata<Shipment>;"
+`;
