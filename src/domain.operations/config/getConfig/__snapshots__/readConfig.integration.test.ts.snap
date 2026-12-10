@@ -794,6 +794,8 @@ exports[`readConfig given: [case5] the example config provisioned in .test.asset
       "to": "src/access/daos",
       "using": {
         "DatabaseConnection": "src/util/database/getDbConnection#DatabaseConnection",
+        "domainObjects": "src/domain",
+        "domainObjectsVia": "DETECTED",
         "log": "src/util/log#log",
       },
     },
@@ -814,4 +816,20 @@ exports[`readConfig given: [case5] the example config provisioned in .test.asset
   "language": "postgres",
   "rootDir": Anything,
 }
+`;
+
+exports[`readConfig given: [case6] the example project, with a domainObjects key that points at no file when: [t0] the config is read then: the message matches snapshot 1`] = `
+"User input error. config.generates.daos.using.domainObjects points at no file; tried src/domain.object.ts, src/domain.object/index.ts. Please correct this and try again.
+
+set it to the dir or file that exports your domain objects, with no .ts and no #export.
+
+  domainObjects: src/domain.objects"
+`;
+
+exports[`readConfig given: [case9] the example project, with a domainObjects key that has no value when: [t0] the config is read then: the message matches snapshot 1`] = `
+"User input error. config.generates.daos.using.domainObjects must be a path to the dir or file that exports your domain objects. Please correct this and try again.
+
+set it to that path, or remove the key to detect it.
+
+  domainObjects: src/domain.objects"
 `;

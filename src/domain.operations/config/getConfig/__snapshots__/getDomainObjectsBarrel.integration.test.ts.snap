@@ -1,0 +1,129 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`getDomainObjectsBarrel given: [case1] a repo with only src/domain.objects — the issue when: [t1] a key points at a path with no file then: the message matches snapshot 1`] = `
+"User input error. config.generates.daos.using.domainObjects points at no file; tried src/domain.object.ts, src/domain.object/index.ts. Please correct this and try again.
+
+set it to the dir or file that exports your domain objects, with no .ts and no #export.
+
+  domainObjects: src/domain.objects"
+`;
+
+exports[`getDomainObjectsBarrel given: [case3] a repo with a custom barrel only when: [t0] no key is set then: the message matches snapshot 1`] = `
+"User input error. no domain objects barrel was found; tried src/domain.ts, src/domain/index.ts, src/domain.objects.ts, src/domain.objects/index.ts. Please correct this and try again.
+
+set generates.daos.using.domainObjects to the path your domain objects are exported from, or create a barrel that exports them if there is none.
+
+  generates:
+    daos:
+      using:
+        domainObjects: src/entities"
+`;
+
+exports[`getDomainObjectsBarrel given: [case4] a detected barrel that lacks a domain object when: [t0] no key is set then: the message matches snapshot 1`] = `
+"User input error. the domain objects barrel src/domain does not export Board, which the generated daos import from it. Please correct this and try again.
+
+export them from src/domain, or point the generator at the barrel that does.
+
+  generates:
+    daos:
+      using:
+        domainObjects: src/domain.objects"
+`;
+
+exports[`getDomainObjectsBarrel given: [case6] a barrel that reaches a domain object by an alias when: [t0] no key is set then: it warns that the exports are unverified 1`] = `
+[
+  "  🟡 the domain objects barrel src/domain.objects reaches modules by an alias, so its exports of Surfer are unverified; run tsc on the generated daos to verify them",
+]
+`;
+
+exports[`getDomainObjectsBarrel given: [case6b] a relative shim over a barrel that reaches an alias when: [t0] no key is set then: it warns that every absent export is unverified 1`] = `
+[
+  "  🟡 the domain objects barrel src/domain reaches modules by an alias, so its exports of Surfer, Board are unverified; run tsc on the generated daos to verify them",
+]
+`;
+
+exports[`getDomainObjectsBarrel given: [case7] a key that is an empty string when: [t0] the key is empty then: the message matches snapshot 1`] = `
+"User input error. config.generates.daos.using.domainObjects is empty. Please correct this and try again.
+
+set it to the dir or file that exports your domain objects, with no .ts and no #export.
+
+  domainObjects: src/domain.objects"
+`;
+
+exports[`getDomainObjectsBarrel given: [case8] cell no barrel, key names a real file that is no barrel when: [t0] the barrel is picked then: the message matches snapshot 1`] = `
+"User input error. the domain objects barrel src/util does not export Surfer, Board, which the generated daos import from it. Please correct this and try again.
+
+export them from src/util, or set generates.daos.using.domainObjects to a barrel that does."
+`;
+
+exports[`getDomainObjectsBarrel given: [case9] cell a dir named index.ts is no barrel file, so no barrel is found when: [t0] the barrel is picked then: the message matches snapshot 1`] = `
+"User input error. no domain objects barrel was found; tried src/domain.ts, src/domain/index.ts, src/domain.objects.ts, src/domain.objects/index.ts. Please correct this and try again.
+
+set generates.daos.using.domainObjects to the path your domain objects are exported from, or create a barrel that exports them if there is none.
+
+  generates:
+    daos:
+      using:
+        domainObjects: src/entities"
+`;
+
+exports[`getDomainObjectsBarrel given: [case10] cell custom barrel, key set and not found when: [t0] the barrel is picked then: the message matches snapshot 1`] = `
+"User input error. config.generates.daos.using.domainObjects points at no file; tried src/entites.ts, src/entites/index.ts. Please correct this and try again.
+
+set it to the dir or file that exports your domain objects, with no .ts and no #export.
+
+  domainObjects: src/domain.objects"
+`;
+
+exports[`getDomainObjectsBarrel given: [case11] cell a key that carries the .ts suffix when: [t0] the barrel is picked then: the message matches snapshot 1`] = `
+"User input error. config.generates.daos.using.domainObjects points at no file; tried src/domain.objects/index.ts.ts, src/domain.objects/index.ts/index.ts. Please correct this and try again.
+
+set it to the dir or file that exports your domain objects, with no .ts and no #export.
+
+  domainObjects: src/domain.objects"
+`;
+
+exports[`getDomainObjectsBarrel given: [case12] cell no barrel, key set and not found when: [t0] the barrel is picked then: the message matches snapshot 1`] = `
+"User input error. config.generates.daos.using.domainObjects points at no file; tried src/domain.objects.ts, src/domain.objects/index.ts. Please correct this and try again.
+
+set it to the dir or file that exports your domain objects, with no .ts and no #export.
+
+  domainObjects: src/domain.objects"
+`;
+
+exports[`getDomainObjectsBarrel given: [case13] cell src/domain barrel, key carries an #export when: [t0] the barrel is picked then: the message matches snapshot 1`] = `
+"User input error. config.generates.daos.using.domainObjects points at no file; tried src/domain#Surfer.ts, src/domain#Surfer/index.ts. Please correct this and try again.
+
+set it to the dir or file that exports your domain objects, with no .ts and no #export.
+
+  domainObjects: src/domain.objects"
+`;
+
+exports[`getDomainObjectsBarrel given: [case14] cell only src/domain.objects, detected, short a name when: [t0] the barrel is picked then: the message matches snapshot 1`] = `
+"User input error. the domain objects barrel src/domain.objects does not export Board, which the generated daos import from it. Please correct this and try again.
+
+export them from src/domain.objects, or point the generator at the barrel that does.
+
+  generates:
+    daos:
+      using:
+        domainObjects: src/entities"
+`;
+
+exports[`getDomainObjectsBarrel given: [case15] cell src/domain barrel, key set and found, short a name when: [t0] the barrel is picked then: the message matches snapshot 1`] = `
+"User input error. the domain objects barrel src/domain does not export Board, which the generated daos import from it. Please correct this and try again.
+
+export them from src/domain, or set generates.daos.using.domainObjects to a barrel that does."
+`;
+
+exports[`getDomainObjectsBarrel given: [case16] cell only src/domain.objects, key set and found, short a name when: [t0] the barrel is picked then: the message matches snapshot 1`] = `
+"User input error. the domain objects barrel src/domain.objects does not export Board, which the generated daos import from it. Please correct this and try again.
+
+export them from src/domain.objects, or set generates.daos.using.domainObjects to a barrel that does."
+`;
+
+exports[`getDomainObjectsBarrel given: [case17] cell custom barrel, key set and found, short a name when: [t0] the barrel is picked then: the message matches snapshot 1`] = `
+"User input error. the domain objects barrel src/entities does not export Board, which the generated daos import from it. Please correct this and try again.
+
+export them from src/entities, or set generates.daos.using.domainObjects to a barrel that does."
+`;

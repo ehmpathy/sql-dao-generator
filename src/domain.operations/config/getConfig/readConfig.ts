@@ -6,7 +6,9 @@ import { readYmlFile } from '@/src/utils/fileio/readYmlFile';
 import { getDirOfPath } from '@/src/utils/filepaths/getDirOfPath';
 
 import { extractDomainObjectMetadatasFromConfigCriteria } from './extractDomainObjectMetadatasFromConfigCriteria';
+import { getAllNamesOfDomainObjectMetadatas } from './getAllNamesOfDomainObjectMetadatas';
 import { getAllPathsMatchingGlobs } from './getAllPathsMatchingGlobs';
+import { getDomainObjectsBarrel } from './getDomainObjectsBarrel';
 import { getRelevantContentsOfSqlCodeGeneratorConfig } from './referencedConfigs/getRelevantContentsOfSqlCodeGeneratorConfig';
 import { getRelevantContentsOfSqlSchemaControlConfig } from './referencedConfigs/getRelevantContentsOfSqlSchemaControlConfig';
 import { getRelevantContentsOfSqlSchemaGeneratorConfig } from './referencedConfigs/getRelevantContentsOfSqlSchemaGeneratorConfig';
@@ -122,7 +124,12 @@ export const readConfig = async ({
       reason:
         'config.generates.code must specify the path to your sql-code-generator config',
     });
-  const generates: GeneratorConfig['generates'] = {
+  const generates: Omit<GeneratorConfig['generates'], 'daos'> & {
+    daos: {
+      to: string;
+      using: { log: string; DatabaseConnection: string };
+    };
+  } = {
     daos: {
       to: contents.generates.daos.to,
       using: {
@@ -190,6 +197,28 @@ export const readConfig = async ({
       exclude: Array.isArray(exclude) ? exclude : exclude ? [exclude] : null,
     });
 
+  // refuse a key that is set and is no path, so a blank key never reads as an unset one
+  const domainObjectsKey: unknown = contents.generates.daos.using.domainObjects;
+  if (domainObjectsKey !== undefined && typeof domainObjectsKey !== 'string')
+    throw new UserInputError({
+      reason:
+        'config.generates.daos.using.domainObjects must be a path to the dir or file that exports your domain objects',
+      potentialSolution: [
+        'set it to that path, or remove the key to detect it.',
+        '',
+        '  domainObjects: src/domain.objects',
+      ].join('\n'),
+    });
+
+  // pick the barrel the daos import domain objects from, and refuse one that would ship broken imports
+  const barrel = getDomainObjectsBarrel({
+    configDir,
+    configured: typeof domainObjectsKey === 'string' ? domainObjectsKey : null,
+    domainObjectNames: getAllNamesOfDomainObjectMetadatas({
+      metadatas: domainObjectMetadatas,
+    }),
+  });
+
   // return the results
   return new GeneratorConfig({
     language,
@@ -198,6 +227,16 @@ export const readConfig = async ({
     for: {
       objects: domainObjectMetadatas,
     },
-    generates,
+    generates: {
+      ...generates,
+      daos: {
+        ...generates.daos,
+        using: {
+          ...generates.daos.using,
+          domainObjects: barrel.path,
+          domainObjectsVia: barrel.via,
+        },
+      },
+    },
   });
 };
