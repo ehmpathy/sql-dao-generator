@@ -3,6 +3,7 @@ import { GeneratedCodeFile } from '@/src/domain.objects/GeneratedCodeFile';
 import { getNormalizedPath } from '@/src/utils/filepaths/getNormalizedPath';
 import { getRelativePath } from '@/src/utils/filepaths/getRelativePath';
 
+import { asDomainObjectsBarrelNotice } from './asDomainObjectsBarrelNotice';
 import { saveCode } from './saveCode';
 
 export const saveGeneratedDatabaseAccessObjectCodeFiles = async ({
@@ -23,6 +24,14 @@ export const saveGeneratedDatabaseAccessObjectCodeFiles = async ({
       `${projectRootDir}/${relativeRootDirOfDaoFiles}/${file.relpath}`,
     );
 
+  // name the barrel the daos import from, and whether it was detected or set
+  console.log(
+    asDomainObjectsBarrelNotice({
+      via: config.generates.daos.using.domainObjectsVia,
+      path: config.generates.daos.using.domainObjects,
+    }),
+  ); // tslint:disable-line no-console
+
   // replace the placeholder import paths in each of the files
   const filesWithHydratedImportPaths = files.map(
     (file) =>
@@ -31,24 +40,26 @@ export const saveGeneratedDatabaseAccessObjectCodeFiles = async ({
         content: file.content
           .replace(
             '$PATH_TO_DATABASE_CONNECTION',
+            // a replacer function on every fill: each path is user-chosen, and a string replacement reads `$&` and `$$` as patterns
+            () =>
+              getRelativePath({
+                from: getAbsolutePathOfDaoFile(file),
+                to: getNormalizedPath(
+                  `${projectRootDir}/${
+                    config.generates.daos.using.DatabaseConnection.split('#')[0]
+                  }`,
+                ).replace(/\.ts$/, ''),
+              }),
+          )
+          .replace('$PATH_TO_DOMAIN_OBJECT', () =>
             getRelativePath({
               from: getAbsolutePathOfDaoFile(file),
               to: getNormalizedPath(
-                `${projectRootDir}/${
-                  config.generates.daos.using.DatabaseConnection.split('#')[0]
-                }`,
-              ).replace(/\.ts$/, ''),
-            }),
-          )
-          .replace(
-            '$PATH_TO_DOMAIN_OBJECT',
-            getRelativePath({
-              from: getAbsolutePathOfDaoFile(file),
-              to: getNormalizedPath(`${projectRootDir}/src/domain`), // TODO: get this from domain objects metadata, per domain object
+                `${projectRootDir}/${config.generates.daos.using.domainObjects}`,
+              ),
             }).replace(/\.ts$/, ''),
           )
-          .replace(
-            '$PATH_TO_GENERATED_SQL_TYPES',
+          .replace('$PATH_TO_GENERATED_SQL_TYPES', () =>
             getRelativePath({
               from: getAbsolutePathOfDaoFile(file),
               to: getNormalizedPath(
@@ -56,8 +67,7 @@ export const saveGeneratedDatabaseAccessObjectCodeFiles = async ({
               ).replace(/\.ts$/, ''),
             }),
           )
-          .replace(
-            '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS',
+          .replace('$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS', () =>
             getRelativePath({
               from: getAbsolutePathOfDaoFile(file),
               to: getNormalizedPath(

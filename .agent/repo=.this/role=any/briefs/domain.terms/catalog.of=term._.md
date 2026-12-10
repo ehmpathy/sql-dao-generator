@@ -31,6 +31,12 @@ the synonym column quotes each cluster's `term.synonyms.forbidden` list; those w
 | `nest` | verb · noun | carry a domain literal's whole shape inside its parent's record, as json; only a literal may be nested | embed, inline, denormalize, flatten, expand |
 | `reference` | verb · noun | carry a pointer (a `uuid`) and leave the data where it lives; an entity is referenced, never nested, since it is mutable | link, pointer, relate, associate, foreign-key, fk |
 
+## .the module the daos import from
+
+| term | kind | sense | forbidden synonyms |
+|---|---|---|---|
+| `dao.barrel` | noun | the one module a consumer's repo exports its domain objects from (`<path>.ts` or `<path>/index.ts`); the generator picks and checks it, and never writes it. file: `term=dao.barrel._.choice._.md`; boundary `dao` | index, entrypoint, export hub, domain folder |
+
 ## .census
 
-10 terms. scope and shape of a cluster: `domain.terms/.readme.md`. the rules over this dir: `rule.require.domain-term-itemization`, `rule.forbid.domain-term-synonyms`, `template.domain-term`.
+11 terms. scope and shape of a cluster: `domain.terms/.readme.md`. the rules over this dir: `rule.require.domain-term-itemization`, `rule.forbid.domain-term-synonyms`, `template.domain-term`.

@@ -171,6 +171,7 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
 
 🔨 Generating data-access-objects: methods, casts, tests, and named exports...
 
+  ✔ [DETECTED] src/domain, the domain objects barrel
   ✔ [GENERATED] src/access/daos/.generated/casts.ts
   ✔ [GENERATED] src/access/daos/asyncTaskPredictStationCongestionDao/index.ts
   ✔ [GENERATED] src/access/daos/asyncTaskPredictStationCongestionDao/castFromDatabaseObject.ts
@@ -326,6 +327,7 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
 
 🔨 Generating data-access-objects: methods, casts, tests, and named exports...
 
+  ✔ [DETECTED] src/domain, the domain objects barrel
   ✔ [GENERATED] src/access/daos/.generated/casts.ts
   ✔ [GENERATED] src/access/daos/asyncTaskPredictStationCongestionDao/index.ts
   ✔ [GENERATED] src/access/daos/asyncTaskPredictStationCongestionDao/castFromDatabaseObject.ts
@@ -413,3 +415,207 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
 `;
 
 exports[`generate command via bin/run given: [case1] the project is built when: [t5] bin/run generate is executed against a primitive-array fixture (the wish day-in-the-life) then: the helpful error message matches snapshot 1`] = `"ConstraintError: sql-schema-generator can not yet build a native primitive or enum array column (e.g. text[] / numeric[] / boolean[] / timestamptz[] / enum[]). sql-dao-generator generates prop.ARRAY_OF(prop.<primitive>()) for these, but the installed sql-schema-generator ARRAY_OF accepts only REFERENCEs or UUIDs. fix: upgrade sql-schema-generator to a version that supports native primitive/enum array columns, or model this property as an array of domain-object references (a relation) until then."`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t6] bin/run generate is executed over a repo whose only barrel is src/domain.objects then: the generate stdout matches snapshot 1`] = `
+"
+🔎 Loading domain objects: using domain-objects-metadata...
+
+🧠 Defining sql relationships: conventions, references, modifiers...
+
+🏗️  Generating the sql schema: using sql-schema-generator...
+
+  ✔ [GENERATED] provision/schema/declarations/index.ts
+  ✔ [GENERATED] provision/schema/declarations/asyncTaskPredictStationCongestion.ts
+  ✔ [GENERATED] provision/schema/declarations/carriage.ts
+  ✔ [GENERATED] provision/schema/declarations/carriageCargo.ts
+  ✔ [GENERATED] provision/schema/declarations/certificate.ts
+  ✔ [GENERATED] provision/schema/declarations/geocode.ts
+  ✔ [GENERATED] provision/schema/declarations/invoice.ts
+  ✔ [GENERATED] provision/schema/declarations/invoiceLineItem.ts
+  ✔ [GENERATED] provision/schema/declarations/locomotive.ts
+  ✔ [GENERATED] provision/schema/declarations/price.ts
+  ✔ [GENERATED] provision/schema/declarations/train.ts
+  ✔ [GENERATED] provision/schema/declarations/trainEngineer.ts
+  ✔ [GENERATED] provision/schema/declarations/trainStation.ts
+  ✔ [GENERATED] provision/schema/sql/views/view_async_task_predict_station_congestion_hydrated.sql
+  ✔ [GENERATED] provision/schema/sql/views/view_carriage_hydrated.sql
+  ✔ [GENERATED] provision/schema/sql/views/view_carriage_cargo_hydrated.sql
+  ✔ [GENERATED] provision/schema/sql/views/view_certificate_hydrated.sql
+  ✔ [GENERATED] provision/schema/sql/views/view_geocode_hydrated.sql
+  ✔ [GENERATED] provision/schema/sql/views/view_invoice_hydrated.sql
+  ✔ [GENERATED] provision/schema/sql/views/view_invoice_line_item_hydrated.sql
+  ✔ [GENERATED] provision/schema/sql/views/view_locomotive_hydrated.sql
+  ✔ [GENERATED] provision/schema/sql/views/view_price_hydrated.sql
+  ✔ [GENERATED] provision/schema/sql/views/view_train_hydrated.sql
+  ✔ [GENERATED] provision/schema/sql/views/view_train_engineer_hydrated.sql
+  ✔ [GENERATED] provision/schema/sql/views/view_train_station_hydrated.sql
+  ✔ [RAN] sql-schema-generator 🏃
+    ✔ [GENERATED] tables, views, and functions for ''
+    ✔ [GENERATED] tables, views, and functions for ''
+    ✔ [GENERATED] tables, views, and functions for ''
+    ✔ [GENERATED] tables, views, and functions for ''
+    ✔ [GENERATED] tables, views, and functions for ''
+    ✔ [GENERATED] tables, views, and functions for ''
+    ✔ [GENERATED] tables, views, and functions for ''
+    ✔ [GENERATED] tables, views, and functions for ''
+    ✔ [GENERATED] tables, views, and functions for ''
+    ✔ [GENERATED] tables, views, and functions for ''
+    ✔ [GENERATED] tables, views, and functions for ''
+    ✔ [GENERATED] tables, views, and functions for ''
+
+🔧 Generating schema-control config: for use with sql-schema-control...
+
+  ✔ [GENERATED] provision/schema/sql/domain.yml
+
+🔨 Generating data-access-objects: methods, casts, tests, and named exports...
+
+  ✔ [DETECTED] src/domain.objects, the domain objects barrel
+  ✔ [GENERATED] src/access/daos/.generated/casts.ts
+  ✔ [GENERATED] src/access/daos/asyncTaskPredictStationCongestionDao/index.ts
+  ✔ [GENERATED] src/access/daos/asyncTaskPredictStationCongestionDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/asyncTaskPredictStationCongestionDao/findById.ts
+  ✔ [GENERATED] src/access/daos/asyncTaskPredictStationCongestionDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/asyncTaskPredictStationCongestionDao/findByUuid.ts
+  ✔ [GENERATED] src/access/daos/asyncTaskPredictStationCongestionDao/findByRef.ts
+  ✔ [GENERATED] src/access/daos/asyncTaskPredictStationCongestionDao/upsert.ts
+  ✔ [GENERATED] src/access/daos/carriageDao/index.ts
+  ✔ [GENERATED] src/access/daos/carriageDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/carriageDao/findById.ts
+  ✔ [GENERATED] src/access/daos/carriageDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/carriageDao/findByUuid.ts
+  ✔ [GENERATED] src/access/daos/carriageDao/findByRef.ts
+  ✔ [GENERATED] src/access/daos/carriageDao/upsert.ts
+  ✔ [GENERATED] src/access/daos/carriageCargoDao/index.ts
+  ✔ [GENERATED] src/access/daos/carriageCargoDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/carriageCargoDao/findById.ts
+  ✔ [GENERATED] src/access/daos/carriageCargoDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/carriageCargoDao/findByUuid.ts
+  ✔ [GENERATED] src/access/daos/carriageCargoDao/findByRef.ts
+  ✔ [GENERATED] src/access/daos/carriageCargoDao/upsert.ts
+  ✔ [GENERATED] src/access/daos/certificateDao/index.ts
+  ✔ [GENERATED] src/access/daos/certificateDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/certificateDao/findById.ts
+  ✔ [GENERATED] src/access/daos/certificateDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/certificateDao/upsert.ts
+  ✔ [GENERATED] src/access/daos/geocodeDao/index.ts
+  ✔ [GENERATED] src/access/daos/geocodeDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/geocodeDao/findById.ts
+  ✔ [GENERATED] src/access/daos/geocodeDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/geocodeDao/upsert.ts
+  ✔ [GENERATED] src/access/daos/invoiceDao/index.ts
+  ✔ [GENERATED] src/access/daos/invoiceDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/invoiceDao/findById.ts
+  ✔ [GENERATED] src/access/daos/invoiceDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/invoiceDao/findByUuid.ts
+  ✔ [GENERATED] src/access/daos/invoiceDao/findByRef.ts
+  ✔ [GENERATED] src/access/daos/invoiceDao/upsert.ts
+  ✔ [GENERATED] src/access/daos/invoiceLineItemDao/index.ts
+  ✔ [GENERATED] src/access/daos/invoiceLineItemDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/invoiceLineItemDao/findById.ts
+  ✔ [GENERATED] src/access/daos/invoiceLineItemDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/invoiceLineItemDao/upsert.ts
+  ✔ [GENERATED] src/access/daos/locomotiveDao/index.ts
+  ✔ [GENERATED] src/access/daos/locomotiveDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/locomotiveDao/findById.ts
+  ✔ [GENERATED] src/access/daos/locomotiveDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/locomotiveDao/findByUuid.ts
+  ✔ [GENERATED] src/access/daos/locomotiveDao/findByRef.ts
+  ✔ [GENERATED] src/access/daos/locomotiveDao/upsert.ts
+  ✔ [GENERATED] src/access/daos/priceDao/index.ts
+  ✔ [GENERATED] src/access/daos/priceDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/priceDao/findById.ts
+  ✔ [GENERATED] src/access/daos/priceDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/priceDao/upsert.ts
+  ✔ [GENERATED] src/access/daos/trainDao/index.ts
+  ✔ [GENERATED] src/access/daos/trainDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/trainDao/findById.ts
+  ✔ [GENERATED] src/access/daos/trainDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/trainDao/findByUuid.ts
+  ✔ [GENERATED] src/access/daos/trainDao/findByRef.ts
+  ✔ [GENERATED] src/access/daos/trainDao/upsert.ts
+  ✔ [GENERATED] src/access/daos/trainEngineerDao/index.ts
+  ✔ [GENERATED] src/access/daos/trainEngineerDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/trainEngineerDao/findById.ts
+  ✔ [GENERATED] src/access/daos/trainEngineerDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/trainEngineerDao/findByUuid.ts
+  ✔ [GENERATED] src/access/daos/trainEngineerDao/findByRef.ts
+  ✔ [GENERATED] src/access/daos/trainEngineerDao/upsert.ts
+  ✔ [GENERATED] src/access/daos/trainStationDao/index.ts
+  ✔ [GENERATED] src/access/daos/trainStationDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/trainStationDao/findById.ts
+  ✔ [GENERATED] src/access/daos/trainStationDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/trainStationDao/findByUuid.ts
+  ✔ [GENERATED] src/access/daos/trainStationDao/findByRef.ts
+  ✔ [GENERATED] src/access/daos/trainStationDao/upsert.ts
+
+🗜️  Generating typescript from sql: types and funcs using sql-code-generator...
+
+  ✔ [RAN] sql-code-generator 🏃
+    ✔ [GENERATED] src/access/daos/.generated/types.ts
+    ✔ [GENERATED] src/access/daos/.generated/queryFunctions.ts
+"
+`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t7] bin/run generate is executed with a key that points at no file then: the refusal as the cli renders it matches snapshot 1`] = `
+"Error: User input error. config.generates.daos.using.domainObjects points 
+    at no file; tried src/domain.object.ts, src/domain.object/index.ts. Please
+     correct this and try again.
+
+    set it to the dir or file that exports your domain objects, with no .ts 
+    and no #export.
+
+      domainObjects: src/domain.objects"
+`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t8] bin/run generate is executed with a key that names a barrel, over a repo that has two then: stdout names the configured barrel, not the one detection prefers 1`] = `
+[
+  "  ✔ [CONFIGURED] src/domain.objects, the domain objects barrel",
+]
+`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t9] bin/run generate is executed over a repo with no barrel at all then: the refusal as the cli renders it matches snapshot 1`] = `
+"Error: User input error. no domain objects barrel was found; tried 
+    src/domain.ts, src/domain/index.ts, src/domain.objects.ts, 
+    src/domain.objects/index.ts. Please correct this and try again.
+
+    set generates.daos.using.domainObjects to the path your domain objects are
+     exported from, or create a barrel that exports them if there is none.
+
+      generates:
+        daos:
+          using:
+            domainObjects: src/entities"
+`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t10] bin/run generate is executed over a repo whose barrel is short a domain object then: the refusal as the cli renders it matches snapshot 1`] = `
+"Error: User input error. the domain objects barrel src/domain does not 
+    export AsyncTaskPredictStationCongestion, Carriage, CarriageCargo, 
+    Certificate, Invoice, InvoiceLineItem, Locomotive, Price, TrainEngineer, 
+    TrainStation, which the generated daos import from it. Please correct this
+     and try again.
+
+    export them from src/domain, or point the generator at the barrel that 
+    does.
+
+      generates:
+        daos:
+          using:
+            domainObjects: src/domain.objects"
+`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t11] bin/run generate is executed over a repo whose barrel re-exports by a path alias then: stderr as the cli renders it matches snapshot 1`] = `
+"  🟡 the domain objects barrel src/domain reaches modules by an alias, so its exports of AsyncTaskPredictStationCongestion, Carriage, CarriageCargo, Certificate, Geocode, Invoice, InvoiceLineItem, Locomotive, Price, Train, TrainEngineer, TrainStation are unverified; run tsc on the generated daos to verify them
+"
+`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t12] bin/run generate is executed with a key that names a file that is not a barrel then: the refusal as the cli renders it matches snapshot 1`] = `
+"Error: User input error. the domain objects barrel 
+    src/util/database/getDbConnection does not export 
+    AsyncTaskPredictStationCongestion, Carriage, CarriageCargo, Certificate, 
+    Geocode, Invoice, InvoiceLineItem, Locomotive, Price, Train, 
+    TrainEngineer, TrainStation, which the generated daos import from it. 
+    Please correct this and try again.
+
+    export them from src/util/database/getDbConnection, or set 
+    generates.daos.using.domainObjects to a barrel that does."
+`;

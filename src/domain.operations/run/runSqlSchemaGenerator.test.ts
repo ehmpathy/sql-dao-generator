@@ -1,7 +1,10 @@
 import { ConstraintError, MalfunctionError } from 'helpful-errors';
 import { given, then, when } from 'test-fns';
 
-import { DatabaseLanguage } from '@/src/domain.objects/constants';
+import {
+  DatabaseLanguage,
+  DomainObjectsBarrelVia,
+} from '@/src/domain.objects/constants';
 import type { GeneratorConfig } from '@/src/domain.objects/GeneratorConfig';
 
 import {
@@ -18,7 +21,12 @@ const genExampleConfig = (): GeneratorConfig => ({
   generates: {
     daos: {
       to: 'src/daos',
-      using: { log: './log', DatabaseConnection: './db' },
+      using: {
+        log: './log',
+        DatabaseConnection: './db',
+        domainObjects: 'src/domain',
+        domainObjectsVia: DomainObjectsBarrelVia.DETECTED,
+      },
     },
     schema: {
       config: {

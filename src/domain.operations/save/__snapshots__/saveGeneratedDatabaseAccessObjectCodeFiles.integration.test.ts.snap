@@ -1,0 +1,15 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`saveGeneratedDatabaseAccessObjectCodeFiles given: [case1] a repo whose domain objects sit behind src/domain.objects when: [t1] the run names the barrel it picked then: the output matches snapshot 1`] = `
+[
+  "  ✔ [DETECTED] src/domain.objects, the domain objects barrel",
+  "  ✔ [GENERATED] src/access/daos/invoiceDao/findById.ts",
+]
+`;
+
+exports[`saveGeneratedDatabaseAccessObjectCodeFiles given: [case1] a repo whose domain objects sit behind src/domain.objects when: [t2] the key named the barrel then: the output matches snapshot 1`] = `
+[
+  "  ✔ [CONFIGURED] src/domain.objects, the domain objects barrel",
+  "  ✔ [GENERATED] src/access/daos/invoiceDao/findById.ts",
+]
+`;

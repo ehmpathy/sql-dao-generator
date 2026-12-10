@@ -70,6 +70,7 @@ generates:
     using:
       log: src/util/log#log
       DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection
+      domainObjects: src/domain.objects # optional: the barrel the daos import domain objects from, with no .ts and no #export; detected from src/domain, then src/domain.objects, when absent
   schema:
     config: codegen.sql.schema.yml
   control:
@@ -78,6 +79,8 @@ generates:
     config: codegen.sql.types.yml
 
 ```
+
+The generator names the barrel it picked as the first line under the 🔨 data-access-objects header of `generate`, as `[DETECTED]` or `[CONFIGURED]`. It checks that the barrel reaches every domain object the daos import, and refuses with the fix named when one is absent, before it writes any file. The check is a static read, so two cases pass it that `tsc` would catch: a barrel that re-exports by a path alias reads as unverified (the generator warns and proceeds), and a barrel that imports a domain object without a re-export of it reads as verified. Run `tsc` on the daos to confirm them.
 
 ## 3. Test it out!
 ```

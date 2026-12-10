@@ -17,6 +17,17 @@ const asPlainText = (input: string): string =>
   input.replace(/\u001B\[[0-9;]*m/g, '');
 
 /**
+ * .what = the refusal a failed `generate` run prints, as the cli renders it, with its exit code
+ * .why  = every refusal case reads the same fields; one transformer keeps them from drift
+ * .note = the node crash dump after the oclif error carries absolute paths, so it is cut
+ */
+const asRefusalOfGenerate = (input: { stderr: string | undefined }): string =>
+  asPlainText(input.stderr ?? '')
+    .replace(/^[\s\S]*?(Error: User input error)/, '$1')
+    .split(/\n\s*Command failed/)[0]!
+    .trim();
+
+/**
  * .what = acceptance tests for the generate command via built binary
  * .why = verifies the CLI works after build without ts-node at runtime
  */
@@ -187,6 +198,324 @@ describe('generate command via bin/run', () => {
           // .why = the equality above cannot see the shape a consumer meets on a re-run
           // .note = the second run is snapped: consumers see it most, and a cache would degrade it
           expect(asPlainText(outcome.second.stdout)).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t6] bin/run generate is executed over a repo whose only barrel is src/domain.objects',
+      () => {
+        // .why = the issue's own case, end to end: no src/domain, no key, and the daos still import
+        //        the barrel the repo has
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-no-shim',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        fs.rmSync(path.join(testDir, 'src/domain'), { recursive: true });
+        const configPath = path.join(testDir, 'codegen.sql.dao.yml');
+
+        const outcome = useThen('the generate command completes', async () =>
+          execAsync(`./bin/run generate -c ${configPath}`),
+        );
+
+        then('stdout names the detected barrel', () => {
+          expect(asPlainText(outcome.stdout)).toContain(
+            '[DETECTED] src/domain.objects, the domain objects barrel',
+          );
+        });
+
+        then('the generate stdout matches snapshot', () => {
+          expect(asPlainText(outcome.stdout)).toMatchSnapshot();
+        });
+
+        then('the daos import domain objects from src/domain.objects', () => {
+          const findById = fs.readFileSync(
+            path.join(testDir, 'src/access/daos/trainDao/findById.ts'),
+            'utf-8',
+          );
+          expect(findById).toMatch(/from '(\.\.\/)+domain\.objects';/);
+          expect(findById).not.toContain('$PATH_TO_DOMAIN_OBJECT');
+        });
+
+        then('no generated dao file keeps an unfilled path placeholder', () => {
+          const daoFiles = Array.from(
+            fs.readdirSync(path.join(testDir, 'src/access/daos'), {
+              recursive: true,
+            }),
+            String,
+          ).filter((relpath) => relpath.endsWith('.ts'));
+          expect(daoFiles.length).toBeGreaterThan(0);
+          for (const relpath of daoFiles) {
+            expect(
+              fs.readFileSync(
+                path.join(testDir, 'src/access/daos', relpath),
+                'utf-8',
+              ),
+            ).not.toContain('$PATH_TO_');
+          }
+        });
+      },
+    );
+
+    when(
+      '[t7] bin/run generate is executed with a key that points at no file',
+      () => {
+        // .why = a refusal must reach the dev as the cli renders it, and must leave no dao on disk
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-key-typo',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const configPath = path.join(testDir, 'codegen.sql.dao.yml');
+        fs.writeFileSync(
+          configPath,
+          fs
+            .readFileSync(configPath, 'utf-8')
+            .replace(
+              'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection',
+              'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection\n      domainObjects: src/domain.object',
+            ),
+        );
+
+        const daosDir = path.join(testDir, 'src/access/daos');
+        const daosFilesBefore = fs.existsSync(daosDir)
+          ? Array.from(
+              fs.readdirSync(daosDir, { recursive: true }),
+              String,
+            ).sort()
+          : [];
+
+        const outcome = useThen('the generate command fails loud', async () =>
+          execAsync(`./bin/run generate -c ${configPath}`)
+            .then(() => ({ failed: false, output: '' }))
+            .catch((error) => ({
+              failed: true,
+              code: error.code as number,
+              output: asRefusalOfGenerate({ stderr: error.stderr }),
+            })),
+        );
+
+        then('it exits 1, as its peer refusals do', () => {
+          // .note = the dream fix.user-input-error-exits-2 flips this on purpose
+          expect(outcome).toMatchObject({ failed: true, code: 1 });
+        });
+
+        then('it refuses, with the key and the paths tried', () => {
+          expect(outcome.failed).toBe(true);
+          expect(outcome.output.replace(/\s+/g, ' ')).toContain(
+            'points at no file; tried src/domain.object.ts, src/domain.object/index.ts',
+          );
+        });
+
+        then('it writes no dao', () => {
+          // .note = the cloned project may carry daos already; a refusal leaves that dir as it was
+          const daosFilesAfter = fs.existsSync(daosDir)
+            ? Array.from(
+                fs.readdirSync(daosDir, { recursive: true }),
+                String,
+              ).sort()
+            : [];
+          expect(daosFilesAfter).toEqual(daosFilesBefore);
+        });
+
+        then('the refusal as the cli renders it matches snapshot', () => {
+          expect(outcome.output).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t12] bin/run generate is executed with a key that names a file that is not a barrel',
+      () => {
+        // .why = the keyed refusal reads differently from the detected one: its fix names the key, with no yaml block
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-key-not-barrel',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const configPath = path.join(testDir, 'codegen.sql.dao.yml');
+        fs.writeFileSync(
+          configPath,
+          fs
+            .readFileSync(configPath, 'utf-8')
+            .replace(
+              'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection',
+              'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection\n      domainObjects: src/util/database/getDbConnection',
+            ),
+        );
+
+        const outcome = useThen('the generate command fails loud', async () =>
+          execAsync(`./bin/run generate -c ${configPath}`)
+            .then(() => ({ failed: false, code: 0, output: '' }))
+            .catch((error) => ({
+              failed: true,
+              code: error.code as number,
+              output: asRefusalOfGenerate({ stderr: error.stderr }),
+            })),
+        );
+
+        then('it refuses and exits 1', () => {
+          expect(outcome).toMatchObject({ failed: true, code: 1 });
+        });
+
+        then('the refusal as the cli renders it matches snapshot', () => {
+          expect(outcome.output).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t8] bin/run generate is executed with a key that names a barrel, over a repo that has two',
+      () => {
+        // .why = the key is the one route for a layout detection does not know, and it must win
+        //        over a barrel that detection would have picked first
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-key-set',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const configPath = path.join(testDir, 'codegen.sql.dao.yml');
+        fs.writeFileSync(
+          configPath,
+          fs
+            .readFileSync(configPath, 'utf-8')
+            .replace(
+              'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection',
+              'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection\n      domainObjects: src/domain.objects',
+            ),
+        );
+
+        const outcome = useThen('the generate command completes', async () =>
+          execAsync(`./bin/run generate -c ${configPath}`),
+        );
+
+        then(
+          'stdout names the configured barrel, not the one detection prefers',
+          () => {
+            const lines = asPlainText(outcome.stdout)
+              .split('\n')
+              .filter((line) => line.includes('the domain objects barrel'));
+            expect(lines).toMatchSnapshot();
+          },
+        );
+
+        then(
+          'the daos import domain objects from the configured barrel',
+          () => {
+            const findById = fs.readFileSync(
+              path.join(testDir, 'src/access/daos/trainDao/findById.ts'),
+              'utf-8',
+            );
+            expect(findById).toMatch(/from '(\.\.\/)+domain\.objects';/);
+          },
+        );
+      },
+    );
+
+    when(
+      '[t9] bin/run generate is executed over a repo with no barrel at all',
+      () => {
+        // .why = a custom layout with no key refuses before any write, and teaches the key
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-no-barrel',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        fs.rmSync(path.join(testDir, 'src/domain'), { recursive: true });
+        fs.rmSync(path.join(testDir, 'src/domain.objects/index.ts'));
+        const configPath = path.join(testDir, 'codegen.sql.dao.yml');
+
+        const outcome = useThen('the generate command fails loud', async () =>
+          execAsync(`./bin/run generate -c ${configPath}`)
+            .then(() => ({ failed: false, code: 0, output: '' }))
+            .catch((error) => ({
+              failed: true,
+              code: error.code as number,
+              output: asRefusalOfGenerate({ stderr: error.stderr }),
+            })),
+        );
+
+        then('it refuses and exits 1', () => {
+          expect(outcome).toMatchObject({ failed: true, code: 1 });
+        });
+
+        then('the refusal as the cli renders it matches snapshot', () => {
+          expect(outcome.output).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t10] bin/run generate is executed over a repo whose barrel is short a domain object',
+      () => {
+        // .why = a stale shim is caught at generate time, where it once broke every dao at tsc time
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-short-barrel',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        fs.writeFileSync(
+          path.join(testDir, 'src/domain/index.ts'),
+          "export * from '../domain.objects/Train';\n",
+        );
+        const configPath = path.join(testDir, 'codegen.sql.dao.yml');
+
+        const outcome = useThen('the generate command fails loud', async () =>
+          execAsync(`./bin/run generate -c ${configPath}`)
+            .then(() => ({ failed: false, code: 0, output: '' }))
+            .catch((error) => ({
+              failed: true,
+              code: error.code as number,
+              output: asRefusalOfGenerate({ stderr: error.stderr }),
+            })),
+        );
+
+        then('it refuses and exits 1', () => {
+          expect(outcome).toMatchObject({ failed: true, code: 1 });
+        });
+
+        then('the refusal as the cli renders it matches snapshot', () => {
+          expect(outcome.output).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t11] bin/run generate is executed over a repo whose barrel re-exports by a path alias',
+      () => {
+        // .why = a static read cannot follow an alias, so the run warns that the exports are
+        //        unverified and proceeds; a real run must surface that warn on stderr
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-alias-barrel',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        fs.writeFileSync(
+          path.join(testDir, 'src/domain/index.ts'),
+          "export * from '@/src/domain.objects/Train';\n",
+        );
+        const configPath = path.join(testDir, 'codegen.sql.dao.yml');
+
+        const result = useThen('the generate command completes', async () =>
+          execAsync(`./bin/run generate -c ${configPath}`),
+        );
+
+        then('stderr carries the unverified warn, and the run proceeds', () => {
+          const warnLines = asPlainText(result.stderr)
+            .split('\n')
+            .filter((line) => line.includes('reaches modules by an alias'));
+          expect(warnLines).toHaveLength(1);
+          expect(warnLines[0]).toContain('unverified');
+        });
+
+        then('stderr as the cli renders it matches snapshot', () => {
+          // the oclif "could not find source" warn embeds this machine's absolute path; mask it, as [t2] does
+          const stderrPortable = asPlainText(result.stderr).replace(
+            /(?: ›\s+)?Warning: Could not find source[\s\S]*?compiled source\.\n?/g,
+            '',
+          );
+          expect(stderrPortable).toMatchSnapshot();
         });
       },
     );

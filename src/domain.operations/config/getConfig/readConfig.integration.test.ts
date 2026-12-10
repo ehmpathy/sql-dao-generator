@@ -1,4 +1,4 @@
-import { writeFileSync } from 'fs';
+import { cpSync, readFileSync, rmSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { genTempDir, getError, given, then, useThen, when } from 'test-fns';
 
@@ -215,6 +215,18 @@ describe('readConfig', () => {
         });
       });
 
+      then(
+        'it detects src/domain, so a repo whose daos compile keeps its import',
+        () => {
+          expect(outcome.config.generates.daos.using.domainObjects).toEqual(
+            'src/domain',
+          );
+          expect(outcome.config.generates.daos.using.domainObjectsVia).toEqual(
+            'DETECTED',
+          );
+        },
+      );
+
       then('it finds every declared domain object', () => {
         expect(outcome.config.for.objects.length).toEqual(12);
       });
@@ -225,4 +237,144 @@ describe('readConfig', () => {
       });
     });
   });
+
+  given(
+    '[case6] the example project, with a domainObjects key that points at no file',
+    () => {
+      // .why = the lookup has its own suite; this clamps that the config read reaches it, so a
+      //        refusal lands at config read, before any write
+      // .note = the example project is copied, so the shared asset stays unchanged
+      const projectDir = genTempDir({ slug: 'read-config-barrel-key-typo' });
+      const configPath = join(projectDir, 'codegen.sql.dao.yml');
+      const sourceDir = `${__dirname}/../../.test.assets/exampleProject`;
+      cpSync(sourceDir, projectDir, { recursive: true });
+      writeFileSync(
+        configPath,
+        readFileSync(configPath, 'utf-8').replace(
+          'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection',
+          'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection\n      domainObjects: src/domain.object',
+        ),
+      );
+
+      when('[t0] the config is read', () => {
+        const outcome = useThen('the config read fails loud', async () => ({
+          error: await getError(readConfig({ configPath })),
+        }));
+
+        then(
+          'it refuses with the key named, and never falls back to src/domain',
+          () => {
+            expect(outcome.error).toBeInstanceOf(UserInputError);
+            expect(outcome.error.message).toContain(
+              'config.generates.daos.using.domainObjects points at no file',
+            );
+            expect(outcome.error.message).toContain('src/domain.object.ts');
+          },
+        );
+
+        then('the message matches snapshot', () => {
+          expect(outcome.error.message).toMatchSnapshot();
+        });
+      });
+    },
+  );
+
+  given(
+    '[case7] the example project, with no src/domain shim — the issue layout',
+    () => {
+      // .why = the issue's own case: a repo whose only barrel is src/domain.objects needs no key
+      const projectDir = genTempDir({ slug: 'read-config-barrel-no-shim' });
+      cpSync(`${__dirname}/../../.test.assets/exampleProject`, projectDir, {
+        recursive: true,
+      });
+      rmSync(join(projectDir, 'src/domain'), { recursive: true });
+
+      when('[t0] the config is read', () => {
+        const outcome = useThen('the config read succeeds', async () => ({
+          config: await readConfig({
+            configPath: join(projectDir, 'codegen.sql.dao.yml'),
+          }),
+        }));
+
+        then('it detects src/domain.objects', () => {
+          expect(outcome.config.generates.daos.using.domainObjects).toEqual(
+            'src/domain.objects',
+          );
+          expect(outcome.config.generates.daos.using.domainObjectsVia).toEqual(
+            'DETECTED',
+          );
+        });
+      });
+    },
+  );
+
+  given(
+    '[case8] the example project, with a domainObjects key that names a barrel',
+    () => {
+      // .why = the key is the one route for a layout that detection does not know
+      const projectDir = genTempDir({ slug: 'read-config-barrel-key-set' });
+      const configPath = join(projectDir, 'codegen.sql.dao.yml');
+      cpSync(`${__dirname}/../../.test.assets/exampleProject`, projectDir, {
+        recursive: true,
+      });
+      writeFileSync(
+        configPath,
+        readFileSync(configPath, 'utf-8').replace(
+          'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection',
+          'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection\n      domainObjects: src/domain.objects/',
+        ),
+      );
+
+      when('[t0] the config is read', () => {
+        const outcome = useThen('the config read succeeds', async () => ({
+          config: await readConfig({ configPath }),
+        }));
+
+        then('it picks the key, with the slash at its end removed', () => {
+          expect(outcome.config.generates.daos.using.domainObjects).toEqual(
+            'src/domain.objects',
+          );
+          expect(outcome.config.generates.daos.using.domainObjectsVia).toEqual(
+            'CONFIGURED',
+          );
+        });
+      });
+    },
+  );
+
+  given(
+    '[case9] the example project, with a domainObjects key that has no value',
+    () => {
+      // .why = a key written and left blank is a key set wrong; it must refuse, never detect
+      const projectDir = genTempDir({ slug: 'read-config-barrel-key-blank' });
+      const configPath = join(projectDir, 'codegen.sql.dao.yml');
+      cpSync(`${__dirname}/../../.test.assets/exampleProject`, projectDir, {
+        recursive: true,
+      });
+      writeFileSync(
+        configPath,
+        readFileSync(configPath, 'utf-8').replace(
+          'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection',
+          'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection\n      domainObjects:',
+        ),
+      );
+
+      when('[t0] the config is read', () => {
+        const outcome = useThen('the config read fails loud', async () => ({
+          error: await getError(readConfig({ configPath })),
+        }));
+
+        then('it refuses, and names the key', () => {
+          expect(outcome.error).toBeInstanceOf(UserInputError);
+          expect(outcome.error.message).toContain(
+            'config.generates.daos.using.domainObjects must be a path',
+          );
+        });
+
+        then('the message matches snapshot', () => {
+          expect(outcome.error.message).toMatchSnapshot();
+        });
+      });
+    },
+  );
 });
