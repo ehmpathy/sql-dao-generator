@@ -266,6 +266,17 @@ describe('generate command via bin/run', () => {
         const generated = useThen(
           'the generate command completes and the cast is read',
           async () => {
+            // .note = hermetic: the clone carries the example project's committed daos, whose queries name views
+            //         that only a full run of that project generates (its `provision/schema/sql` is gitignored, so a
+            //         clean checkout lacks them); drop both, so this run reads only what it generates itself
+            fs.rmSync(path.join(testDir, 'src/access/daos'), {
+              recursive: true,
+              force: true,
+            });
+            fs.rmSync(path.join(testDir, 'provision/schema/sql'), {
+              recursive: true,
+              force: true,
+            });
             const result = await execAsync(
               `./bin/run generate -c ${configPath}`,
             );
