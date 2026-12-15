@@ -10,6 +10,7 @@ import { UnexpectedCodePathError } from 'helpful-errors';
 import { isPresent } from 'type-fns';
 
 import type { SqlSchemaPropertyMetadata } from '@/src/domain.objects/SqlSchemaPropertyMetadata';
+import { isIsoTimeStampProperty } from '@/src/domain.operations/define/isIsoTimeStampProperty';
 import { isUuidReferenceArrayProperty } from '@/src/domain.operations/define/isUuidReferenceArrayProperty';
 import { UserInputError } from '@/src/domain.operations/UserInputError';
 
@@ -121,6 +122,12 @@ If you'd like to store this array, try one of these options:
       return `prop.ENUM([${(domainObjectProperty.of as string[])
         .map((option) => `'${option}'`)
         .join(', ')}])`;
+
+    // handle an IsoTimeStamp as an instant column, on any field name
+    if (isIsoTimeStampProperty(domainObjectProperty))
+      return definePropExpressionForPrimitiveType(
+        DomainObjectPropertyType.DATE,
+      )!;
 
     // handle a nominal (a glossary type like IsoDateStamp or IsoPriceWords) as the primitive it brands
     const nominalOf = domainObjectProperty.of;

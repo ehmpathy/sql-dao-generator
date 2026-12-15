@@ -1,5 +1,5 @@
 import { DomainEntity } from 'domain-objects';
-import type { IsoDateStamp } from 'iso-time';
+import type { IsoDateStamp, IsoTimeStamp } from 'iso-time';
 import type { IsoPriceWords } from 'iso-price';
 
 /**
@@ -9,6 +9,7 @@ export interface SurfLesson {
   id?: number;
   uuid?: string;
   scheduledOn: IsoDateStamp;
+  startsAt?: IsoTimeStamp; // a field name the database does not reserve
   price: IsoPriceWords;
   spot: string;
 }

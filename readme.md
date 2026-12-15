@@ -331,7 +331,7 @@ export interface SurfLesson {
 }
 ```
 
-The three reserved metadata columns are the one place a cast runs: `createdAt`, `updatedAt`, and `effectiveAt` read back as `IsoTimeStamp` through iso-time's `asIsoTimeStamp`. The generated casts module imports iso-time only when a domain object declares an `IsoTimeStamp`, so a project that declares none needs no iso-time install.
+An `IsoTimeStamp` field is the one iso-time type that is not a plain string at the database: it is stored as a `timestamptz` column, on any field name, and read back through iso-time's `asIsoTimeStamp`. The generated casts module imports iso-time only when a domain object declares an `IsoTimeStamp`, so a project that declares none needs no iso-time install.
 
 #### one name per file
 

@@ -928,7 +928,19 @@ describe('generate command via bin/run', () => {
             );
             expect(cast).toContain('scheduledOn: dbObject.scheduled_on');
             expect(cast).toContain('price: dbObject.price');
-            expect(cast).not.toContain('asFromDatabase.isoTimeStamp');
+          },
+        );
+
+        then(
+          'an IsoTimeStamp on any field name reads through isoTimeStamp',
+          () => {
+            const cast = fs.readFileSync(
+              path.join(daoDir, 'castFromDatabaseObject.ts'),
+              'utf8',
+            );
+            expect(cast).toContain(
+              'startsAt: asFromDatabase.isoTimeStamp(dbObject.starts_at)',
+            );
           },
         );
       },
