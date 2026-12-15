@@ -63,7 +63,7 @@ describe('getDomainObjectsBarrel', () => {
       then('it detects src/domain.objects', () => {
         expect(outcome).toEqual({
           path: 'src/domain.objects',
-          via: 'DETECTED',
+          mech: 'IMPLICIT',
         });
       });
     });
@@ -110,7 +110,7 @@ describe('getDomainObjectsBarrel', () => {
     });
 
     when('[t3] a key names the same barrel that detection would pick', () => {
-      // .why = the key and detection agree, so the key adds only the CONFIGURED tag
+      // .why = the key and detection agree, so the key adds only the EXPLICIT tag
       const outcome = useThen('the barrel is picked', async () =>
         getDomainObjectsBarrel({
           configDir,
@@ -122,7 +122,7 @@ describe('getDomainObjectsBarrel', () => {
       then('it imports that barrel, tagged as configured', () => {
         expect(outcome).toEqual({
           path: 'src/domain.objects',
-          via: 'CONFIGURED',
+          mech: 'EXPLICIT',
         });
       });
     });
@@ -150,7 +150,7 @@ describe('getDomainObjectsBarrel', () => {
       );
 
       then('it detects src/domain, so the import stays byte-identical', () => {
-        expect(outcome).toEqual({ path: 'src/domain', via: 'DETECTED' });
+        expect(outcome).toEqual({ path: 'src/domain', mech: 'IMPLICIT' });
       });
     });
 
@@ -166,7 +166,7 @@ describe('getDomainObjectsBarrel', () => {
       then('the key wins over the barrel detection would pick', () => {
         expect(outcome).toEqual({
           path: 'src/domain.objects',
-          via: 'CONFIGURED',
+          mech: 'EXPLICIT',
         });
       });
     });
@@ -217,7 +217,7 @@ describe('getDomainObjectsBarrel', () => {
       );
 
       then('it imports the custom barrel', () => {
-        expect(outcome).toEqual({ path: 'src/entities', via: 'CONFIGURED' });
+        expect(outcome).toEqual({ path: 'src/entities', mech: 'EXPLICIT' });
       });
     });
   });
@@ -275,7 +275,7 @@ describe('getDomainObjectsBarrel', () => {
       then('the key settles it', () => {
         expect(outcome).toEqual({
           path: 'src/domain.objects',
-          via: 'CONFIGURED',
+          mech: 'EXPLICIT',
         });
       });
     });
@@ -316,7 +316,7 @@ describe('getDomainObjectsBarrel', () => {
       then('it picks the barrel and refuses no run', () => {
         expect(outcome.barrel).toEqual({
           path: 'src/domain.objects',
-          via: 'DETECTED',
+          mech: 'IMPLICIT',
         });
       });
 
@@ -359,7 +359,10 @@ describe('getDomainObjectsBarrel', () => {
       });
 
       then('it picks the shim and refuses no run', () => {
-        expect(outcome.barrel).toEqual({ path: 'src/domain', via: 'DETECTED' });
+        expect(outcome.barrel).toEqual({
+          path: 'src/domain',
+          mech: 'IMPLICIT',
+        });
       });
 
       then('it warns that every absent export is unverified', () => {
@@ -496,7 +499,7 @@ describe('getDomainObjectsBarrel', () => {
           () => {
             expect(outcome).toEqual({
               path: 'src/domain.objects',
-              via: 'DETECTED',
+              mech: 'IMPLICIT',
             });
           },
         );

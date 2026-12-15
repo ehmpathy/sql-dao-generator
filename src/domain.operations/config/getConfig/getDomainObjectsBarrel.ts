@@ -2,7 +2,7 @@ import { introspect } from 'domain-objects-metadata';
 import { existsSync, readFileSync, statSync } from 'fs';
 import { dirname, join } from 'path';
 
-import { DomainObjectsBarrelVia } from '@/src/domain.objects/constants';
+import { DomainObjectsBarrelMech } from '@/src/domain.objects/constants';
 import { UserInputError } from '@/src/domain.operations/UserInputError';
 
 import { getAllNamesOfDomainObjectMetadatas } from './getAllNamesOfDomainObjectMetadatas';
@@ -192,9 +192,9 @@ const asBarrelKeyExample = (input: {
 const asFixOfNamesAbsent = (input: {
   configDir: string;
   path: string;
-  via: DomainObjectsBarrelVia;
+  mech: DomainObjectsBarrelMech;
 }): string =>
-  input.via === DomainObjectsBarrelVia.CONFIGURED
+  input.mech === DomainObjectsBarrelMech.EXPLICIT
     ? `export them from ${input.path}, or set generates.daos.using.domainObjects to a barrel that does.`
     : [
         `export them from ${input.path}, or point the generator at the barrel that does.`,
@@ -224,7 +224,7 @@ const asWarnOfAliasedBarrel = (input: {
 const getOneBarrelPicked = (input: {
   configDir: string;
   configured: string | null;
-}): { path: string; file: string; via: DomainObjectsBarrelVia } => {
+}): { path: string; file: string; mech: DomainObjectsBarrelMech } => {
   // a configured key is the only candidate, and an empty key is a key that points at no file
   if (input.configured !== null) {
     const path = asPathOfBarrelKey({ key: input.configured });
@@ -238,13 +238,13 @@ const getOneBarrelPicked = (input: {
           '  domainObjects: src/domain.objects',
         ].join('\n'),
       });
-    return { path, file, via: DomainObjectsBarrelVia.CONFIGURED };
+    return { path, file, mech: DomainObjectsBarrelMech.EXPLICIT };
   }
 
   // otherwise detect the first candidate found
   for (const path of BARREL_CANDIDATES) {
     const file = getOneFileOfBarrelPath({ configDir: input.configDir, path });
-    if (file) return { path, file, via: DomainObjectsBarrelVia.DETECTED };
+    if (file) return { path, file, mech: DomainObjectsBarrelMech.IMPLICIT };
   }
   throw new UserInputError({
     reason: `no domain objects barrel was found; tried ${asFilesTriedList({ paths: BARREL_CANDIDATES })}`,
@@ -288,7 +288,7 @@ export const getDomainObjectsBarrel = (input: {
   configDir: string;
   configured: string | null;
   domainObjectNames: string[];
-}): { path: string; via: DomainObjectsBarrelVia } => {
+}): { path: string; mech: DomainObjectsBarrelMech } => {
   // pick the barrel
   const picked = getOneBarrelPicked({
     configDir: input.configDir,
@@ -301,7 +301,7 @@ export const getDomainObjectsBarrel = (input: {
     barrel: picked,
     names: input.domainObjectNames,
   });
-  if (!namesAbsent.length) return { path: picked.path, via: picked.via };
+  if (!namesAbsent.length) return { path: picked.path, mech: picked.mech };
 
   // a barrel that names an alias reaches names the check cannot see, so it warns and proceeds
   // .note = a refusal here would turn away a repo whose daos compile; the warn names what to verify
@@ -313,7 +313,7 @@ export const getDomainObjectsBarrel = (input: {
     })
   ) {
     console.warn(asWarnOfAliasedBarrel({ path: picked.path, namesAbsent })); // tslint:disable-line no-console
-    return { path: picked.path, via: picked.via };
+    return { path: picked.path, mech: picked.mech };
   }
 
   // refuse, with a fix that differs from the key already set
@@ -322,7 +322,7 @@ export const getDomainObjectsBarrel = (input: {
     potentialSolution: asFixOfNamesAbsent({
       configDir: input.configDir,
       path: picked.path,
-      via: picked.via,
+      mech: picked.mech,
     }),
   });
 };

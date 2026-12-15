@@ -233,8 +233,7 @@ export const readConfig = async ({
         ...generates.daos,
         using: {
           ...generates.daos.using,
-          domainObjects: barrel.path,
-          domainObjectsVia: barrel.via,
+          barrel: { path: barrel.path, mech: barrel.mech },
         },
       },
     },

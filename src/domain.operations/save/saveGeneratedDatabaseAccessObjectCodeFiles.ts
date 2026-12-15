@@ -27,8 +27,8 @@ export const saveGeneratedDatabaseAccessObjectCodeFiles = async ({
   // name the barrel the daos import from, and whether it was detected or set
   console.log(
     asDomainObjectsBarrelNotice({
-      via: config.generates.daos.using.domainObjectsVia,
-      path: config.generates.daos.using.domainObjects,
+      mech: config.generates.daos.using.barrel.mech,
+      path: config.generates.daos.using.barrel.path,
     }),
   ); // tslint:disable-line no-console
 
@@ -55,7 +55,7 @@ export const saveGeneratedDatabaseAccessObjectCodeFiles = async ({
             getRelativePath({
               from: getAbsolutePathOfDaoFile(file),
               to: getNormalizedPath(
-                `${projectRootDir}/${config.generates.daos.using.domainObjects}`,
+                `${projectRootDir}/${config.generates.daos.using.barrel.path}`,
               ),
             }).replace(/\.ts$/, ''),
           )

@@ -218,12 +218,10 @@ describe('readConfig', () => {
       then(
         'it detects src/domain, so a repo whose daos compile keeps its import',
         () => {
-          expect(outcome.config.generates.daos.using.domainObjects).toEqual(
-            'src/domain',
-          );
-          expect(outcome.config.generates.daos.using.domainObjectsVia).toEqual(
-            'DETECTED',
-          );
+          expect(outcome.config.generates.daos.using.barrel).toEqual({
+            path: 'src/domain',
+            mech: 'IMPLICIT',
+          });
         },
       );
 
@@ -297,12 +295,10 @@ describe('readConfig', () => {
         }));
 
         then('it detects src/domain.objects', () => {
-          expect(outcome.config.generates.daos.using.domainObjects).toEqual(
-            'src/domain.objects',
-          );
-          expect(outcome.config.generates.daos.using.domainObjectsVia).toEqual(
-            'DETECTED',
-          );
+          expect(outcome.config.generates.daos.using.barrel).toEqual({
+            path: 'src/domain.objects',
+            mech: 'IMPLICIT',
+          });
         });
       });
     },
@@ -331,12 +327,10 @@ describe('readConfig', () => {
         }));
 
         then('it picks the key, with the slash at its end removed', () => {
-          expect(outcome.config.generates.daos.using.domainObjects).toEqual(
-            'src/domain.objects',
-          );
-          expect(outcome.config.generates.daos.using.domainObjectsVia).toEqual(
-            'CONFIGURED',
-          );
+          expect(outcome.config.generates.daos.using.barrel).toEqual({
+            path: 'src/domain.objects',
+            mech: 'EXPLICIT',
+          });
         });
       });
     },

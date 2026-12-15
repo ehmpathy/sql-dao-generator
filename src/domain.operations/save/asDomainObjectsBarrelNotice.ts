@@ -1,6 +1,6 @@
 import chalk from 'chalk';
 
-import type { DomainObjectsBarrelVia } from '@/src/domain.objects/constants';
+import type { DomainObjectsBarrelMech } from '@/src/domain.objects/constants';
 
 /**
  * .what = the stdout line that names the domain objects barrel and how it was chosen
@@ -8,7 +8,7 @@ import type { DomainObjectsBarrelVia } from '@/src/domain.objects/constants';
  *         and keeps the `✔ [TAG] <path>` shape of the neighbor lines in one place
  */
 export const asDomainObjectsBarrelNotice = (input: {
-  via: DomainObjectsBarrelVia;
+  mech: DomainObjectsBarrelMech;
   path: string;
 }): string =>
-  `  ${chalk.green('✔')} ${chalk.green(chalk.bold(`[${input.via}]`))} ${chalk.bold(input.path)}, the domain objects barrel`;
+  `  ${chalk.green('✔')} ${chalk.green(chalk.bold(`[${input.mech}]`))} ${chalk.bold(input.path)}, the domain objects barrel`;

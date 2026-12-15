@@ -232,7 +232,7 @@ describe('generate command via bin/run', () => {
 
         then('stdout names the detected barrel', () => {
           expect(asPlainText(outcome.stdout)).toContain(
-            '[DETECTED] src/domain.objects, the domain objects barrel',
+            '[IMPLICIT] src/domain.objects, the domain objects barrel',
           );
         });
 

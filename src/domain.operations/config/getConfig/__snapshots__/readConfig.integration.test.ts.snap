@@ -794,8 +794,10 @@ exports[`readConfig given: [case5] the example config provisioned in .test.asset
       "to": "src/access/daos",
       "using": {
         "DatabaseConnection": "src/util/database/getDbConnection#DatabaseConnection",
-        "domainObjects": "src/domain",
-        "domainObjectsVia": "DETECTED",
+        "barrel": {
+          "mech": "IMPLICIT",
+          "path": "src/domain",
+        },
         "log": "src/util/log#log",
       },
     },

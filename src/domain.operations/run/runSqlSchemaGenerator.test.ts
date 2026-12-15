@@ -3,7 +3,7 @@ import { given, then, when } from 'test-fns';
 
 import {
   DatabaseLanguage,
-  DomainObjectsBarrelVia,
+  DomainObjectsBarrelMech,
 } from '@/src/domain.objects/constants';
 import type { GeneratorConfig } from '@/src/domain.objects/GeneratorConfig';
 
@@ -24,8 +24,7 @@ const genExampleConfig = (): GeneratorConfig => ({
       using: {
         log: './log',
         DatabaseConnection: './db',
-        domainObjects: 'src/domain',
-        domainObjectsVia: DomainObjectsBarrelVia.DETECTED,
+        barrel: { path: 'src/domain', mech: DomainObjectsBarrelMech.IMPLICIT },
       },
     },
     schema: {

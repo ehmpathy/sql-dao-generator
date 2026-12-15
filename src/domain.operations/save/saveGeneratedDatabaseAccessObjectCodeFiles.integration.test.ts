@@ -4,7 +4,7 @@ import { genTempDir, given, then, useThen, when } from 'test-fns';
 
 import {
   DatabaseLanguage,
-  DomainObjectsBarrelVia,
+  DomainObjectsBarrelMech,
 } from '@/src/domain.objects/constants';
 import { GeneratedCodeFile } from '@/src/domain.objects/GeneratedCodeFile';
 import type { GeneratorConfig } from '@/src/domain.objects/GeneratorConfig';
@@ -13,8 +13,8 @@ import { saveGeneratedDatabaseAccessObjectCodeFiles } from './saveGeneratedDatab
 
 const genConfigAt = (input: {
   rootDir: string;
-  domainObjects: string;
-  domainObjectsVia: DomainObjectsBarrelVia;
+  barrelPath: string;
+  barrelMech: DomainObjectsBarrelMech;
 }): GeneratorConfig => ({
   rootDir: input.rootDir,
   language: DatabaseLanguage.POSTGRES,
@@ -26,8 +26,7 @@ const genConfigAt = (input: {
       using: {
         log: 'src/util/log#log',
         DatabaseConnection: 'src/util/db#DatabaseConnection',
-        domainObjects: input.domainObjects,
-        domainObjectsVia: input.domainObjectsVia,
+        barrel: { path: input.barrelPath, mech: input.barrelMech },
       },
     },
     schema: {
@@ -63,7 +62,7 @@ const FILE_DAO = new GeneratedCodeFile({
  */
 const getLinesOfSave = async (input: {
   rootDir: string;
-  via: DomainObjectsBarrelVia;
+  mech: DomainObjectsBarrelMech;
 }): Promise<string[]> => {
   const spy = jest.spyOn(console, 'log');
   const before = spy.mock.calls.length;
@@ -71,8 +70,8 @@ const getLinesOfSave = async (input: {
     await saveGeneratedDatabaseAccessObjectCodeFiles({
       config: genConfigAt({
         rootDir: input.rootDir,
-        domainObjects: 'src/domain.objects',
-        domainObjectsVia: input.via,
+        barrelPath: 'src/domain.objects',
+        barrelMech: input.mech,
       }),
       files: [FILE_DAO],
     });
@@ -98,8 +97,8 @@ describe('saveGeneratedDatabaseAccessObjectCodeFiles', () => {
           await saveGeneratedDatabaseAccessObjectCodeFiles({
             config: genConfigAt({
               rootDir,
-              domainObjects: 'src/domain.objects',
-              domainObjectsVia: DomainObjectsBarrelVia.DETECTED,
+              barrelPath: 'src/domain.objects',
+              barrelMech: DomainObjectsBarrelMech.IMPLICIT,
             }),
             files: [FILE_DAO],
           });
@@ -125,14 +124,14 @@ describe('saveGeneratedDatabaseAccessObjectCodeFiles', () => {
           async () => ({
             text: await getLinesOfSave({
               rootDir,
-              via: DomainObjectsBarrelVia.DETECTED,
+              mech: DomainObjectsBarrelMech.IMPLICIT,
             }),
           }),
         );
 
         then('one line tags the barrel as detected, ahead of the files', () => {
           expect(lines.text[0]).toMatch(
-            /\[DETECTED\].*src\/domain\.objects.*, the domain objects barrel/,
+            /\[IMPLICIT\].*src\/domain\.objects.*, the domain objects barrel/,
           );
           expect(lines.text[1]).toMatch(/\[GENERATED\]/);
         });
@@ -148,14 +147,14 @@ describe('saveGeneratedDatabaseAccessObjectCodeFiles', () => {
           async () => ({
             text: await getLinesOfSave({
               rootDir,
-              via: DomainObjectsBarrelVia.CONFIGURED,
+              mech: DomainObjectsBarrelMech.EXPLICIT,
             }),
           }),
         );
 
         then('the line tags the barrel as configured', () => {
           expect(lines.text[0]).toMatch(
-            /\[CONFIGURED\].*src\/domain\.objects.*, the domain objects barrel/,
+            /\[EXPLICIT\].*src\/domain\.objects.*, the domain objects barrel/,
           );
         });
 
@@ -175,8 +174,8 @@ describe('saveGeneratedDatabaseAccessObjectCodeFiles', () => {
         await saveGeneratedDatabaseAccessObjectCodeFiles({
           config: genConfigAt({
             rootDir,
-            domainObjects: 'src/domain',
-            domainObjectsVia: DomainObjectsBarrelVia.DETECTED,
+            barrelPath: 'src/domain',
+            barrelMech: DomainObjectsBarrelMech.IMPLICIT,
           }),
           files: [FILE_DAO],
         });
@@ -201,8 +200,8 @@ describe('saveGeneratedDatabaseAccessObjectCodeFiles', () => {
         await saveGeneratedDatabaseAccessObjectCodeFiles({
           config: genConfigAt({
             rootDir,
-            domainObjects: 'src/$&shared',
-            domainObjectsVia: DomainObjectsBarrelVia.CONFIGURED,
+            barrelPath: 'src/$&shared',
+            barrelMech: DomainObjectsBarrelMech.EXPLICIT,
           }),
           files: [FILE_DAO],
         });
@@ -228,8 +227,8 @@ describe('saveGeneratedDatabaseAccessObjectCodeFiles', () => {
         useThen('the files are written', async () => {
           const config = genConfigAt({
             rootDir,
-            domainObjects: 'src/domain',
-            domainObjectsVia: DomainObjectsBarrelVia.DETECTED,
+            barrelPath: 'src/domain',
+            barrelMech: DomainObjectsBarrelMech.IMPLICIT,
           });
           await saveGeneratedDatabaseAccessObjectCodeFiles({
             config: {

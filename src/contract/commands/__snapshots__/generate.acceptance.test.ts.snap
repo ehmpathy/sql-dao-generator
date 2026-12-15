@@ -171,7 +171,7 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
 
 🔨 Generating data-access-objects: methods, casts, tests, and named exports...
 
-  ✔ [DETECTED] src/domain, the domain objects barrel
+  ✔ [IMPLICIT] src/domain, the domain objects barrel
   ✔ [GENERATED] src/access/daos/.generated/casts.ts
   ✔ [GENERATED] src/access/daos/asyncTaskPredictStationCongestionDao/index.ts
   ✔ [GENERATED] src/access/daos/asyncTaskPredictStationCongestionDao/castFromDatabaseObject.ts
@@ -327,7 +327,7 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
 
 🔨 Generating data-access-objects: methods, casts, tests, and named exports...
 
-  ✔ [DETECTED] src/domain, the domain objects barrel
+  ✔ [IMPLICIT] src/domain, the domain objects barrel
   ✔ [GENERATED] src/access/daos/.generated/casts.ts
   ✔ [GENERATED] src/access/daos/asyncTaskPredictStationCongestionDao/index.ts
   ✔ [GENERATED] src/access/daos/asyncTaskPredictStationCongestionDao/castFromDatabaseObject.ts
@@ -469,7 +469,7 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
 
 🔨 Generating data-access-objects: methods, casts, tests, and named exports...
 
-  ✔ [DETECTED] src/domain.objects, the domain objects barrel
+  ✔ [IMPLICIT] src/domain.objects, the domain objects barrel
   ✔ [GENERATED] src/access/daos/.generated/casts.ts
   ✔ [GENERATED] src/access/daos/asyncTaskPredictStationCongestionDao/index.ts
   ✔ [GENERATED] src/access/daos/asyncTaskPredictStationCongestionDao/castFromDatabaseObject.ts
@@ -569,7 +569,7 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
 
 exports[`generate command via bin/run given: [case1] the project is built when: [t8] bin/run generate is executed with a key that names a barrel, over a repo that has two then: stdout names the configured barrel, not the one detection prefers 1`] = `
 [
-  "  ✔ [CONFIGURED] src/domain.objects, the domain objects barrel",
+  "  ✔ [EXPLICIT] src/domain.objects, the domain objects barrel",
 ]
 `;
 
