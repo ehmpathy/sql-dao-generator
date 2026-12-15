@@ -15,6 +15,7 @@ import {
 } from './defineQueryFunctionInputExpressionForDomainObjectProperty';
 import { defineQueryInputExpressionForSqlSchemaProperty } from './defineQueryInputExpressionForSqlSchemaProperty';
 import { getAllDbGeneratedPropertiesForUpsert } from './getAllDbGeneratedPropertiesForUpsert';
+import { getAllExternalExplicitReferenceDomainObjectNames } from './getAllExternalExplicitReferenceDomainObjectNames';
 import { getReferencedDomainObjectNames } from './getReferencedDomainObjectNames';
 
 export const defineDaoUpsertMethodCodeForDomainObject = ({
@@ -44,7 +45,15 @@ export const defineDaoUpsertMethodCodeForDomainObject = ({
   );
 
   // define the imports
+  const externalDeclaredReferenceDomainObjectNames =
+    getAllExternalExplicitReferenceDomainObjectNames({
+      sqlSchemaRelationship,
+      onlyInUniqueKey: false,
+    });
+  const hasSomeExternalExplicitReference =
+    externalDeclaredReferenceDomainObjectNames.length > 0;
   const hasSomeDirectDeclarationReference =
+    hasSomeExternalExplicitReference ||
     sqlSchemaRelationship.properties.some(
       (property) =>
         property.sqlSchema.reference &&
@@ -62,11 +71,17 @@ export const defineDaoUpsertMethodCodeForDomainObject = ({
       hasSomeDirectDeclarationReference
         ? `import { isRefByPrimary } from 'domain-objects';`
         : '',
+      hasSomeExternalExplicitReference
+        ? `import { ConstraintError } from 'helpful-errors';`
+        : '',
       '', // split module from relative imports
       "import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';",
       `import { ${[
-        domainObject.name,
-        ...getReferencedDomainObjectNames({ sqlSchemaRelationship }),
+        ...new Set([
+          domainObject.name,
+          ...getReferencedDomainObjectNames({ sqlSchemaRelationship }),
+          ...externalDeclaredReferenceDomainObjectNames,
+        ]),
       ].join(', ')} } from '$PATH_TO_DOMAIN_OBJECT';`,
       `import { sqlQueryUpsert${domainObject.name} } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';`,
       // note: ONE symbol, however many casts — they are members of one namespace, so the import

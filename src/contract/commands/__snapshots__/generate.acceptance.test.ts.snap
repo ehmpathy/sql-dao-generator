@@ -501,3 +501,315 @@ export const castFromDatabaseObject = (
     carriageRef: dbObject.carriage_uuid === null ? null : { uuid: dbObject.carriage_uuid },
   }) as HasMetadata<Shipment>;"
 `;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t7] bin/run generate is executed over an entity another team owns (static origin) then: stderr matches snapshot 1`] = `""`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t7] bin/run generate is executed over an entity another team owns (static origin) then: stdout matches snapshot 1`] = `
+"
+🔎 Loading domain objects: using domain-objects-metadata...
+  ✔ [EXTERNAL] Instructor, owned by surfschool/svc-instructor; no table, no dao
+
+🧠 Defining sql relationships: conventions, references, modifiers...
+
+🏗️  Generating the sql schema: using sql-schema-generator...
+
+  ✔ [GENERATED] provision/schema/declarations/index.ts
+  ✔ [GENERATED] provision/schema/declarations/lessonSearch.ts
+  ✔ [GENERATED] provision/schema/declarations/lessonSearchScope.ts
+  ✔ [GENERATED] provision/schema/sql/views/view_lesson_search_hydrated.sql
+  ✔ [GENERATED] provision/schema/sql/views/view_lesson_search_scope_hydrated.sql
+  ✔ [RAN] sql-schema-generator 🏃
+    ✔ [GENERATED] tables, views, and functions for ''
+    ✔ [GENERATED] tables, views, and functions for ''
+
+🔧 Generating schema-control config: for use with sql-schema-control...
+
+  ✔ [GENERATED] provision/schema/sql/domain.yml
+
+🔨 Generating data-access-objects: methods, casts, tests, and named exports...
+
+  ✔ [GENERATED] src/access/daos/.generated/casts.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchDao/index.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchDao/findById.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchDao/findByUuid.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchDao/findByRef.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchDao/upsert.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/index.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/findById.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/findByUuid.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/upsert.ts
+
+🗜️  Generating typescript from sql: types and funcs using sql-code-generator...
+
+  ✔ [RAN] sql-code-generator 🏃
+    ✔ [GENERATED] src/access/daos/.generated/types.ts
+    ✔ [GENERATED] src/access/daos/.generated/queryFunctions.ts
+"
+`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t7] bin/run generate is executed over an entity another team owns (static origin) then: the cast reads the uuid back as a ref 1`] = `
+"import { HasMetadata } from 'type-fns';
+
+import { LessonSearchScope } from '../../../domain';
+import { SqlQueryFindLessonSearchScopeByIdOutput as SqlQueryFindLessonSearchScopeByIdOutputStrict } from '../.generated/types';
+import type { AsJsonFromDbObject } from '../.generated/casts';
+import { asFromDatabase } from '../.generated/casts';
+
+export type { SqlQueryFindLessonSearchScopeByIdOutputStrict };
+
+export type SqlQueryFindLessonSearchScopeByIdOutputJsoned =
+  AsJsonFromDbObject<SqlQueryFindLessonSearchScopeByIdOutputStrict>;
+
+export type SqlQueryFindLessonSearchScopeByIdOutput =
+  | SqlQueryFindLessonSearchScopeByIdOutputStrict
+  | SqlQueryFindLessonSearchScopeByIdOutputJsoned;
+
+export const castFromDatabaseObject = (
+  dbObject: SqlQueryFindLessonSearchScopeByIdOutput,
+): HasMetadata<LessonSearchScope> =>
+  new LessonSearchScope({
+    id: asFromDatabase.number(dbObject.id),
+    uuid: dbObject.uuid,
+    region: dbObject.region,
+    instructorRef: dbObject.instructor_uuid === null ? null : { uuid: dbObject.instructor_uuid },
+  }) as HasMetadata<LessonSearchScope>;
+"
+`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t7] bin/run generate is executed over an entity another team owns (static origin) then: the find by unique passes the uuid of a by-primary ref 1`] = `
+"import { HasMetadata } from 'type-fns';
+import { VisualogicContext } from 'visualogic';
+import { Ref, isRefByPrimary } from 'domain-objects';
+import { ConstraintError } from 'helpful-errors';
+
+import { DatabaseConnection } from '../../../util/database/getDbConnection';
+import { Instructor, LessonSearchScope } from '../../../domain';
+import { sqlQueryFindLessonSearchScopeByUnique } from '../.generated/queryFunctions';
+import { castFromDatabaseObject } from './castFromDatabaseObject';
+
+export const sql = \`
+  -- query_name = find_lesson_search_scope_by_unique
+  SELECT
+    lesson_search_scope.id,
+    lesson_search_scope.uuid,
+    lesson_search_scope.region,
+    lesson_search_scope.instructor_uuid
+  FROM view_lesson_search_scope_hydrated AS lesson_search_scope
+  WHERE 1=1
+    AND lesson_search_scope.region = :region
+    AND lesson_search_scope.instructor_uuid = :instructorUuid;
+\`;
+
+export const findByUnique = async (
+  {
+    region,
+    instructorRef,
+  }: {
+    region: string;
+    instructorRef: Ref<typeof Instructor>;
+  },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<LessonSearchScope> | null> => {
+  const results = await sqlQueryFindLessonSearchScopeByUnique({
+    dbExecute: context.dbConnection.query,
+    logDebug: context.log.debug,
+    input: {
+      region,
+      instructorUuid: instructorRef === null ? null : isRefByPrimary({ of: Instructor })(instructorRef) ? instructorRef.uuid : ConstraintError.throw('a by-unique ref to an external entity can not be persisted. this team has no dao for Instructor to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owner team gave it.', { domainObjectName: 'LessonSearchScope', domainObjectPropertyName: 'instructorRef', origin: 'surfschool/svc-instructor' }),
+    },
+  });
+  const [dbObject, ...moreDbObjects] = results;
+  if (moreDbObjects.length) throw new Error('expected only one db object for this query');
+  if (!dbObject) return null;
+  return castFromDatabaseObject(dbObject);
+};
+"
+`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t7] bin/run generate is executed over an entity another team owns (static origin) then: the ref persists as a plain uuid column, with no foreign key 1`] = `
+"import { VisualogicContext } from 'visualogic';
+import { HasMetadata } from 'type-fns';
+import { isRefByPrimary } from 'domain-objects';
+import { ConstraintError } from 'helpful-errors';
+
+import { DatabaseConnection } from '../../../util/database/getDbConnection';
+import { LessonSearchScope, Instructor } from '../../../domain';
+import { sqlQueryUpsertLessonSearchScope } from '../.generated/queryFunctions';
+import { asFromDatabase } from '../.generated/casts';
+
+export const sql = \`
+  -- query_name = upsert_lesson_search_scope
+  SELECT
+    dgv.id, dgv.uuid
+  FROM upsert_lesson_search_scope(
+    :region,
+    :instructorUuid
+  ) as dgv;
+\`;
+
+export const upsert = async (
+  {
+    lessonSearchScope,
+  }: {
+    lessonSearchScope: LessonSearchScope;
+  },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<LessonSearchScope>> => {
+  const results = await sqlQueryUpsertLessonSearchScope({
+    dbExecute: context.dbConnection.query,
+    logDebug: context.log.debug,
+    input: {
+      region: lessonSearchScope.region,
+      instructorUuid: lessonSearchScope.instructorRef === null ? null : isRefByPrimary({ of: Instructor })(lessonSearchScope.instructorRef) ? lessonSearchScope.instructorRef.uuid : ConstraintError.throw('a by-unique ref to an external entity can not be persisted. this team has no dao for Instructor to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owner team gave it.', { domainObjectName: 'LessonSearchScope', domainObjectPropertyName: 'instructorRef', origin: 'surfschool/svc-instructor' }),
+    },
+  });
+  const { id, uuid } = results[0]!; // grab the db generated values
+  return new LessonSearchScope({ ...lessonSearchScope, id: asFromDatabase.number(id), uuid }) as HasMetadata<LessonSearchScope>;
+};
+"
+`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t7] bin/run generate is executed over an entity another team owns (static origin) then: the schema declaration carries a plain uuid column 1`] = `
+"import { Literal, prop } from 'sql-schema-generator';
+
+/**
+ * sql-schema for the domain literal 'LessonSearchScope'
+ */
+export const lessonSearchScope: Literal = new Literal({
+  name: 'lesson_search_scope',
+  properties: {
+    region: prop.VARCHAR(),
+    instructor_uuid: { ...prop.UUID(), nullable: true },
+  },
+});
+"
+`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t8] bin/run generate is executed over a domain literal that declares origin then: the refusal message matches snapshot 1`] = `"ConstraintError: a domain literal can not declare static origin. Region declares origin 'surfschool/svc-region', but a literal is a value with no identity, so each team that nests it persists its own copy. fix: remove \`static origin\` from Region. to point at data another team owns, reference that team's entity via Ref<typeof X>. { "domainObjectName": "Region", "origin": "surfschool/svc-region" }"`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t9] bin/run generate is executed over a ref to an entity that the config excludes then: the refusal message matches snapshot 1`] = `"ConstraintError: LessonSearchScope.instructorRef references Instructor, which is outside the generation set. the generator reads \`static origin\` from the referenced declaration, so the declaration must be in the set. fix: remove Instructor from \`for.objects.exclude\` in your codegen config (or add it to \`include\`, or to a \`search\` glob), and mark it \`static origin = '<owner>'\` if another team owns it. { "domainObjectName": "LessonSearchScope", "domainObjectPropertyName": "instructorRef", "referencedDomainObjectName": "Instructor" }"`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t10] bin/run generate is executed over an implicit uuid that names an external entity then: stderr matches snapshot 1`] = `""`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t10] bin/run generate is executed over an implicit uuid that names an external entity then: stdout matches snapshot 1`] = `
+"
+🔎 Loading domain objects: using domain-objects-metadata...
+  ✔ [EXTERNAL] Instructor, owned by surfschool/svc-instructor; no table, no dao
+
+🧠 Defining sql relationships: conventions, references, modifiers...
+
+🏗️  Generating the sql schema: using sql-schema-generator...
+
+  ✔ [GENERATED] provision/schema/declarations/index.ts
+  ✔ [GENERATED] provision/schema/declarations/lessonTally.ts
+  ✔ [GENERATED] provision/schema/sql/views/view_lesson_tally_hydrated.sql
+  ✔ [RAN] sql-schema-generator 🏃
+    ✔ [GENERATED] tables, views, and functions for ''
+
+🔧 Generating schema-control config: for use with sql-schema-control...
+
+  ✔ [GENERATED] provision/schema/sql/domain.yml
+
+🔨 Generating data-access-objects: methods, casts, tests, and named exports...
+
+  ✔ [GENERATED] src/access/daos/.generated/casts.ts
+  ✔ [GENERATED] src/access/daos/lessonTallyDao/index.ts
+  ✔ [GENERATED] src/access/daos/lessonTallyDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/lessonTallyDao/findById.ts
+  ✔ [GENERATED] src/access/daos/lessonTallyDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/lessonTallyDao/findByUuid.ts
+  ✔ [GENERATED] src/access/daos/lessonTallyDao/findByRef.ts
+  ✔ [GENERATED] src/access/daos/lessonTallyDao/upsert.ts
+
+🗜️  Generating typescript from sql: types and funcs using sql-code-generator...
+
+  ✔ [RAN] sql-code-generator 🏃
+    ✔ [GENERATED] src/access/daos/.generated/types.ts
+    ✔ [GENERATED] src/access/daos/.generated/queryFunctions.ts
+"
+`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t10] bin/run generate is executed over an implicit uuid that names an external entity then: the cast reads the uuid back as a plain value 1`] = `
+"import { HasMetadata } from 'type-fns';
+
+import { LessonTally } from '../../../domain';
+import { SqlQueryFindLessonTallyByIdOutput as SqlQueryFindLessonTallyByIdOutputStrict } from '../.generated/types';
+import { asFromDatabase } from '../.generated/casts';
+
+export type { SqlQueryFindLessonTallyByIdOutputStrict };
+
+export const castFromDatabaseObject = (
+  dbObject: SqlQueryFindLessonTallyByIdOutputStrict,
+): HasMetadata<LessonTally> =>
+  new LessonTally({
+    id: asFromDatabase.number(dbObject.id),
+    uuid: dbObject.uuid,
+    region: dbObject.region,
+    instructorUuid: dbObject.instructor_uuid,
+  }) as HasMetadata<LessonTally>;
+"
+`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t10] bin/run generate is executed over an implicit uuid that names an external entity then: the schema declaration carries a plain uuid column, with no foreign key 1`] = `
+"import { Entity, prop } from 'sql-schema-generator';
+
+/**
+ * sql-schema for the domain entity 'LessonTally'
+ */
+export const lessonTally: Entity = new Entity({
+  name: 'lesson_tally',
+  properties: {
+    region: prop.VARCHAR(),
+    instructor_uuid: prop.UUID(),
+  },
+  unique: ['region'],
+});
+"
+`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t10] bin/run generate is executed over an implicit uuid that names an external entity then: the upsert writes the plain uuid, with no subquery 1`] = `
+"import { VisualogicContext } from 'visualogic';
+import { HasMetadata } from 'type-fns';
+
+import { DatabaseConnection } from '../../../util/database/getDbConnection';
+import { LessonTally } from '../../../domain';
+import { sqlQueryUpsertLessonTally } from '../.generated/queryFunctions';
+import { asFromDatabase } from '../.generated/casts';
+
+export const sql = \`
+  -- query_name = upsert_lesson_tally
+  SELECT
+    dgv.id, dgv.uuid
+  FROM upsert_lesson_tally(
+    :region,
+    :instructorUuid
+  ) as dgv;
+\`;
+
+export const upsert = async (
+  {
+    lessonTally,
+  }: {
+    lessonTally: LessonTally;
+  },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<LessonTally>> => {
+  const results = await sqlQueryUpsertLessonTally({
+    dbExecute: context.dbConnection.query,
+    logDebug: context.log.debug,
+    input: {
+      region: lessonTally.region,
+      instructorUuid: lessonTally.instructorUuid,
+    },
+  });
+  const { id, uuid } = results[0]!; // grab the db generated values
+  return new LessonTally({ ...lessonTally, id: asFromDatabase.number(id), uuid }) as HasMetadata<LessonTally>;
+};
+"
+`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t11] bin/run generate is executed over a ref to an external entity not keyed by uuid then: the refusal message matches snapshot 1`] = `"ConstraintError: LessonNote.instructorRef references Instructor, an external entity whose primary key is ["slug"], not ['uuid']. a ref to an external entity is persisted by its global uuid alone, so the target must be keyed by uuid. fix: declare \`static primary = ['uuid'] as const\` on Instructor if its owner keys it by uuid, or persist the slug in a plain attribute, \`instructorSlug: string\`, in place of the ref. { "domainObjectName": "LessonNote", "domainObjectPropertyName": "instructorRef", "referencedDomainObjectName": "Instructor", "primary": [ "slug" ] }"`;

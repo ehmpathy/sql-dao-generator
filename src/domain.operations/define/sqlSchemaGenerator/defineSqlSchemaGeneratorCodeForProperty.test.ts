@@ -25,6 +25,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: null,
         },
       });
@@ -43,6 +44,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: null,
         },
       });
@@ -61,6 +63,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: null,
         },
       });
@@ -79,6 +82,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: null,
         },
       });
@@ -98,6 +102,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: null,
         },
       });
@@ -122,6 +127,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: {
             method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
             of: {
@@ -150,6 +156,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: {
             method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
             of: {
@@ -183,6 +190,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: {
             method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
             of: {
@@ -216,6 +224,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: {
             method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
             of: {
@@ -251,6 +260,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: {
             method: SqlSchemaReferenceMethod.IMPLICIT_BY_UUID,
             of: { name: 'Service', extends: DomainObjectVariant.DOMAIN_ENTITY },
@@ -277,6 +287,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: null,
         },
       });
@@ -296,6 +307,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: null,
         },
       });
@@ -315,6 +327,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: null,
         },
       });
@@ -334,6 +347,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: null,
         },
       });
@@ -358,6 +372,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: null,
         },
       });
@@ -379,6 +394,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: null,
         },
       });
@@ -404,6 +420,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: null,
         },
       });
@@ -427,6 +444,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
             isNullable: false,
             isUpdatable: false,
             isDatabaseGenerated: false,
+            external: null,
             reference: null,
           },
         }),
@@ -449,6 +467,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: true,
           isDatabaseGenerated: false,
+          external: null,
           reference: null,
         },
       });
@@ -474,6 +493,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: true,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: {
             method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
             of: {
@@ -501,6 +521,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: true,
           isUpdatable: true,
           isDatabaseGenerated: false,
+          external: null,
           reference: null,
         },
       });
@@ -522,6 +543,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: true,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: null,
         },
       });
@@ -543,6 +565,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: true,
           isDatabaseGenerated: false,
+          external: null,
           reference: null,
         },
       });
@@ -567,6 +590,7 @@ describe('defineSqlSchemaGeneratorCodeForProperty', () => {
           isNullable: false,
           isUpdatable: true,
           isDatabaseGenerated: false,
+          external: null,
           reference: null,
         },
       });

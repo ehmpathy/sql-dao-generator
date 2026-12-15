@@ -31,6 +31,12 @@ the synonym column quotes each cluster's `term.synonyms.forbidden` list; those w
 | `nest` | verb · noun | carry a domain literal's whole shape inside its parent's record, as json; only a literal may be nested | embed, inline, denormalize, flatten, expand |
 | `reference` | verb · noun | carry a pointer (a `uuid`) and leave the data where it lives; an entity is referenced, never nested, since it is mutable | link, pointer, relate, associate, foreign-key, fk |
 
+## .who owns a domain object
+
+| term | kind | sense | forbidden synonyms |
+|---|---|---|---|
+| `external` (`term=domainObject.external`) | adj, of a domain object | owned by another team (`static origin`); gets no table and no dao, and a pointer at it is a plain `_uuid` column with no fk | foreign, remote, imported, third-party, borrowed |
+
 ## .census
 
-10 terms. scope and shape of a cluster: `domain.terms/.readme.md`. the rules over this dir: `rule.require.domain-term-itemization`, `rule.forbid.domain-term-synonyms`, `template.domain-term`.
+11 terms. scope and shape of a cluster: `domain.terms/.readme.md`. the rules over this dir: `rule.require.domain-term-itemization`, `rule.forbid.domain-term-synonyms`, `template.domain-term`.

@@ -1,0 +1,19 @@
+language: postgres
+dialect: 10.7
+# the types config for the external fixtures: it reads only the claim daos these fixtures generate.
+# .why = the clone also carries the tracked daos of every other fixture, whose views exist only where
+#        an earlier full run left the gitignored sql behind; a clean checkout has none, so a scan of
+#        every dao fails on a view this fixture never generates
+resources: # where to find your tables, functions, views, procedures
+  - 'provision/schema/sql/tables/**/*.sql'
+  - 'provision/schema/sql/views/**/*.sql'
+  - 'provision/schema/sql/functions/**/*.sql'
+queries: # where to find your queries (each file must `export const query = `...`);
+  - 'src/access/daos/lesson*Dao/**/*.ts'
+  - '!src/access/daos/**/index.ts'
+  - '!src/access/daos/**/castFromDatabaseObject.ts'
+  - '!src/access/daos/**/findByRef.ts'
+  - '!src/**/*.test.ts'
+generates: # where to output the generated code
+  types: src/access/daos/.generated/types.ts
+  queryFunctions: src/access/daos/.generated/queryFunctions.ts

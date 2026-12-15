@@ -3,6 +3,7 @@ import {
   DomainObjectVariant,
 } from 'domain-objects-metadata';
 
+import { SqlSchemaExternalMethod } from '@/src/domain.objects/SqlSchemaExternalMetadata';
 import { SqlSchemaReferenceMethod } from '@/src/domain.objects/SqlSchemaReferenceMetadata';
 import { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
 
@@ -18,6 +19,7 @@ describe('defineQueryInputExpressionForSqlSchemaProperty', () => {
         isNullable: false,
         isUpdatable: false,
         isDatabaseGenerated: false,
+        external: null,
         reference: null,
       },
       domainObjectProperty: {
@@ -28,6 +30,31 @@ describe('defineQueryInputExpressionForSqlSchemaProperty', () => {
     });
     expect(expression).toEqual(':socialSecurityNumberHash');
   });
+  it('should define the input expression as the plain uuid input for a ref to an external entity', () => {
+    const expression = defineQueryInputExpressionForSqlSchemaProperty({
+      sqlSchemaName: 'lesson_search_scope',
+      sqlSchemaProperty: {
+        name: 'instructor_uuid',
+        isArray: false,
+        isNullable: false,
+        isUpdatable: false,
+        isDatabaseGenerated: false,
+        external: {
+          method: SqlSchemaExternalMethod.EXPLICIT,
+          domainObjectName: 'Instructor',
+          origin: 'surfschool/svc-instructor',
+        },
+        reference: null,
+      },
+      domainObjectProperty: {
+        name: 'instructorRef',
+        type: DomainObjectPropertyType.REFERENCE,
+        of: { name: 'Instructor', extends: DomainObjectVariant.DOMAIN_ENTITY },
+      },
+      allSqlSchemaRelationships: [], // an external entity has no relationship
+    });
+    expect(expression).toEqual(':instructorUuid');
+  });
   it('should define the input expression correctly for a solo IMPLICIT_BY_UUID reference', () => {
     const expression = defineQueryInputExpressionForSqlSchemaProperty({
       sqlSchemaName: 'train',
@@ -37,6 +64,7 @@ describe('defineQueryInputExpressionForSqlSchemaProperty', () => {
         isNullable: false,
         isUpdatable: false,
         isDatabaseGenerated: false,
+        external: null,
         reference: {
           method: SqlSchemaReferenceMethod.IMPLICIT_BY_UUID,
           of: {
@@ -76,6 +104,7 @@ describe('defineQueryInputExpressionForSqlSchemaProperty', () => {
         isNullable: false,
         isUpdatable: false,
         isDatabaseGenerated: false,
+        external: null,
         reference: {
           method: SqlSchemaReferenceMethod.DIRECT_BY_DECLARATION,
           of: {
@@ -115,6 +144,7 @@ describe('defineQueryInputExpressionForSqlSchemaProperty', () => {
         isNullable: false,
         isUpdatable: false,
         isDatabaseGenerated: false,
+        external: null,
         reference: {
           method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
           of: {
@@ -146,6 +176,7 @@ describe('defineQueryInputExpressionForSqlSchemaProperty', () => {
                 isNullable: false,
                 isUpdatable: false,
                 isDatabaseGenerated: false,
+                external: null,
                 reference: null,
               },
             },
@@ -160,6 +191,7 @@ describe('defineQueryInputExpressionForSqlSchemaProperty', () => {
                 isNullable: false,
                 isUpdatable: false,
                 isDatabaseGenerated: false,
+                external: null,
                 reference: null,
               },
             },
@@ -185,6 +217,7 @@ describe('defineQueryInputExpressionForSqlSchemaProperty', () => {
         isNullable: false,
         isUpdatable: false,
         isDatabaseGenerated: false,
+        external: null,
         reference: {
           method: SqlSchemaReferenceMethod.IMPLICIT_BY_UUID,
           of: {
@@ -239,6 +272,7 @@ describe('defineQueryInputExpressionForSqlSchemaProperty', () => {
         isNullable: false,
         isUpdatable: false,
         isDatabaseGenerated: false,
+        external: null,
         reference: {
           method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
           of: {
@@ -273,6 +307,7 @@ describe('defineQueryInputExpressionForSqlSchemaProperty', () => {
                 isNullable: false,
                 isUpdatable: false,
                 isDatabaseGenerated: false,
+                external: null,
                 reference: null,
               },
             },
@@ -287,6 +322,7 @@ describe('defineQueryInputExpressionForSqlSchemaProperty', () => {
                 isNullable: false,
                 isUpdatable: false,
                 isDatabaseGenerated: false,
+                external: null,
                 reference: null,
               },
             },

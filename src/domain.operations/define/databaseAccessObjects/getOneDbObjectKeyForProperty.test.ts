@@ -25,6 +25,7 @@ const asSqlSchemaProperty = (input: {
     isNullable: false,
     isArray: input.isArray ?? false,
     isDatabaseGenerated: false,
+    external: null,
     reference: input.reference ?? null,
   });
 

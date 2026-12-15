@@ -10,6 +10,7 @@ const genSqlSchemaProperty = (input: {
   isNullable: false,
   isUpdatable: false,
   isDatabaseGenerated: false,
+  external: null,
   isArray: input.isArray,
   reference: input.reference as any,
 });

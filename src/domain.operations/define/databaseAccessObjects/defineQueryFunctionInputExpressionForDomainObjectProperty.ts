@@ -1,6 +1,7 @@
 import { camelCase } from 'change-case';
 import type { DomainObjectPropertyMetadata } from 'domain-objects-metadata';
 
+import { SqlSchemaExternalMethod } from '@/src/domain.objects/SqlSchemaExternalMetadata';
 import type { SqlSchemaPropertyMetadata } from '@/src/domain.objects/SqlSchemaPropertyMetadata';
 import { SqlSchemaReferenceMethod } from '@/src/domain.objects/SqlSchemaReferenceMetadata';
 import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
@@ -28,6 +29,25 @@ export const defineQueryFunctionInputExpressionForDomainObjectProperty = ({
   allSqlSchemaRelationships: SqlSchemaToDomainObjectRelationship[];
   context: GetTypescriptCodeForPropertyContext;
 }): string => {
+  // a ref to an external entity persists the uuid alone; the owner's dao is not here, so a by-unique value can not be resolved to one
+  if (sqlSchemaProperty.external?.method === SqlSchemaExternalMethod.EXPLICIT) {
+    const { domainObjectName: externalDomainObjectName, origin } =
+      sqlSchemaProperty.external;
+    const domainObjectPropertyVariableName =
+      context === GetTypescriptCodeForPropertyContext.FOR_UPSERT_QUERY
+        ? `${dobjInputVarName}.${domainObjectProperty.name}`
+        : domainObjectProperty.name;
+    const nullabilityPrefix = sqlSchemaProperty.isNullable
+      ? `${domainObjectPropertyVariableName} === null ? null : `
+      : '';
+    const originInSingleQuotes = origin.replace(/[\\']/g, '\\$&'); // an apostrophe in the origin must not break the generated string
+    // note: no backtick in the refusal, since sql-code-generator scans a generated query file for template literals and a stray one breaks its parse
+    const refusal = `a by-unique ref to an external entity can not be persisted. this team has no dao for ${externalDomainObjectName} to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owner team gave it.`;
+    return `${camelCase(
+      sqlSchemaProperty.name,
+    )}: ${nullabilityPrefix}isRefByPrimary({ of: ${externalDomainObjectName} })(${domainObjectPropertyVariableName}) ? ${domainObjectPropertyVariableName}.uuid : ConstraintError.throw('${refusal}', { domainObjectName: '${domainObjectName}', domainObjectPropertyName: '${domainObjectProperty.name}', origin: '${originInSingleQuotes}' })`;
+  }
+
   // if its a non-reference, then just return the property directly
   if (!sqlSchemaProperty.reference) {
     if (context === GetTypescriptCodeForPropertyContext.FOR_UPSERT_QUERY)

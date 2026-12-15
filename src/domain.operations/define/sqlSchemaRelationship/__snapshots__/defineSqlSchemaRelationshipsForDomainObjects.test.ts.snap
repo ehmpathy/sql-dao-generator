@@ -1,0 +1,356 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1] a set with an entity another team owns when: [t0] relationships are defined then: the cast reads the uuid back into a by-primary ref 1`] = `
+"import { HasMetadata } from 'type-fns';
+
+import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { SqlQueryFindLessonSearchScopeByIdOutput as SqlQueryFindLessonSearchScopeByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
+import { asFromDatabase } from '../.generated/casts';
+
+export type { SqlQueryFindLessonSearchScopeByIdOutputStrict };
+
+export const castFromDatabaseObject = (
+  dbObject: SqlQueryFindLessonSearchScopeByIdOutputStrict,
+): HasMetadata<LessonSearchScope> =>
+  new LessonSearchScope({
+    id: asFromDatabase.number(dbObject.id),
+    uuid: dbObject.uuid,
+    region: dbObject.region,
+    instructorRef: dbObject.instructor_uuid === null ? null : { uuid: dbObject.instructor_uuid },
+  }) as HasMetadata<LessonSearchScope>;"
+`;
+
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1] a set with an entity another team owns when: [t0] relationships are defined then: the find selects the uuid column, with no subquery 1`] = `
+"import { HasMetadata } from 'type-fns';
+import { VisualogicContext } from 'visualogic';
+
+import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
+import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindLessonSearchScopeByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { castFromDatabaseObject } from './castFromDatabaseObject';
+
+export const sql = \`
+  -- query_name = find_lesson_search_scope_by_unique
+  SELECT
+    lesson_search_scope.id,
+    lesson_search_scope.uuid,
+    lesson_search_scope.region,
+    lesson_search_scope.instructor_uuid
+  FROM view_lesson_search_scope_hydrated AS lesson_search_scope
+  WHERE 1=1
+    AND lesson_search_scope.region = :region;
+\`;
+
+export const findByUnique = async (
+  {
+    region,
+  }: {
+    region: string;
+  },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<LessonSearchScope> | null> => {
+  const results = await sqlQueryFindLessonSearchScopeByUnique({
+    dbExecute: context.dbConnection.query,
+    logDebug: context.log.debug,
+    input: {
+      region,
+    },
+  });
+  const [dbObject, ...moreDbObjects] = results;
+  if (moreDbObjects.length) throw new Error('expected only one db object for this query');
+  if (!dbObject) return null;
+  return castFromDatabaseObject(dbObject);
+};"
+`;
+
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1] a set with an entity another team owns when: [t0] relationships are defined then: the schema code declares a uuid column with no fk 1`] = `
+"import { Entity, prop } from 'sql-schema-generator';
+
+/**
+ * sql-schema for the domain entity 'LessonSearchScope'
+ */
+export const lessonSearchScope: Entity = new Entity({
+  name: 'lesson_search_scope',
+  properties: {
+    region: prop.VARCHAR(),
+    instructor_uuid: { ...prop.UUID(), nullable: true },
+  },
+  unique: ['region'],
+});"
+`;
+
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1] a set with an entity another team owns when: [t0] relationships are defined then: the upsert passes the uuid, and refuses a by-unique ref 1`] = `
+"import { VisualogicContext } from 'visualogic';
+import { HasMetadata } from 'type-fns';
+import { isRefByPrimary } from 'domain-objects';
+import { ConstraintError } from 'helpful-errors';
+
+import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
+import { LessonSearchScope, Instructor } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryUpsertLessonSearchScope } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { asFromDatabase } from '../.generated/casts';
+
+export const sql = \`
+  -- query_name = upsert_lesson_search_scope
+  SELECT
+    dgv.id, dgv.uuid
+  FROM upsert_lesson_search_scope(
+    :region,
+    :instructorUuid
+  ) as dgv;
+\`;
+
+export const upsert = async (
+  {
+    lessonSearchScope,
+  }: {
+    lessonSearchScope: LessonSearchScope;
+  },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<LessonSearchScope>> => {
+  const results = await sqlQueryUpsertLessonSearchScope({
+    dbExecute: context.dbConnection.query,
+    logDebug: context.log.debug,
+    input: {
+      region: lessonSearchScope.region,
+      instructorUuid: lessonSearchScope.instructorRef === null ? null : isRefByPrimary({ of: Instructor })(lessonSearchScope.instructorRef) ? lessonSearchScope.instructorRef.uuid : ConstraintError.throw('a by-unique ref to an external entity can not be persisted. this team has no dao for Instructor to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owner team gave it.', { domainObjectName: 'LessonSearchScope', domainObjectPropertyName: 'instructorRef', origin: 'surfschool/svc-instructor' }),
+    },
+  });
+  const { id, uuid } = results[0]!; // grab the db generated values
+  return new LessonSearchScope({ ...lessonSearchScope, id: asFromDatabase.number(id), uuid }) as HasMetadata<LessonSearchScope>;
+};"
+`;
+
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1b] a required declared ref to an external entity when: [t0] relationships are defined then: the column has no nullable flag, and the cast drops its null branch 1`] = `
+"import { Entity, prop } from 'sql-schema-generator';
+
+/**
+ * sql-schema for the domain entity 'LessonSearchScope'
+ */
+export const lessonSearchScope: Entity = new Entity({
+  name: 'lesson_search_scope',
+  properties: {
+    region: prop.VARCHAR(),
+    instructor_uuid: prop.UUID(),
+  },
+  unique: ['region'],
+});"
+`;
+
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1b] a required declared ref to an external entity when: [t0] relationships are defined then: the column has no nullable flag, and the cast drops its null branch 2`] = `
+"import { HasMetadata } from 'type-fns';
+
+import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { SqlQueryFindLessonSearchScopeByIdOutput as SqlQueryFindLessonSearchScopeByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
+import { asFromDatabase } from '../.generated/casts';
+
+export type { SqlQueryFindLessonSearchScopeByIdOutputStrict };
+
+export const castFromDatabaseObject = (
+  dbObject: SqlQueryFindLessonSearchScopeByIdOutputStrict,
+): HasMetadata<LessonSearchScope> =>
+  new LessonSearchScope({
+    id: asFromDatabase.number(dbObject.id),
+    uuid: dbObject.uuid,
+    region: dbObject.region,
+    instructorRef: { uuid: dbObject.instructor_uuid },
+  }) as HasMetadata<LessonSearchScope>;"
+`;
+
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1c] a ref to an external entity, in the unique key when: [t0] the find-by-unique dao is defined then: the query input passes the uuid of a by-primary ref, with no external dao lookup 1`] = `
+"import { HasMetadata } from 'type-fns';
+import { VisualogicContext } from 'visualogic';
+import { Ref, isRefByPrimary } from 'domain-objects';
+import { ConstraintError } from 'helpful-errors';
+
+import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
+import { Instructor, LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindLessonSearchScopeByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { castFromDatabaseObject } from './castFromDatabaseObject';
+
+export const sql = \`
+  -- query_name = find_lesson_search_scope_by_unique
+  SELECT
+    lesson_search_scope.id,
+    lesson_search_scope.uuid,
+    lesson_search_scope.region,
+    lesson_search_scope.instructor_uuid
+  FROM view_lesson_search_scope_hydrated AS lesson_search_scope
+  WHERE 1=1
+    AND lesson_search_scope.region = :region
+    AND lesson_search_scope.instructor_uuid = :instructorUuid;
+\`;
+
+export const findByUnique = async (
+  {
+    region,
+    instructorRef,
+  }: {
+    region: string;
+    instructorRef: Ref<typeof Instructor>;
+  },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<LessonSearchScope> | null> => {
+  const results = await sqlQueryFindLessonSearchScopeByUnique({
+    dbExecute: context.dbConnection.query,
+    logDebug: context.log.debug,
+    input: {
+      region,
+      instructorUuid: isRefByPrimary({ of: Instructor })(instructorRef) ? instructorRef.uuid : ConstraintError.throw('a by-unique ref to an external entity can not be persisted. this team has no dao for Instructor to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owner team gave it.', { domainObjectName: 'LessonSearchScope', domainObjectPropertyName: 'instructorRef', origin: 'surfschool/svc-instructor' }),
+    },
+  });
+  const [dbObject, ...moreDbObjects] = results;
+  if (moreDbObjects.length) throw new Error('expected only one db object for this query');
+  if (!dbObject) return null;
+  return castFromDatabaseObject(dbObject);
+};"
+`;
+
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1d] a parent entity that nests a literal which refs an external entity when: [t0] the parent find and the nested cast are defined then: the nested literal casts to a by-primary ref 1`] = `
+"import { HasMetadata } from 'type-fns';
+
+import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { SqlQueryFindLessonSearchScopeByIdOutput as SqlQueryFindLessonSearchScopeByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
+import type { AsJsonFromDbObject } from '../.generated/casts';
+
+export type { SqlQueryFindLessonSearchScopeByIdOutputStrict };
+
+export type SqlQueryFindLessonSearchScopeByIdOutputJsoned =
+  AsJsonFromDbObject<SqlQueryFindLessonSearchScopeByIdOutputStrict>;
+
+export type SqlQueryFindLessonSearchScopeByIdOutput =
+  | SqlQueryFindLessonSearchScopeByIdOutputStrict
+  | SqlQueryFindLessonSearchScopeByIdOutputJsoned;
+
+export const castFromDatabaseObject = (
+  dbObject: SqlQueryFindLessonSearchScopeByIdOutput,
+): HasMetadata<LessonSearchScope> =>
+  new LessonSearchScope({
+    region: dbObject.region,
+    instructorRef: dbObject.instructor_uuid === null ? null : { uuid: dbObject.instructor_uuid },
+  }) as HasMetadata<LessonSearchScope>;"
+`;
+
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1d] a parent entity that nests a literal which refs an external entity when: [t0] the parent find and the nested cast are defined then: the parent select carries the uuid column inside the nested json object 1`] = `
+"(
+      SELECT json_build_object(
+        'region', lesson_search_scope.region,
+        'instructor_uuid', lesson_search_scope.instructor_uuid
+      ) AS json_build_object
+      FROM lesson_search_scope WHERE lesson_search_scope.id = lesson_search.scope_id
+    ) AS scope"
+`;
+
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case2] an implicit uuid that points at an external entity when: [t0] relationships are defined then: the schema code and the cast treat it as a plain uuid 1`] = `
+"import { Entity, prop } from 'sql-schema-generator';
+
+/**
+ * sql-schema for the domain entity 'LessonSearchScope'
+ */
+export const lessonSearchScope: Entity = new Entity({
+  name: 'lesson_search_scope',
+  properties: {
+    region: prop.VARCHAR(),
+    instructor_uuid: { ...prop.UUID(), nullable: true },
+  },
+  unique: ['region'],
+});"
+`;
+
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case2] an implicit uuid that points at an external entity when: [t0] relationships are defined then: the schema code and the cast treat it as a plain uuid 2`] = `
+"import { HasMetadata } from 'type-fns';
+
+import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { SqlQueryFindLessonSearchScopeByIdOutput as SqlQueryFindLessonSearchScopeByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
+import { asFromDatabase } from '../.generated/casts';
+
+export type { SqlQueryFindLessonSearchScopeByIdOutputStrict };
+
+export const castFromDatabaseObject = (
+  dbObject: SqlQueryFindLessonSearchScopeByIdOutputStrict,
+): HasMetadata<LessonSearchScope> =>
+  new LessonSearchScope({
+    id: asFromDatabase.number(dbObject.id),
+    uuid: dbObject.uuid,
+    region: dbObject.region,
+    instructorUuid: dbObject.instructor_uuid,
+  }) as HasMetadata<LessonSearchScope>;"
+`;
+
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case4] a domain literal that declares origin when: [t0] relationships are defined then: it is refused, with the fix named 1`] = `
+"✋ ConstraintError: a domain literal can not declare static origin. Price declares origin 'surfschool/svc-instructor', but a literal is a value with no identity, so each team that nests it persists its own copy. fix: remove \`static origin\` from Price. to point at data another team owns, reference that team's entity via Ref<typeof X>.
+
+{
+  "domainObjectName": "Price",
+  "origin": "surfschool/svc-instructor"
+}"
+`;
+
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case5] a ref to an entity outside the generation set when: [t0] relationships are defined then: it is refused, with the fix named 1`] = `
+"✋ ConstraintError: LessonSearchScope.instructorRef references Instructor, which is outside the generation set. the generator reads \`static origin\` from the referenced declaration, so the declaration must be in the set. fix: remove Instructor from \`for.objects.exclude\` in your codegen config (or add it to \`include\`, or to a \`search\` glob), and mark it \`static origin = '<owner>'\` if another team owns it.
+
+{
+  "domainObjectName": "LessonSearchScope",
+  "domainObjectPropertyName": "instructorRef",
+  "referencedDomainObjectName": "Instructor"
+}"
+`;
+
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case6] an external entity that is not keyed by uuid when: [t0] it declares a non-uuid primary then: an explicit ref to it is refused, with the fix named 1`] = `
+"✋ ConstraintError: LessonSearchScope.instructorRef references Instructor, an external entity whose primary key is ["slug"], not ['uuid']. a ref to an external entity is persisted by its global uuid alone, so the target must be keyed by uuid. fix: declare \`static primary = ['uuid'] as const\` on Instructor if its owner keys it by uuid, or persist the slug in a plain attribute, \`instructorSlug: string\`, in place of the ref.
+
+{
+  "domainObjectName": "LessonSearchScope",
+  "domainObjectPropertyName": "instructorRef",
+  "referencedDomainObjectName": "Instructor",
+  "primary": [
+    "slug"
+  ]
+}"
+`;
+
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case6] an external entity that is not keyed by uuid when: [t0] it declares an absent primary then: an explicit ref to it is refused, with the fix named 1`] = `
+"✋ ConstraintError: LessonSearchScope.instructorRef references Instructor, an external entity whose primary key is null, not ['uuid']. a ref to an external entity is persisted by its global uuid alone, so the target must be keyed by uuid. fix: declare \`static primary = ['uuid'] as const\` on Instructor if its owner keys it by uuid, or persist the key in a plain attribute in place of the ref.
+
+{
+  "domainObjectName": "LessonSearchScope",
+  "domainObjectPropertyName": "instructorRef",
+  "referencedDomainObjectName": "Instructor",
+  "primary": null
+}"
+`;
+
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case6b] an explicit ref and an implicit uuid that name one column when: [t0] relationships are defined then: it is refused, and names both fields 1`] = `
+"✋ ConstraintError: LessonSearchScope fields ["instructorRef","instructorUuid"] all name the column 'instructor_uuid', one of them a ref to an external entity. fix: rename one of the fields, so each names its own column.
+
+{
+  "domainObjectName": "LessonSearchScope"
+}"
+`;
+
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case8] an array of explicit refs to an external entity when: [t0] relationships are defined then: it is refused by the extant array-of-entity check 1`] = `
+"DomainEntity found directly nested inside of another domain object. 'LessonSearchScope.instructorRefs' reference 'Instructor'
+
+This is not allowed, as this is bad practice when persisting domain-objects due to maintainability problems with this pattern. See the readme for more details.
+
+Instead, reference the entity by 'ref' and ensure that the name ends with the 'Ref' suffix. For example:
+
+\`\`\`ts
+-- say you're referencing this domain-entity
+export class User extends DomainEntity<User> implements User {};
+
+-- instead of this
+interface Profile {
+  user: User; -- forbidden: referencing domain entity by nesting
+  ...
+}
+
+-- do this
+interface Profile {
+  userRef: Ref<typeof User>; -- suggested: reference it by ref
+  ...
+}
+\`\`\`
+
+Note: the generated sql-schema will be the same as if it was a nested reference, but the domain-object referencing by ref will make your code easier to maintain."
+`;

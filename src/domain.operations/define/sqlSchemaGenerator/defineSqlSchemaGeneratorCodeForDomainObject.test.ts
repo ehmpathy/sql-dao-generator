@@ -387,10 +387,23 @@ describe('defineSqlSchemaGeneratorCodeForDomainObject', () => {
           updatable: [],
         },
       });
+      const carriageDomainObject = new DomainObjectMetadata({
+        name: 'Carriage',
+        extends: DomainObjectVariant.DOMAIN_ENTITY,
+        properties: {
+          uuid: { name: 'uuid', type: DomainObjectPropertyType.STRING },
+        },
+        decorations: {
+          origin: null,
+          alias: null,
+          primary: ['uuid'],
+          unique: ['uuid'],
+          updatable: [],
+        },
+      });
       const sqlSchemaRelationship = defineSqlSchemaRelationshipForDomainObject({
         domainObject,
-        allDomainObjects: [domainObject],
-        // allDomainObjects: [domainObject, exampleCarriageDomainEntityMetadata],
+        allDomainObjects: [domainObject, carriageDomainObject],
       });
 
       // run it

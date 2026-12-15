@@ -1,0 +1,3 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asExternalDomainObjectReportLine given: an entity another team owns when: the report line is cast then: it names the object and its owner, and says no table, no dao 1`] = `"  ✔ [EXTERNAL] Instructor, owned by surfschool/svc-instructor; no table, no dao"`;

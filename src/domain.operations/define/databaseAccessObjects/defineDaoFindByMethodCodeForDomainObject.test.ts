@@ -47,27 +47,28 @@ describe('defineDaoFindByMethodCodeForDomainObject', () => {
           updatable: [],
         },
       });
+      const carriageDomainObject = new DomainObjectMetadata({
+        name: 'Carriage',
+        extends: DomainObjectVariant.DOMAIN_ENTITY,
+        properties: {
+          uuid: { name: 'uuid', type: DomainObjectPropertyType.STRING },
+        },
+        decorations: {
+          origin: null,
+          alias: null,
+          primary: ['uuid'],
+          unique: ['uuid'],
+          updatable: [],
+        },
+      });
       const sqlSchemaRelationship = defineSqlSchemaRelationshipForDomainObject({
         domainObject,
-        allDomainObjects: [domainObject],
+        allDomainObjects: [domainObject, carriageDomainObject],
       });
       const carriageSqlSchemaRelationship =
         defineSqlSchemaRelationshipForDomainObject({
-          domainObject: new DomainObjectMetadata({
-            name: 'Carriage',
-            extends: DomainObjectVariant.DOMAIN_ENTITY,
-            properties: {
-              uuid: { name: 'uuid', type: DomainObjectPropertyType.STRING },
-            },
-            decorations: {
-              origin: null,
-              alias: null,
-              primary: ['uuid'],
-              unique: ['uuid'],
-              updatable: [],
-            },
-          }),
-          allDomainObjects: [domainObject],
+          domainObject: carriageDomainObject,
+          allDomainObjects: [domainObject, carriageDomainObject],
         });
       return {
         query: defineDaoFindByMethodCodeForDomainObject({
@@ -1354,32 +1355,33 @@ async (
           updatable: [],
         },
       });
+      const carriageDomainObject = new DomainObjectMetadata({
+        name: 'Carriage',
+        extends: DomainObjectVariant.DOMAIN_ENTITY,
+        properties: {
+          uuid: {
+            name: 'uuid',
+            type: DomainObjectPropertyType.STRING,
+          },
+        },
+        decorations: {
+          origin: null,
+          alias: null,
+          primary: ['uuid'],
+          unique: ['uuid'],
+          updatable: [],
+        },
+      });
       const sqlSchemaRelationship = defineSqlSchemaRelationshipForDomainObject({
         domainObject,
-        allDomainObjects: [domainObject],
+        allDomainObjects: [domainObject, carriageDomainObject],
       });
 
       // define property that gets referenced
       const geocodeSqlSchemaRelationship =
         defineSqlSchemaRelationshipForDomainObject({
-          domainObject: new DomainObjectMetadata({
-            name: 'Carriage',
-            extends: DomainObjectVariant.DOMAIN_ENTITY,
-            properties: {
-              uuid: {
-                name: 'uuid',
-                type: DomainObjectPropertyType.STRING,
-              },
-            },
-            decorations: {
-              origin: null,
-              alias: null,
-              primary: ['uuid'],
-              unique: ['uuid'],
-              updatable: [],
-            },
-          }),
-          allDomainObjects: [domainObject],
+          domainObject: carriageDomainObject,
+          allDomainObjects: [domainObject, carriageDomainObject],
         });
 
       // run it

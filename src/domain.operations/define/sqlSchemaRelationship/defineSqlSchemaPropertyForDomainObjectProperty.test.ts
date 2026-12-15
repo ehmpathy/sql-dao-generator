@@ -66,7 +66,13 @@ describe('defineSqlSchemaPropertyForDomainObjectProperty', () => {
           },
         },
         domainObject: createExampleDomainObjectMetadata(),
-        allDomainObjects: [],
+        allDomainObjects: [
+          {
+            ...createExampleDomainObjectMetadata(),
+            name: 'Carriage',
+            extends: DomainObjectVariant.DOMAIN_ENTITY,
+          },
+        ],
       });
       expect(sqlSchemaProperty.name).toEqual('carriage_id');
     });
@@ -166,7 +172,13 @@ describe('defineSqlSchemaPropertyForDomainObjectProperty', () => {
           },
         },
         domainObject: createExampleDomainObjectMetadata(),
-        allDomainObjects: [],
+        allDomainObjects: [
+          {
+            ...createExampleDomainObjectMetadata(),
+            name: 'Carriage',
+            extends: DomainObjectVariant.DOMAIN_ENTITY,
+          },
+        ],
       });
       expect(sqlSchemaProperty.reference).toBeDefined();
       expect(sqlSchemaProperty.name).toEqual('carriage_id');

@@ -5,6 +5,7 @@ import {
   isPrimitiveArrayProperty,
 } from 'domain-objects-metadata';
 
+import { SqlSchemaExternalMethod } from '@/src/domain.objects/SqlSchemaExternalMetadata';
 import { SqlSchemaReferenceMethod } from '@/src/domain.objects/SqlSchemaReferenceMetadata';
 import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
 import { UnexpectedCodePathDetectedError } from '@/src/domain.operations/UnexpectedCodePathDetectedError';
@@ -47,6 +48,14 @@ export const getOneCastExpressionForProperty = ({
 }): string | null => {
   // if domain object property is not defined, then no need to define how to cast from it
   if (!domainObjectProperty) return null;
+
+  // a ref to an external entity is read back from its plain uuid column, as the ref a by-primary value was
+  if (sqlSchemaProperty.external?.method === SqlSchemaExternalMethod.EXPLICIT)
+    return `${domainObjectProperty.name}: ${asNullGuardedExpression({
+      dbObjectKey: sqlSchemaProperty.name,
+      isNullable: sqlSchemaProperty.isNullable,
+      expression: `{ uuid: dbObject.${sqlSchemaProperty.name} }`,
+    })}`;
 
   // enum case
   if (domainObjectProperty.type === DomainObjectPropertyType.ENUM)

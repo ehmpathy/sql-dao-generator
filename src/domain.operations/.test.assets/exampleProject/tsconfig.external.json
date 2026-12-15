@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/domain.objects/external/**/*.ts",
+    "src/access/daos/.generated/**/*.ts",
+    "src/access/daos/lessonSearchDao/**/*.ts",
+    "src/access/daos/lessonSearchScopeDao/**/*.ts",
+    "src/domain/**/*.ts"
+  ]
+}

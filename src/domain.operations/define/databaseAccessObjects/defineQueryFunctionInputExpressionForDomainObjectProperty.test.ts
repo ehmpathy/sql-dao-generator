@@ -1,8 +1,12 @@
+import { DomainEntity, isRefByPrimary } from 'domain-objects';
 import {
   DomainObjectPropertyType,
   DomainObjectVariant,
 } from 'domain-objects-metadata';
+import { ConstraintError } from 'helpful-errors';
+import { getError } from 'test-fns';
 
+import { SqlSchemaExternalMethod } from '@/src/domain.objects/SqlSchemaExternalMetadata';
 import { SqlSchemaReferenceMethod } from '@/src/domain.objects/SqlSchemaReferenceMetadata';
 import { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
 
@@ -24,6 +28,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
             isNullable: false,
             isUpdatable: false,
             isDatabaseGenerated: false,
+            external: null,
             reference: null,
           },
           domainObjectProperty: {
@@ -37,6 +42,136 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
         'socialSecurityNumberHash: trainEngineer.socialSecurityNumberHash',
       );
     });
+    it('should define a uuid-only expression, with a by-unique refusal, for a ref to an external entity', () => {
+      const expression =
+        defineQueryFunctionInputExpressionForDomainObjectProperty({
+          domainObjectName: 'LessonSearchScope',
+          dobjInputVarName: 'lessonSearchScope',
+          sqlSchemaProperty: {
+            name: 'instructor_uuid',
+            isArray: false,
+            isNullable: false,
+            isUpdatable: false,
+            isDatabaseGenerated: false,
+            external: {
+              method: SqlSchemaExternalMethod.EXPLICIT,
+              domainObjectName: 'Instructor',
+              origin: 'surfschool/svc-instructor',
+            },
+            reference: null,
+          },
+          domainObjectProperty: {
+            name: 'instructorRef',
+            type: DomainObjectPropertyType.REFERENCE,
+            of: {
+              name: 'Instructor',
+              extends: DomainObjectVariant.DOMAIN_ENTITY,
+            },
+          },
+          allSqlSchemaRelationships: [], // an external entity has no relationship
+          context: GetTypescriptCodeForPropertyContext.FOR_UPSERT_QUERY,
+        });
+      expect(expression).toContain(
+        'instructorUuid: isRefByPrimary({ of: Instructor })(lessonSearchScope.instructorRef) ? lessonSearchScope.instructorRef.uuid : ConstraintError.throw(',
+      );
+      expect(expression).toContain("origin: 'surfschool/svc-instructor'");
+      expect(expression).not.toContain('`'); // sql-code-generator scans a generated query file for template literals; a stray backtick breaks its parse
+      expect(expression).toMatchSnapshot();
+    });
+    it('should run the generated expression: persist the uuid of a by-primary ref, refuse a by-unique ref', async () => {
+      // .why = proves the guard behaves at run time, with the real isRefByPrimary and ConstraintError, no fake
+      interface Instructor {
+        uuid?: string;
+        slug: string;
+      }
+      class Instructor extends DomainEntity<Instructor> implements Instructor {
+        public static primary = ['uuid'] as const;
+        public static unique = ['slug'] as const;
+        public static updatable = [];
+      }
+      const expression =
+        defineQueryFunctionInputExpressionForDomainObjectProperty({
+          domainObjectName: 'LessonSearchScope',
+          dobjInputVarName: 'lessonSearchScope',
+          sqlSchemaProperty: {
+            name: 'instructor_uuid',
+            isArray: false,
+            isNullable: false,
+            isUpdatable: false,
+            isDatabaseGenerated: false,
+            external: {
+              method: SqlSchemaExternalMethod.EXPLICIT,
+              domainObjectName: 'Instructor',
+              origin: 'surfschool/svc-instructor',
+            },
+            reference: null,
+          },
+          domainObjectProperty: {
+            name: 'instructorRef',
+            type: DomainObjectPropertyType.REFERENCE,
+            of: {
+              name: 'Instructor',
+              extends: DomainObjectVariant.DOMAIN_ENTITY,
+            },
+          },
+          allSqlSchemaRelationships: [],
+          context: GetTypescriptCodeForPropertyContext.FOR_UPSERT_QUERY,
+        });
+      const run = new Function(
+        'isRefByPrimary',
+        'ConstraintError',
+        'Instructor',
+        'lessonSearchScope',
+        `return { ${expression} };`,
+      ) as (...args: unknown[]) => { instructorUuid: string };
+
+      // a by-primary ref persists its uuid
+      const persisted = run(isRefByPrimary, ConstraintError, Instructor, {
+        instructorRef: { uuid: 'a-uuid-from-the-owner' },
+      });
+      expect(persisted.instructorUuid).toEqual('a-uuid-from-the-owner');
+
+      // a by-unique ref is refused, before any query, with the fix
+      const error = await getError(async () =>
+        run(isRefByPrimary, ConstraintError, Instructor, {
+          instructorRef: { slug: 'some-slug' },
+        }),
+      );
+      expect(error).toBeInstanceOf(ConstraintError);
+      expect(error.message).toContain('by-unique ref to an external entity');
+      expect(error.message).toContain('fix: pass a by-primary ref');
+    });
+    it('should escape an apostrophe in the origin of an external entity, so the generated string stays valid', () => {
+      const expression =
+        defineQueryFunctionInputExpressionForDomainObjectProperty({
+          domainObjectName: 'LessonSearchScope',
+          dobjInputVarName: 'lessonSearchScope',
+          sqlSchemaProperty: {
+            name: 'instructor_uuid',
+            isArray: false,
+            isNullable: false,
+            isUpdatable: false,
+            isDatabaseGenerated: false,
+            external: {
+              method: SqlSchemaExternalMethod.EXPLICIT,
+              domainObjectName: 'Instructor',
+              origin: "org/it's",
+            },
+            reference: null,
+          },
+          domainObjectProperty: {
+            name: 'instructorRef',
+            type: DomainObjectPropertyType.REFERENCE,
+            of: {
+              name: 'Instructor',
+              extends: DomainObjectVariant.DOMAIN_ENTITY,
+            },
+          },
+          allSqlSchemaRelationships: [], // an external entity has no relationship
+          context: GetTypescriptCodeForPropertyContext.FOR_UPSERT_QUERY,
+        });
+      expect(expression).toContain("origin: 'org/it\\'s'");
+    });
     it('should define the input expression correctly for a solo IMPLICIT_BY_UUID reference', () => {
       const expression =
         defineQueryFunctionInputExpressionForDomainObjectProperty({
@@ -48,6 +183,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
             isNullable: false,
             isUpdatable: false,
             isDatabaseGenerated: false,
+            external: null,
             reference: {
               method: SqlSchemaReferenceMethod.IMPLICIT_BY_UUID,
               of: {
@@ -88,6 +224,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
             isNullable: false,
             isUpdatable: false,
             isDatabaseGenerated: false,
+            external: null,
             reference: {
               method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
               of: {
@@ -119,6 +256,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
                     isNullable: false,
                     isUpdatable: false,
                     isDatabaseGenerated: false,
+                    external: null,
                     reference: null,
                   },
                 },
@@ -133,6 +271,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
                     isNullable: false,
                     isUpdatable: false,
                     isDatabaseGenerated: false,
+                    external: null,
                     reference: null,
                   },
                 },
@@ -160,6 +299,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
             isNullable: false,
             isUpdatable: false,
             isDatabaseGenerated: false,
+            external: null,
             reference: {
               method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
               of: {
@@ -191,6 +331,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
                     isNullable: false,
                     isUpdatable: false,
                     isDatabaseGenerated: false,
+                    external: null,
                     reference: null,
                   },
                 },
@@ -205,6 +346,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
                     isNullable: false,
                     isUpdatable: false,
                     isDatabaseGenerated: false,
+                    external: null,
                     reference: null,
                   },
                 },
@@ -232,6 +374,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
             isNullable: true,
             isUpdatable: false,
             isDatabaseGenerated: false,
+            external: null,
             reference: {
               method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
               of: {
@@ -263,6 +406,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
                     isNullable: false,
                     isUpdatable: false,
                     isDatabaseGenerated: false,
+                    external: null,
                     reference: null,
                   },
                 },
@@ -277,6 +421,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
                     isNullable: false,
                     isUpdatable: false,
                     isDatabaseGenerated: false,
+                    external: null,
                     reference: null,
                   },
                 },
@@ -304,6 +449,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
             isNullable: true,
             isUpdatable: false,
             isDatabaseGenerated: false,
+            external: null,
             reference: {
               method: SqlSchemaReferenceMethod.DIRECT_BY_DECLARATION,
               of: {
@@ -335,6 +481,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
                     isNullable: false,
                     isUpdatable: false,
                     isDatabaseGenerated: true,
+                    external: null,
                     reference: null,
                   },
                 },
@@ -363,6 +510,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
             isNullable: false,
             isUpdatable: false,
             isDatabaseGenerated: false,
+            external: null,
             reference: {
               method: SqlSchemaReferenceMethod.IMPLICIT_BY_UUID,
               of: {
@@ -406,6 +554,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
             isNullable: false,
             isUpdatable: false,
             isDatabaseGenerated: false,
+            external: null,
             reference: {
               method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
               of: {
@@ -440,6 +589,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
                     isNullable: false,
                     isUpdatable: false,
                     isDatabaseGenerated: false,
+                    external: null,
                     reference: null,
                   },
                 },
@@ -454,6 +604,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
                     isNullable: false,
                     isUpdatable: false,
                     isDatabaseGenerated: false,
+                    external: null,
                     reference: null,
                   },
                 },
@@ -481,6 +632,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
             isNullable: false,
             isUpdatable: false,
             isDatabaseGenerated: false,
+            external: null,
             reference: {
               method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
               of: {
@@ -515,6 +667,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
                     isNullable: false,
                     isUpdatable: false,
                     isDatabaseGenerated: false,
+                    external: null,
                     reference: null,
                   },
                 },
@@ -529,6 +682,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
                     isNullable: false,
                     isUpdatable: false,
                     isDatabaseGenerated: false,
+                    external: null,
                     reference: null,
                   },
                 },
@@ -558,6 +712,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
             isNullable: false,
             isUpdatable: false,
             isDatabaseGenerated: false,
+            external: null,
             reference: null,
           },
           domainObjectProperty: {
@@ -580,6 +735,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
             isNullable: false,
             isUpdatable: false,
             isDatabaseGenerated: false,
+            external: null,
             reference: {
               method: SqlSchemaReferenceMethod.IMPLICIT_BY_UUID,
               of: {
@@ -620,6 +776,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
             isNullable: false,
             isUpdatable: false,
             isDatabaseGenerated: false,
+            external: null,
             reference: {
               method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
               of: {
@@ -651,6 +808,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
                     isNullable: false,
                     isUpdatable: false,
                     isDatabaseGenerated: false,
+                    external: null,
                     reference: null,
                   },
                 },
@@ -665,6 +823,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
                     isNullable: false,
                     isUpdatable: false,
                     isDatabaseGenerated: false,
+                    external: null,
                     reference: null,
                   },
                 },
@@ -692,6 +851,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
             isNullable: true,
             isUpdatable: false,
             isDatabaseGenerated: false,
+            external: null,
             reference: {
               method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
               of: {
@@ -723,6 +883,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
                     isNullable: false,
                     isUpdatable: false,
                     isDatabaseGenerated: false,
+                    external: null,
                     reference: null,
                   },
                 },
@@ -737,6 +898,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
                     isNullable: false,
                     isUpdatable: false,
                     isDatabaseGenerated: false,
+                    external: null,
                     reference: null,
                   },
                 },
@@ -764,6 +926,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
             isNullable: false,
             isUpdatable: false,
             isDatabaseGenerated: false,
+            external: null,
             reference: {
               method: SqlSchemaReferenceMethod.IMPLICIT_BY_UUID,
               of: {
@@ -807,6 +970,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
             isNullable: false,
             isUpdatable: false,
             isDatabaseGenerated: false,
+            external: null,
             reference: {
               method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
               of: {
@@ -841,6 +1005,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
                     isNullable: false,
                     isUpdatable: false,
                     isDatabaseGenerated: false,
+                    external: null,
                     reference: null,
                   },
                 },
@@ -855,6 +1020,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
                     isNullable: false,
                     isUpdatable: false,
                     isDatabaseGenerated: false,
+                    external: null,
                     reference: null,
                   },
                 },
