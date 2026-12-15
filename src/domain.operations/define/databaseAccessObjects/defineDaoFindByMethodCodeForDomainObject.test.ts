@@ -1963,7 +1963,7 @@ async (
      */
     const buildLiteral = () => {
       const domainObject = new DomainObjectMetadata({
-        name: 'ClaimSearchScopeRegion',
+        name: 'LessonSearchScopeRegion',
         extends: DomainObjectVariant.DOMAIN_LITERAL,
         properties: {
           city: {
@@ -2013,7 +2013,7 @@ async (
       then('a key that is not nullable stays as it was', () => {
         expect(code).toContain('province: string;');
         expect(code).toContain(
-          'AND claim_search_scope_region.province = :province',
+          'AND lesson_search_scope_region.province = :province',
         );
         expect(code).not.toContain('province: string | null');
         expect(code).not.toContain(':province::text IS null');
@@ -2021,10 +2021,10 @@ async (
 
       then('each nullable key matches null to null, as the upsert does', () => {
         expect(code).toContain(
-          'AND (claim_search_scope_region.city = :city OR (claim_search_scope_region.city IS null AND :city::text IS null))',
+          'AND (lesson_search_scope_region.city = :city OR (lesson_search_scope_region.city IS null AND :city::text IS null))',
         );
         expect(code).toContain(
-          'AND (claim_search_scope_region.postal = :postal OR (claim_search_scope_region.postal IS null AND :postal::text IS null))',
+          'AND (lesson_search_scope_region.postal = :postal OR (lesson_search_scope_region.postal IS null AND :postal::text IS null))',
         );
       });
 
@@ -2085,7 +2085,7 @@ async (
       '[t3] findByUnique is defined for a literal whose every key is nullable',
       () => {
         const domainObject = new DomainObjectMetadata({
-          name: 'ClaimSearchScopeRegion',
+          name: 'LessonSearchScopeRegion',
           extends: DomainObjectVariant.DOMAIN_LITERAL,
           properties: {
             city: {
@@ -2132,13 +2132,13 @@ async (
 
         then('every key matches null to null', () => {
           expect(code).toContain(
-            'AND (claim_search_scope_region.city = :city OR (claim_search_scope_region.city IS null AND :city::text IS null))',
+            'AND (lesson_search_scope_region.city = :city OR (lesson_search_scope_region.city IS null AND :city::text IS null))',
           );
           expect(code).toContain(
-            'AND (claim_search_scope_region.province = :province OR (claim_search_scope_region.province IS null AND :province::text IS null))',
+            'AND (lesson_search_scope_region.province = :province OR (lesson_search_scope_region.province IS null AND :province::text IS null))',
           );
           expect(code).toContain(
-            'AND (claim_search_scope_region.postal = :postal OR (claim_search_scope_region.postal IS null AND :postal::text IS null))',
+            'AND (lesson_search_scope_region.postal = :postal OR (lesson_search_scope_region.postal IS null AND :postal::text IS null))',
           );
         });
 

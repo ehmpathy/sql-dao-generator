@@ -14,13 +14,6 @@ import { sql as sqlQueryUpsertCarriageSql } from '../carriageDao/upsert';
 import { sql as sqlQueryFindCertificateByIdSql } from '../certificateDao/findById';
 import { sql as sqlQueryFindCertificateByUniqueSql } from '../certificateDao/findByUnique';
 import { sql as sqlQueryUpsertCertificateSql } from '../certificateDao/upsert';
-import { sql as sqlQueryFindClaimSearchScopeByIdSql } from '../claimSearchScopeDao/findById';
-import { sql as sqlQueryFindClaimSearchScopeByUniqueSql } from '../claimSearchScopeDao/findByUnique';
-import { sql as sqlQueryFindClaimSearchScopeByUuidSql } from '../claimSearchScopeDao/findByUuid';
-import { sql as sqlQueryUpsertClaimSearchScopeSql } from '../claimSearchScopeDao/upsert';
-import { sql as sqlQueryFindClaimSearchScopeRegionByIdSql } from '../claimSearchScopeRegionDao/findById';
-import { sql as sqlQueryFindClaimSearchScopeRegionByUniqueSql } from '../claimSearchScopeRegionDao/findByUnique';
-import { sql as sqlQueryUpsertClaimSearchScopeRegionSql } from '../claimSearchScopeRegionDao/upsert';
 import { sql as sqlQueryFindGeocodeByIdSql } from '../geocodeDao/findById';
 import { sql as sqlQueryFindGeocodeByUniqueSql } from '../geocodeDao/findByUnique';
 import { sql as sqlQueryUpsertGeocodeSql } from '../geocodeDao/upsert';
@@ -31,6 +24,13 @@ import { sql as sqlQueryUpsertInvoiceSql } from '../invoiceDao/upsert';
 import { sql as sqlQueryFindInvoiceLineItemByIdSql } from '../invoiceLineItemDao/findById';
 import { sql as sqlQueryFindInvoiceLineItemByUniqueSql } from '../invoiceLineItemDao/findByUnique';
 import { sql as sqlQueryUpsertInvoiceLineItemSql } from '../invoiceLineItemDao/upsert';
+import { sql as sqlQueryFindLessonSearchScopeByIdSql } from '../lessonSearchScopeDao/findById';
+import { sql as sqlQueryFindLessonSearchScopeByUniqueSql } from '../lessonSearchScopeDao/findByUnique';
+import { sql as sqlQueryFindLessonSearchScopeByUuidSql } from '../lessonSearchScopeDao/findByUuid';
+import { sql as sqlQueryUpsertLessonSearchScopeSql } from '../lessonSearchScopeDao/upsert';
+import { sql as sqlQueryFindLessonSearchScopeRegionByIdSql } from '../lessonSearchScopeRegionDao/findById';
+import { sql as sqlQueryFindLessonSearchScopeRegionByUniqueSql } from '../lessonSearchScopeRegionDao/findByUnique';
+import { sql as sqlQueryUpsertLessonSearchScopeRegionSql } from '../lessonSearchScopeRegionDao/upsert';
 import { sql as sqlQueryFindLocomotiveByIdSql } from '../locomotiveDao/findById';
 import { sql as sqlQueryFindLocomotiveByUniqueSql } from '../locomotiveDao/findByUnique';
 import { sql as sqlQueryFindLocomotiveByUuidSql } from '../locomotiveDao/findByUuid';
@@ -73,16 +73,6 @@ import {
   SqlQueryFindCertificateByIdOutput,
   SqlQueryFindCertificateByUniqueInput,
   SqlQueryFindCertificateByUniqueOutput,
-  SqlQueryFindClaimSearchScopeByIdInput,
-  SqlQueryFindClaimSearchScopeByIdOutput,
-  SqlQueryFindClaimSearchScopeByUniqueInput,
-  SqlQueryFindClaimSearchScopeByUniqueOutput,
-  SqlQueryFindClaimSearchScopeByUuidInput,
-  SqlQueryFindClaimSearchScopeByUuidOutput,
-  SqlQueryFindClaimSearchScopeRegionByIdInput,
-  SqlQueryFindClaimSearchScopeRegionByIdOutput,
-  SqlQueryFindClaimSearchScopeRegionByUniqueInput,
-  SqlQueryFindClaimSearchScopeRegionByUniqueOutput,
   SqlQueryFindGeocodeByIdInput,
   SqlQueryFindGeocodeByIdOutput,
   SqlQueryFindGeocodeByUniqueInput,
@@ -97,6 +87,16 @@ import {
   SqlQueryFindInvoiceLineItemByIdOutput,
   SqlQueryFindInvoiceLineItemByUniqueInput,
   SqlQueryFindInvoiceLineItemByUniqueOutput,
+  SqlQueryFindLessonSearchScopeByIdInput,
+  SqlQueryFindLessonSearchScopeByIdOutput,
+  SqlQueryFindLessonSearchScopeByUniqueInput,
+  SqlQueryFindLessonSearchScopeByUniqueOutput,
+  SqlQueryFindLessonSearchScopeByUuidInput,
+  SqlQueryFindLessonSearchScopeByUuidOutput,
+  SqlQueryFindLessonSearchScopeRegionByIdInput,
+  SqlQueryFindLessonSearchScopeRegionByIdOutput,
+  SqlQueryFindLessonSearchScopeRegionByUniqueInput,
+  SqlQueryFindLessonSearchScopeRegionByUniqueOutput,
   SqlQueryFindLocomotiveByIdInput,
   SqlQueryFindLocomotiveByIdOutput,
   SqlQueryFindLocomotiveByUniqueInput,
@@ -133,16 +133,16 @@ import {
   SqlQueryUpsertCarriageOutput,
   SqlQueryUpsertCertificateInput,
   SqlQueryUpsertCertificateOutput,
-  SqlQueryUpsertClaimSearchScopeInput,
-  SqlQueryUpsertClaimSearchScopeOutput,
-  SqlQueryUpsertClaimSearchScopeRegionInput,
-  SqlQueryUpsertClaimSearchScopeRegionOutput,
   SqlQueryUpsertGeocodeInput,
   SqlQueryUpsertGeocodeOutput,
   SqlQueryUpsertInvoiceInput,
   SqlQueryUpsertInvoiceLineItemInput,
   SqlQueryUpsertInvoiceLineItemOutput,
   SqlQueryUpsertInvoiceOutput,
+  SqlQueryUpsertLessonSearchScopeInput,
+  SqlQueryUpsertLessonSearchScopeOutput,
+  SqlQueryUpsertLessonSearchScopeRegionInput,
+  SqlQueryUpsertLessonSearchScopeRegionOutput,
   SqlQueryUpsertLocomotiveInput,
   SqlQueryUpsertLocomotiveOutput,
   SqlQueryUpsertPriceInput,
@@ -387,96 +387,6 @@ export const sqlQueryFindCertificateByUnique = async ({
     input,
   });
 
-// client method for query 'find_claim_search_scope_by_id'
-export const sqlQueryFindClaimSearchScopeById = async ({
-  dbExecute,
-  logDebug,
-  input,
-}: {
-  dbExecute: DatabaseExecuteCommand;
-  logDebug: LogMethod;
-  input: SqlQueryFindClaimSearchScopeByIdInput;
-}): Promise<SqlQueryFindClaimSearchScopeByIdOutput[]> =>
-  executeQueryWithBestPractices({
-    dbExecute,
-    logDebug,
-    name: 'sqlQueryFindClaimSearchScopeById',
-    sql: sqlQueryFindClaimSearchScopeByIdSql,
-    input,
-  });
-
-// client method for query 'find_claim_search_scope_by_unique'
-export const sqlQueryFindClaimSearchScopeByUnique = async ({
-  dbExecute,
-  logDebug,
-  input,
-}: {
-  dbExecute: DatabaseExecuteCommand;
-  logDebug: LogMethod;
-  input: SqlQueryFindClaimSearchScopeByUniqueInput;
-}): Promise<SqlQueryFindClaimSearchScopeByUniqueOutput[]> =>
-  executeQueryWithBestPractices({
-    dbExecute,
-    logDebug,
-    name: 'sqlQueryFindClaimSearchScopeByUnique',
-    sql: sqlQueryFindClaimSearchScopeByUniqueSql,
-    input,
-  });
-
-// client method for query 'find_claim_search_scope_by_uuid'
-export const sqlQueryFindClaimSearchScopeByUuid = async ({
-  dbExecute,
-  logDebug,
-  input,
-}: {
-  dbExecute: DatabaseExecuteCommand;
-  logDebug: LogMethod;
-  input: SqlQueryFindClaimSearchScopeByUuidInput;
-}): Promise<SqlQueryFindClaimSearchScopeByUuidOutput[]> =>
-  executeQueryWithBestPractices({
-    dbExecute,
-    logDebug,
-    name: 'sqlQueryFindClaimSearchScopeByUuid',
-    sql: sqlQueryFindClaimSearchScopeByUuidSql,
-    input,
-  });
-
-// client method for query 'find_claim_search_scope_region_by_id'
-export const sqlQueryFindClaimSearchScopeRegionById = async ({
-  dbExecute,
-  logDebug,
-  input,
-}: {
-  dbExecute: DatabaseExecuteCommand;
-  logDebug: LogMethod;
-  input: SqlQueryFindClaimSearchScopeRegionByIdInput;
-}): Promise<SqlQueryFindClaimSearchScopeRegionByIdOutput[]> =>
-  executeQueryWithBestPractices({
-    dbExecute,
-    logDebug,
-    name: 'sqlQueryFindClaimSearchScopeRegionById',
-    sql: sqlQueryFindClaimSearchScopeRegionByIdSql,
-    input,
-  });
-
-// client method for query 'find_claim_search_scope_region_by_unique'
-export const sqlQueryFindClaimSearchScopeRegionByUnique = async ({
-  dbExecute,
-  logDebug,
-  input,
-}: {
-  dbExecute: DatabaseExecuteCommand;
-  logDebug: LogMethod;
-  input: SqlQueryFindClaimSearchScopeRegionByUniqueInput;
-}): Promise<SqlQueryFindClaimSearchScopeRegionByUniqueOutput[]> =>
-  executeQueryWithBestPractices({
-    dbExecute,
-    logDebug,
-    name: 'sqlQueryFindClaimSearchScopeRegionByUnique',
-    sql: sqlQueryFindClaimSearchScopeRegionByUniqueSql,
-    input,
-  });
-
 // client method for query 'find_geocode_by_id'
 export const sqlQueryFindGeocodeById = async ({
   dbExecute,
@@ -600,6 +510,96 @@ export const sqlQueryFindInvoiceLineItemByUnique = async ({
     logDebug,
     name: 'sqlQueryFindInvoiceLineItemByUnique',
     sql: sqlQueryFindInvoiceLineItemByUniqueSql,
+    input,
+  });
+
+// client method for query 'find_lesson_search_scope_by_id'
+export const sqlQueryFindLessonSearchScopeById = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryFindLessonSearchScopeByIdInput;
+}): Promise<SqlQueryFindLessonSearchScopeByIdOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryFindLessonSearchScopeById',
+    sql: sqlQueryFindLessonSearchScopeByIdSql,
+    input,
+  });
+
+// client method for query 'find_lesson_search_scope_by_unique'
+export const sqlQueryFindLessonSearchScopeByUnique = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryFindLessonSearchScopeByUniqueInput;
+}): Promise<SqlQueryFindLessonSearchScopeByUniqueOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryFindLessonSearchScopeByUnique',
+    sql: sqlQueryFindLessonSearchScopeByUniqueSql,
+    input,
+  });
+
+// client method for query 'find_lesson_search_scope_by_uuid'
+export const sqlQueryFindLessonSearchScopeByUuid = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryFindLessonSearchScopeByUuidInput;
+}): Promise<SqlQueryFindLessonSearchScopeByUuidOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryFindLessonSearchScopeByUuid',
+    sql: sqlQueryFindLessonSearchScopeByUuidSql,
+    input,
+  });
+
+// client method for query 'find_lesson_search_scope_region_by_id'
+export const sqlQueryFindLessonSearchScopeRegionById = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryFindLessonSearchScopeRegionByIdInput;
+}): Promise<SqlQueryFindLessonSearchScopeRegionByIdOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryFindLessonSearchScopeRegionById',
+    sql: sqlQueryFindLessonSearchScopeRegionByIdSql,
+    input,
+  });
+
+// client method for query 'find_lesson_search_scope_region_by_unique'
+export const sqlQueryFindLessonSearchScopeRegionByUnique = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryFindLessonSearchScopeRegionByUniqueInput;
+}): Promise<SqlQueryFindLessonSearchScopeRegionByUniqueOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryFindLessonSearchScopeRegionByUnique',
+    sql: sqlQueryFindLessonSearchScopeRegionByUniqueSql,
     input,
   });
 
@@ -927,42 +927,6 @@ export const sqlQueryUpsertCertificate = async ({
     input,
   });
 
-// client method for query 'upsert_claim_search_scope'
-export const sqlQueryUpsertClaimSearchScope = async ({
-  dbExecute,
-  logDebug,
-  input,
-}: {
-  dbExecute: DatabaseExecuteCommand;
-  logDebug: LogMethod;
-  input: SqlQueryUpsertClaimSearchScopeInput;
-}): Promise<SqlQueryUpsertClaimSearchScopeOutput[]> =>
-  executeQueryWithBestPractices({
-    dbExecute,
-    logDebug,
-    name: 'sqlQueryUpsertClaimSearchScope',
-    sql: sqlQueryUpsertClaimSearchScopeSql,
-    input,
-  });
-
-// client method for query 'upsert_claim_search_scope_region'
-export const sqlQueryUpsertClaimSearchScopeRegion = async ({
-  dbExecute,
-  logDebug,
-  input,
-}: {
-  dbExecute: DatabaseExecuteCommand;
-  logDebug: LogMethod;
-  input: SqlQueryUpsertClaimSearchScopeRegionInput;
-}): Promise<SqlQueryUpsertClaimSearchScopeRegionOutput[]> =>
-  executeQueryWithBestPractices({
-    dbExecute,
-    logDebug,
-    name: 'sqlQueryUpsertClaimSearchScopeRegion',
-    sql: sqlQueryUpsertClaimSearchScopeRegionSql,
-    input,
-  });
-
 // client method for query 'upsert_geocode'
 export const sqlQueryUpsertGeocode = async ({
   dbExecute,
@@ -1014,6 +978,42 @@ export const sqlQueryUpsertInvoiceLineItem = async ({
     logDebug,
     name: 'sqlQueryUpsertInvoiceLineItem',
     sql: sqlQueryUpsertInvoiceLineItemSql,
+    input,
+  });
+
+// client method for query 'upsert_lesson_search_scope'
+export const sqlQueryUpsertLessonSearchScope = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryUpsertLessonSearchScopeInput;
+}): Promise<SqlQueryUpsertLessonSearchScopeOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryUpsertLessonSearchScope',
+    sql: sqlQueryUpsertLessonSearchScopeSql,
+    input,
+  });
+
+// client method for query 'upsert_lesson_search_scope_region'
+export const sqlQueryUpsertLessonSearchScopeRegion = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryUpsertLessonSearchScopeRegionInput;
+}): Promise<SqlQueryUpsertLessonSearchScopeRegionOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryUpsertLessonSearchScopeRegion',
+    sql: sqlQueryUpsertLessonSearchScopeRegionSql,
     input,
   });
 

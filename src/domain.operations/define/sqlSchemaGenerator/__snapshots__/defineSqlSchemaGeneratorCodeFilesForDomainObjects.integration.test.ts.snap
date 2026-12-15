@@ -7,11 +7,11 @@ exports[`defineSqlSchemaGeneratorCodeFilesForDomainObjects should work on the ex
 import { carriage } from './carriage.ts';
 import { carriageCargo } from './carriageCargo.ts';
 import { certificate } from './certificate.ts';
-import { claimSearchScope } from './claimSearchScope.ts';
-import { claimSearchScopeRegion } from './claimSearchScopeRegion.ts';
 import { geocode } from './geocode.ts';
 import { invoice } from './invoice.ts';
 import { invoiceLineItem } from './invoiceLineItem.ts';
+import { lessonSearchScope } from './lessonSearchScope.ts';
+import { lessonSearchScopeRegion } from './lessonSearchScopeRegion.ts';
 import { locomotive } from './locomotive.ts';
 import { price } from './price.ts';
 import { train } from './train.ts';
@@ -27,8 +27,8 @@ export const generateSqlSchemasFor = [
   carriage,
   carriageCargo,
   certificate,
-  claimSearchScopeRegion,
-  claimSearchScope,
+  lessonSearchScopeRegion,
+  lessonSearchScope,
   trainEngineer,
   geocode,
   price,
@@ -117,35 +117,35 @@ export const certificate: Literal = new Literal({
     "content": "import { Literal, prop } from 'sql-schema-generator';
 
 /**
- * sql-schema for the domain literal 'ClaimSearchScopeRegion'
+ * sql-schema for the domain literal 'LessonSearchScopeRegion'
  */
-export const claimSearchScopeRegion: Literal = new Literal({
-  name: 'claim_search_scope_region',
+export const lessonSearchScopeRegion: Literal = new Literal({
+  name: 'lesson_search_scope_region',
   properties: {
     city: { ...prop.VARCHAR(), nullable: true },
     province: prop.VARCHAR(),
     postal: { ...prop.VARCHAR(), nullable: true },
   },
 });",
-    "relpath": "claimSearchScopeRegion.ts",
+    "relpath": "lessonSearchScopeRegion.ts",
   },
   GeneratedCodeFile {
     "content": "import { Entity, prop } from 'sql-schema-generator';
 
-import { claimSearchScopeRegion } from './claimSearchScopeRegion.ts';
+import { lessonSearchScopeRegion } from './lessonSearchScopeRegion.ts';
 
 /**
- * sql-schema for the domain entity 'ClaimSearchScope'
+ * sql-schema for the domain entity 'LessonSearchScope'
  */
-export const claimSearchScope: Entity = new Entity({
-  name: 'claim_search_scope',
+export const lessonSearchScope: Entity = new Entity({
+  name: 'lesson_search_scope',
   properties: {
-    region_id: prop.REFERENCES(claimSearchScopeRegion),
+    region_id: prop.REFERENCES(lessonSearchScopeRegion),
     label: { ...prop.VARCHAR(), updatable: true },
   },
   unique: ['region_id'],
 });",
-    "relpath": "claimSearchScope.ts",
+    "relpath": "lessonSearchScope.ts",
   },
   GeneratedCodeFile {
     "content": "import { Entity, prop } from 'sql-schema-generator';
@@ -373,32 +373,32 @@ export const trainLocatedEvent: Event = new Event({
     "relpath": "../sql/views/view_certificate_hydrated.sql",
   },
   GeneratedCodeFile {
-    "content": "CREATE OR REPLACE VIEW view_claim_search_scope_region_hydrated AS
+    "content": "CREATE OR REPLACE VIEW view_lesson_search_scope_region_hydrated AS
   SELECT
-    claim_search_scope_region.id,
-    claim_search_scope_region.city,
-    claim_search_scope_region.province,
-    claim_search_scope_region.postal
-  FROM claim_search_scope_region;",
-    "relpath": "../sql/views/view_claim_search_scope_region_hydrated.sql",
+    lesson_search_scope_region.id,
+    lesson_search_scope_region.city,
+    lesson_search_scope_region.province,
+    lesson_search_scope_region.postal
+  FROM lesson_search_scope_region;",
+    "relpath": "../sql/views/view_lesson_search_scope_region_hydrated.sql",
   },
   GeneratedCodeFile {
-    "content": "CREATE OR REPLACE VIEW view_claim_search_scope_hydrated AS
+    "content": "CREATE OR REPLACE VIEW view_lesson_search_scope_hydrated AS
   SELECT
-    claim_search_scope.id,
-    claim_search_scope.uuid,
+    lesson_search_scope.id,
+    lesson_search_scope.uuid,
     (
       SELECT json_build_object(
-        'id', claim_search_scope_region.id,
-        'city', claim_search_scope_region.city,
-        'province', claim_search_scope_region.province,
-        'postal', claim_search_scope_region.postal
+        'id', lesson_search_scope_region.id,
+        'city', lesson_search_scope_region.city,
+        'province', lesson_search_scope_region.province,
+        'postal', lesson_search_scope_region.postal
       ) AS json_build_object
-      FROM claim_search_scope_region WHERE claim_search_scope_region.id = claim_search_scope.region_id
+      FROM lesson_search_scope_region WHERE lesson_search_scope_region.id = lesson_search_scope.region_id
     ) AS region,
-    claim_search_scope.label
-  FROM view_claim_search_scope_current claim_search_scope;",
-    "relpath": "../sql/views/view_claim_search_scope_hydrated.sql",
+    lesson_search_scope.label
+  FROM view_lesson_search_scope_current lesson_search_scope;",
+    "relpath": "../sql/views/view_lesson_search_scope_hydrated.sql",
   },
   GeneratedCodeFile {
     "content": "CREATE OR REPLACE VIEW view_train_engineer_hydrated AS

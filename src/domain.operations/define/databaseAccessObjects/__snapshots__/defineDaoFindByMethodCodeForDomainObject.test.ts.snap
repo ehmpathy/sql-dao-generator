@@ -775,21 +775,21 @@ exports[`defineDaoFindByMethodCodeForDomainObject given: [case2] a domain object
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { ClaimSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryFindClaimSearchScopeRegionByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { LessonSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindLessonSearchScopeRegionByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 
 export const sql = \`
-  -- query_name = find_claim_search_scope_region_by_unique
+  -- query_name = find_lesson_search_scope_region_by_unique
   SELECT
-    claim_search_scope_region.city,
-    claim_search_scope_region.province,
-    claim_search_scope_region.postal
-  FROM view_claim_search_scope_region_hydrated AS claim_search_scope_region
+    lesson_search_scope_region.city,
+    lesson_search_scope_region.province,
+    lesson_search_scope_region.postal
+  FROM view_lesson_search_scope_region_hydrated AS lesson_search_scope_region
   WHERE 1=1
-    AND (claim_search_scope_region.city = :city OR (claim_search_scope_region.city IS null AND :city::text IS null))
-    AND claim_search_scope_region.province = :province
-    AND (claim_search_scope_region.postal = :postal OR (claim_search_scope_region.postal IS null AND :postal::text IS null));
+    AND (lesson_search_scope_region.city = :city OR (lesson_search_scope_region.city IS null AND :city::text IS null))
+    AND lesson_search_scope_region.province = :province
+    AND (lesson_search_scope_region.postal = :postal OR (lesson_search_scope_region.postal IS null AND :postal::text IS null));
 \`;
 
 export const findByUnique = async (
@@ -803,8 +803,8 @@ export const findByUnique = async (
     postal: string | null;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<ClaimSearchScopeRegion> | null> => {
-  const results = await sqlQueryFindClaimSearchScopeRegionByUnique({
+): Promise<HasMetadata<LessonSearchScopeRegion> | null> => {
+  const results = await sqlQueryFindLessonSearchScopeRegionByUnique({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {
@@ -869,21 +869,21 @@ exports[`defineDaoFindByMethodCodeForDomainObject given: [case2] a domain object
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { ClaimSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryFindClaimSearchScopeRegionByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { LessonSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindLessonSearchScopeRegionByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 
 export const sql = \`
-  -- query_name = find_claim_search_scope_region_by_unique
+  -- query_name = find_lesson_search_scope_region_by_unique
   SELECT
-    claim_search_scope_region.city,
-    claim_search_scope_region.province,
-    claim_search_scope_region.postal
-  FROM view_claim_search_scope_region_hydrated AS claim_search_scope_region
+    lesson_search_scope_region.city,
+    lesson_search_scope_region.province,
+    lesson_search_scope_region.postal
+  FROM view_lesson_search_scope_region_hydrated AS lesson_search_scope_region
   WHERE 1=1
-    AND (claim_search_scope_region.city = :city OR (claim_search_scope_region.city IS null AND :city::text IS null))
-    AND (claim_search_scope_region.province = :province OR (claim_search_scope_region.province IS null AND :province::text IS null))
-    AND (claim_search_scope_region.postal = :postal OR (claim_search_scope_region.postal IS null AND :postal::text IS null));
+    AND (lesson_search_scope_region.city = :city OR (lesson_search_scope_region.city IS null AND :city::text IS null))
+    AND (lesson_search_scope_region.province = :province OR (lesson_search_scope_region.province IS null AND :province::text IS null))
+    AND (lesson_search_scope_region.postal = :postal OR (lesson_search_scope_region.postal IS null AND :postal::text IS null));
 \`;
 
 export const findByUnique = async (
@@ -897,8 +897,8 @@ export const findByUnique = async (
     postal: string | null;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<ClaimSearchScopeRegion> | null> => {
-  const results = await sqlQueryFindClaimSearchScopeRegionByUnique({
+): Promise<HasMetadata<LessonSearchScopeRegion> | null> => {
+  const results = await sqlQueryFindLessonSearchScopeRegionByUnique({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {

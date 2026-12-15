@@ -589,8 +589,8 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
       },
     },
     "name": {
-      "domainObject": "ClaimSearchScopeRegion",
-      "sqlSchema": "claim_search_scope_region",
+      "domainObject": "LessonSearchScopeRegion",
+      "sqlSchema": "lesson_search_scope_region",
     },
     "properties": [
       {
@@ -696,8 +696,8 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
       },
     },
     "name": {
-      "domainObject": "ClaimSearchScope",
-      "sqlSchema": "claim_search_scope",
+      "domainObject": "LessonSearchScope",
+      "sqlSchema": "lesson_search_scope",
     },
     "properties": [
       {
@@ -771,7 +771,7 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
           "nullable": false,
           "of": DomainObjectReferenceMetadata {
             "extends": "DomainLiteral",
-            "name": "ClaimSearchScopeRegion",
+            "name": "LessonSearchScopeRegion",
           },
           "required": true,
           "type": "REFERENCE",
@@ -786,7 +786,7 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
             "method": "DIRECT_BY_NESTING",
             "of": DomainObjectReferenceMetadata {
               "extends": "DomainLiteral",
-              "name": "ClaimSearchScopeRegion",
+              "name": "LessonSearchScopeRegion",
             },
           },
         },

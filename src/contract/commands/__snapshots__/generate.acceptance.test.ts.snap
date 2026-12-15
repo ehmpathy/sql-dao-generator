@@ -63,18 +63,6 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
   "certificateDao/findByUnique.ts",
   "certificateDao/index.ts",
   "certificateDao/upsert.ts",
-  "claimSearchScopeDao/castFromDatabaseObject.ts",
-  "claimSearchScopeDao/findById.ts",
-  "claimSearchScopeDao/findByRef.ts",
-  "claimSearchScopeDao/findByUnique.ts",
-  "claimSearchScopeDao/findByUuid.ts",
-  "claimSearchScopeDao/index.ts",
-  "claimSearchScopeDao/upsert.ts",
-  "claimSearchScopeRegionDao/castFromDatabaseObject.ts",
-  "claimSearchScopeRegionDao/findById.ts",
-  "claimSearchScopeRegionDao/findByUnique.ts",
-  "claimSearchScopeRegionDao/index.ts",
-  "claimSearchScopeRegionDao/upsert.ts",
   "geocodeDao/castFromDatabaseObject.ts",
   "geocodeDao/findById.ts",
   "geocodeDao/findByUnique.ts",
@@ -92,6 +80,18 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
   "invoiceLineItemDao/findByUnique.ts",
   "invoiceLineItemDao/index.ts",
   "invoiceLineItemDao/upsert.ts",
+  "lessonSearchScopeDao/castFromDatabaseObject.ts",
+  "lessonSearchScopeDao/findById.ts",
+  "lessonSearchScopeDao/findByRef.ts",
+  "lessonSearchScopeDao/findByUnique.ts",
+  "lessonSearchScopeDao/findByUuid.ts",
+  "lessonSearchScopeDao/index.ts",
+  "lessonSearchScopeDao/upsert.ts",
+  "lessonSearchScopeRegionDao/castFromDatabaseObject.ts",
+  "lessonSearchScopeRegionDao/findById.ts",
+  "lessonSearchScopeRegionDao/findByUnique.ts",
+  "lessonSearchScopeRegionDao/index.ts",
+  "lessonSearchScopeRegionDao/upsert.ts",
   "locomotiveDao/castFromDatabaseObject.ts",
   "locomotiveDao/findById.ts",
   "locomotiveDao/findByRef.ts",
@@ -143,11 +143,11 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
   ✔ [GENERATED] provision/schema/declarations/carriage.ts
   ✔ [GENERATED] provision/schema/declarations/carriageCargo.ts
   ✔ [GENERATED] provision/schema/declarations/certificate.ts
-  ✔ [GENERATED] provision/schema/declarations/claimSearchScope.ts
-  ✔ [GENERATED] provision/schema/declarations/claimSearchScopeRegion.ts
   ✔ [GENERATED] provision/schema/declarations/geocode.ts
   ✔ [GENERATED] provision/schema/declarations/invoice.ts
   ✔ [GENERATED] provision/schema/declarations/invoiceLineItem.ts
+  ✔ [GENERATED] provision/schema/declarations/lessonSearchScope.ts
+  ✔ [GENERATED] provision/schema/declarations/lessonSearchScopeRegion.ts
   ✔ [GENERATED] provision/schema/declarations/locomotive.ts
   ✔ [GENERATED] provision/schema/declarations/price.ts
   ✔ [GENERATED] provision/schema/declarations/train.ts
@@ -157,11 +157,11 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
   ✔ [GENERATED] provision/schema/sql/views/view_carriage_hydrated.sql
   ✔ [GENERATED] provision/schema/sql/views/view_carriage_cargo_hydrated.sql
   ✔ [GENERATED] provision/schema/sql/views/view_certificate_hydrated.sql
-  ✔ [GENERATED] provision/schema/sql/views/view_claim_search_scope_hydrated.sql
-  ✔ [GENERATED] provision/schema/sql/views/view_claim_search_scope_region_hydrated.sql
   ✔ [GENERATED] provision/schema/sql/views/view_geocode_hydrated.sql
   ✔ [GENERATED] provision/schema/sql/views/view_invoice_hydrated.sql
   ✔ [GENERATED] provision/schema/sql/views/view_invoice_line_item_hydrated.sql
+  ✔ [GENERATED] provision/schema/sql/views/view_lesson_search_scope_hydrated.sql
+  ✔ [GENERATED] provision/schema/sql/views/view_lesson_search_scope_region_hydrated.sql
   ✔ [GENERATED] provision/schema/sql/views/view_locomotive_hydrated.sql
   ✔ [GENERATED] provision/schema/sql/views/view_price_hydrated.sql
   ✔ [GENERATED] provision/schema/sql/views/view_train_hydrated.sql
@@ -216,18 +216,6 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
   ✔ [GENERATED] src/access/daos/certificateDao/findById.ts
   ✔ [GENERATED] src/access/daos/certificateDao/findByUnique.ts
   ✔ [GENERATED] src/access/daos/certificateDao/upsert.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeDao/index.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeDao/castFromDatabaseObject.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeDao/findById.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeDao/findByUnique.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeDao/findByUuid.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeDao/findByRef.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeDao/upsert.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeRegionDao/index.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeRegionDao/castFromDatabaseObject.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeRegionDao/findById.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeRegionDao/findByUnique.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeRegionDao/upsert.ts
   ✔ [GENERATED] src/access/daos/geocodeDao/index.ts
   ✔ [GENERATED] src/access/daos/geocodeDao/castFromDatabaseObject.ts
   ✔ [GENERATED] src/access/daos/geocodeDao/findById.ts
@@ -245,6 +233,18 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
   ✔ [GENERATED] src/access/daos/invoiceLineItemDao/findById.ts
   ✔ [GENERATED] src/access/daos/invoiceLineItemDao/findByUnique.ts
   ✔ [GENERATED] src/access/daos/invoiceLineItemDao/upsert.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/index.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/findById.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/findByUuid.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/findByRef.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/upsert.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeRegionDao/index.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeRegionDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeRegionDao/findById.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeRegionDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeRegionDao/upsert.ts
   ✔ [GENERATED] src/access/daos/locomotiveDao/index.ts
   ✔ [GENERATED] src/access/daos/locomotiveDao/castFromDatabaseObject.ts
   ✔ [GENERATED] src/access/daos/locomotiveDao/findById.ts
@@ -316,11 +316,11 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
   ✔ [GENERATED] provision/schema/declarations/carriage.ts
   ✔ [GENERATED] provision/schema/declarations/carriageCargo.ts
   ✔ [GENERATED] provision/schema/declarations/certificate.ts
-  ✔ [GENERATED] provision/schema/declarations/claimSearchScope.ts
-  ✔ [GENERATED] provision/schema/declarations/claimSearchScopeRegion.ts
   ✔ [GENERATED] provision/schema/declarations/geocode.ts
   ✔ [GENERATED] provision/schema/declarations/invoice.ts
   ✔ [GENERATED] provision/schema/declarations/invoiceLineItem.ts
+  ✔ [GENERATED] provision/schema/declarations/lessonSearchScope.ts
+  ✔ [GENERATED] provision/schema/declarations/lessonSearchScopeRegion.ts
   ✔ [GENERATED] provision/schema/declarations/locomotive.ts
   ✔ [GENERATED] provision/schema/declarations/price.ts
   ✔ [GENERATED] provision/schema/declarations/train.ts
@@ -330,11 +330,11 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
   ✔ [GENERATED] provision/schema/sql/views/view_carriage_hydrated.sql
   ✔ [GENERATED] provision/schema/sql/views/view_carriage_cargo_hydrated.sql
   ✔ [GENERATED] provision/schema/sql/views/view_certificate_hydrated.sql
-  ✔ [GENERATED] provision/schema/sql/views/view_claim_search_scope_hydrated.sql
-  ✔ [GENERATED] provision/schema/sql/views/view_claim_search_scope_region_hydrated.sql
   ✔ [GENERATED] provision/schema/sql/views/view_geocode_hydrated.sql
   ✔ [GENERATED] provision/schema/sql/views/view_invoice_hydrated.sql
   ✔ [GENERATED] provision/schema/sql/views/view_invoice_line_item_hydrated.sql
+  ✔ [GENERATED] provision/schema/sql/views/view_lesson_search_scope_hydrated.sql
+  ✔ [GENERATED] provision/schema/sql/views/view_lesson_search_scope_region_hydrated.sql
   ✔ [GENERATED] provision/schema/sql/views/view_locomotive_hydrated.sql
   ✔ [GENERATED] provision/schema/sql/views/view_price_hydrated.sql
   ✔ [GENERATED] provision/schema/sql/views/view_train_hydrated.sql
@@ -389,18 +389,6 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
   ✔ [GENERATED] src/access/daos/certificateDao/findById.ts
   ✔ [GENERATED] src/access/daos/certificateDao/findByUnique.ts
   ✔ [GENERATED] src/access/daos/certificateDao/upsert.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeDao/index.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeDao/castFromDatabaseObject.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeDao/findById.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeDao/findByUnique.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeDao/findByUuid.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeDao/findByRef.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeDao/upsert.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeRegionDao/index.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeRegionDao/castFromDatabaseObject.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeRegionDao/findById.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeRegionDao/findByUnique.ts
-  ✔ [GENERATED] src/access/daos/claimSearchScopeRegionDao/upsert.ts
   ✔ [GENERATED] src/access/daos/geocodeDao/index.ts
   ✔ [GENERATED] src/access/daos/geocodeDao/castFromDatabaseObject.ts
   ✔ [GENERATED] src/access/daos/geocodeDao/findById.ts
@@ -418,6 +406,18 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
   ✔ [GENERATED] src/access/daos/invoiceLineItemDao/findById.ts
   ✔ [GENERATED] src/access/daos/invoiceLineItemDao/findByUnique.ts
   ✔ [GENERATED] src/access/daos/invoiceLineItemDao/upsert.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/index.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/findById.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/findByUuid.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/findByRef.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeDao/upsert.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeRegionDao/index.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeRegionDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeRegionDao/findById.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeRegionDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/lessonSearchScopeRegionDao/upsert.ts
   ✔ [GENERATED] src/access/daos/locomotiveDao/index.ts
   ✔ [GENERATED] src/access/daos/locomotiveDao/castFromDatabaseObject.ts
   ✔ [GENERATED] src/access/daos/locomotiveDao/findById.ts

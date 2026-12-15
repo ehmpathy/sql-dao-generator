@@ -7,9 +7,9 @@ import { pg as prepare } from 'yesql';
 
 import { uuid } from '@/src/deps';
 import { carriageDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/carriageDao';
-import { claimSearchScopeDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/claimSearchScopeDao';
-import { claimSearchScopeRegionDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/claimSearchScopeRegionDao';
-import { sql as sqlFindClaimSearchScopeRegionByUnique } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/claimSearchScopeRegionDao/findByUnique';
+import { lessonSearchScopeDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/lessonSearchScopeDao';
+import { lessonSearchScopeRegionDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/lessonSearchScopeRegionDao';
+import { sql as sqlFindLessonSearchScopeRegionByUnique } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/lessonSearchScopeRegionDao/findByUnique';
 import { geocodeDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/geocodeDao';
 import { invoiceDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/invoiceDao';
 import { locomotiveDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/locomotiveDao';
@@ -21,8 +21,8 @@ import {
   CarriagePurpose,
   Certificate,
   CertificateType,
-  ClaimSearchScope,
-  ClaimSearchScopeRegion,
+  LessonSearchScope,
+  LessonSearchScopeRegion,
   Geocode,
   Invoice,
   InvoiceLineItem,
@@ -772,13 +772,13 @@ describe('generate', () => {
      *         true in sql, so a record the upsert had matched by its null key could not be found
      * .note = each case scopes its records to a fresh province, so reruns and cases never meet
      */
-    describe('claimSearchScopeRegionDao', () => {
+    describe('lessonSearchScopeRegionDao', () => {
       given('[case1] a region with a null city and a null postal', () => {
         const province = `TX-${uuid()}`;
         const scene = useBeforeAll(async () => {
-          const statewide = await claimSearchScopeRegionDao.upsert(
+          const statewide = await lessonSearchScopeRegionDao.upsert(
             {
-              claimSearchScopeRegion: new ClaimSearchScopeRegion({
+              lessonSearchScopeRegion: new LessonSearchScopeRegion({
                 city: null,
                 province,
                 postal: null,
@@ -791,7 +791,7 @@ describe('generate', () => {
 
         when('[t0] it is found by its null keys', () => {
           then('findByUnique returns the region upsert stored', async () => {
-            const found = await claimSearchScopeRegionDao.findByUnique(
+            const found = await lessonSearchScopeRegionDao.findByUnique(
               { city: null, province, postal: null },
               context,
             );
@@ -804,7 +804,7 @@ describe('generate', () => {
           then(
             'findByUnique returns null — a value never matches a null',
             async () => {
-              const found = await claimSearchScopeRegionDao.findByUnique(
+              const found = await lessonSearchScopeRegionDao.findByUnique(
                 { city: 'Austin', province, postal: null },
                 context,
               );
@@ -819,9 +819,9 @@ describe('generate', () => {
         () => {
           const province = `TX-${uuid()}`;
           const scene = useBeforeAll(async () => {
-            const statewide = await claimSearchScopeRegionDao.upsert(
+            const statewide = await lessonSearchScopeRegionDao.upsert(
               {
-                claimSearchScopeRegion: new ClaimSearchScopeRegion({
+                lessonSearchScopeRegion: new LessonSearchScopeRegion({
                   city: null,
                   province,
                   postal: null,
@@ -829,9 +829,9 @@ describe('generate', () => {
               },
               context,
             );
-            const austin = await claimSearchScopeRegionDao.upsert(
+            const austin = await lessonSearchScopeRegionDao.upsert(
               {
-                claimSearchScopeRegion: new ClaimSearchScopeRegion({
+                lessonSearchScopeRegion: new LessonSearchScopeRegion({
                   city: 'Austin',
                   province,
                   postal: '78701',
@@ -844,7 +844,7 @@ describe('generate', () => {
 
           when('[t0] the statewide region is looked up', () => {
             then('it returns the statewide region, never Austin', async () => {
-              const found = await claimSearchScopeRegionDao.findByUnique(
+              const found = await lessonSearchScopeRegionDao.findByUnique(
                 { city: null, province, postal: null },
                 context,
               );
@@ -854,7 +854,7 @@ describe('generate', () => {
 
           when('[t1] Austin is looked up', () => {
             then('it returns Austin, never the statewide region', async () => {
-              const found = await claimSearchScopeRegionDao.findByUnique(
+              const found = await lessonSearchScopeRegionDao.findByUnique(
                 { city: 'Austin', province, postal: '78701' },
                 context,
               );
@@ -864,7 +864,7 @@ describe('generate', () => {
 
           when('[t2] a city with no region on record is looked up', () => {
             then('it returns null', async () => {
-              const found = await claimSearchScopeRegionDao.findByUnique(
+              const found = await lessonSearchScopeRegionDao.findByUnique(
                 { city: 'Dallas', province, postal: '75201' },
                 context,
               );
@@ -876,7 +876,7 @@ describe('generate', () => {
             then(
               'it returns null — a null never matches the stored 78701',
               async () => {
-                const found = await claimSearchScopeRegionDao.findByUnique(
+                const found = await lessonSearchScopeRegionDao.findByUnique(
                   { city: 'Austin', province, postal: null },
                   context,
                 );
@@ -891,7 +891,7 @@ describe('generate', () => {
               then(
                 'the compiler refuses it, and the lookup finds no record',
                 async () => {
-                  const found = await claimSearchScopeRegionDao.findByUnique(
+                  const found = await lessonSearchScopeRegionDao.findByUnique(
                     {
                       city: null,
                       // @ts-expect-error: province is not nullable, so null is a compile error
@@ -911,9 +911,9 @@ describe('generate', () => {
       given('[case3] a race has stored the statewide region twice', () => {
         const province = `TX-${uuid()}`;
         beforeAll(async () => {
-          await claimSearchScopeRegionDao.upsert(
+          await lessonSearchScopeRegionDao.upsert(
             {
-              claimSearchScopeRegion: new ClaimSearchScopeRegion({
+              lessonSearchScopeRegion: new LessonSearchScopeRegion({
                 city: null,
                 province,
                 postal: null,
@@ -924,7 +924,7 @@ describe('generate', () => {
 
           // the table's plain UNIQUE treats null keys as distinct, so a second insert is let through
           await dbConnection.query({
-            sql: 'INSERT INTO claim_search_scope_region (uuid, city, province, postal) VALUES (uuid_generate_v4(), NULL, $1, NULL)',
+            sql: 'INSERT INTO lesson_search_scope_region (uuid, city, province, postal) VALUES (uuid_generate_v4(), NULL, $1, NULL)',
             values: [province],
           });
         });
@@ -932,7 +932,7 @@ describe('generate', () => {
         when('[t0] the statewide region is looked up', () => {
           then('it throws loud, and never picks one twin', async () => {
             const error = await getError(
-              claimSearchScopeRegionDao.findByUnique(
+              lessonSearchScopeRegionDao.findByUnique(
                 { city: null, province, postal: null },
                 context,
               ),
@@ -959,7 +959,7 @@ describe('generate', () => {
           postal: string | null;
         }) => {
           const { text, values } = prepare(
-            sqlFindClaimSearchScopeRegionByUnique,
+            sqlFindLessonSearchScopeRegionByUnique,
           )({ ...input, province });
           try {
             await dbConnection.query({ sql: 'BEGIN' });
@@ -979,10 +979,10 @@ describe('generate', () => {
             'the unique index serves it, never a scan of the table',
             async () => {
               const plan = await explain({ city: null, postal: null });
-              expect(plan).toContain('claim_search_scope_region_ux1');
+              expect(plan).toContain('lesson_search_scope_region_ux1');
               expect(plan).toMatch(/Index Cond:.*city.*province.*postal/);
               expect(plan).not.toContain(
-                'Seq Scan on claim_search_scope_region',
+                'Seq Scan on lesson_search_scope_region',
               );
             },
           );
@@ -995,10 +995,10 @@ describe('generate', () => {
               'the unique index serves it, never a scan of the table',
               async () => {
                 const plan = await explain({ city: null, postal: 'p-100' });
-                expect(plan).toContain('claim_search_scope_region_ux1');
+                expect(plan).toContain('lesson_search_scope_region_ux1');
                 expect(plan).toMatch(/Index Cond:.*city.*province.*postal/);
                 expect(plan).not.toContain(
-                  'Seq Scan on claim_search_scope_region',
+                  'Seq Scan on lesson_search_scope_region',
                 );
               },
             );
@@ -1012,10 +1012,10 @@ describe('generate', () => {
               'the unique index serves it, never a scan of the table',
               async () => {
                 const plan = await explain({ city: 'city-1', postal: 'p-1' });
-                expect(plan).toContain('claim_search_scope_region_ux1');
+                expect(plan).toContain('lesson_search_scope_region_ux1');
                 expect(plan).toMatch(/Index Cond:.*city.*province.*postal/);
                 expect(plan).not.toContain(
-                  'Seq Scan on claim_search_scope_region',
+                  'Seq Scan on lesson_search_scope_region',
                 );
               },
             );
@@ -1024,15 +1024,15 @@ describe('generate', () => {
       });
     });
 
-    describe('claimSearchScopeDao', () => {
+    describe('lessonSearchScopeDao', () => {
       given('[case1] a scope identified by a region with a null city', () => {
         const province = `TX-${uuid()}`;
         const region = () =>
-          new ClaimSearchScopeRegion({ city: null, province, postal: null });
+          new LessonSearchScopeRegion({ city: null, province, postal: null });
         const scene = useBeforeAll(async () => {
-          const scope = await claimSearchScopeDao.upsert(
+          const scope = await lessonSearchScopeDao.upsert(
             {
-              claimSearchScope: new ClaimSearchScope({
+              lessonSearchScope: new LessonSearchScope({
                 region: region(),
                 label: 'statewide',
               }),
@@ -1044,7 +1044,7 @@ describe('generate', () => {
 
         when('[t0] it is found by its region, which has a null field', () => {
           then('findByUnique returns the scope, and never misses', async () => {
-            const found = await claimSearchScopeDao.findByUnique(
+            const found = await lessonSearchScopeDao.findByUnique(
               { region: region() },
               context,
             );

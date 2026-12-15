@@ -1068,62 +1068,62 @@ import { findById } from './findById';
 import { findByUnique } from './findByUnique';
 import { upsert } from './upsert';
 
-export const claimSearchScopeRegionDao = {
+export const lessonSearchScopeRegionDao = {
   findById: withExpectOutput(findById),
   findByUnique: withExpectOutput(findByUnique),
   upsert,
 };
 
 // include an alias, for improved ease of access via autocomplete
-export const daoClaimSearchScopeRegion = claimSearchScopeRegionDao;",
-    "relpath": "claimSearchScopeRegionDao/index.ts",
+export const daoLessonSearchScopeRegion = lessonSearchScopeRegionDao;",
+    "relpath": "lessonSearchScopeRegionDao/index.ts",
   },
   GeneratedCodeFile {
     "content": "import { HasMetadata } from 'type-fns';
 
-import { ClaimSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
-import { SqlQueryFindClaimSearchScopeRegionByIdOutput as SqlQueryFindClaimSearchScopeRegionByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
+import { LessonSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { SqlQueryFindLessonSearchScopeRegionByIdOutput as SqlQueryFindLessonSearchScopeRegionByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
 import type { AsJsonFromDbObject } from '../.generated/casts';
 import { asFromDatabase } from '../.generated/casts';
 
-export type { SqlQueryFindClaimSearchScopeRegionByIdOutputStrict };
+export type { SqlQueryFindLessonSearchScopeRegionByIdOutputStrict };
 
-export type SqlQueryFindClaimSearchScopeRegionByIdOutputJsoned =
-  AsJsonFromDbObject<SqlQueryFindClaimSearchScopeRegionByIdOutputStrict>;
+export type SqlQueryFindLessonSearchScopeRegionByIdOutputJsoned =
+  AsJsonFromDbObject<SqlQueryFindLessonSearchScopeRegionByIdOutputStrict>;
 
-export type SqlQueryFindClaimSearchScopeRegionByIdOutput =
-  | SqlQueryFindClaimSearchScopeRegionByIdOutputStrict
-  | SqlQueryFindClaimSearchScopeRegionByIdOutputJsoned;
+export type SqlQueryFindLessonSearchScopeRegionByIdOutput =
+  | SqlQueryFindLessonSearchScopeRegionByIdOutputStrict
+  | SqlQueryFindLessonSearchScopeRegionByIdOutputJsoned;
 
 export const castFromDatabaseObject = (
-  dbObject: SqlQueryFindClaimSearchScopeRegionByIdOutput,
-): HasMetadata<ClaimSearchScopeRegion> =>
-  new ClaimSearchScopeRegion({
+  dbObject: SqlQueryFindLessonSearchScopeRegionByIdOutput,
+): HasMetadata<LessonSearchScopeRegion> =>
+  new LessonSearchScopeRegion({
     id: asFromDatabase.number(dbObject.id),
     city: dbObject.city,
     province: dbObject.province,
     postal: dbObject.postal,
-  }) as HasMetadata<ClaimSearchScopeRegion>;",
-    "relpath": "claimSearchScopeRegionDao/castFromDatabaseObject.ts",
+  }) as HasMetadata<LessonSearchScopeRegion>;",
+    "relpath": "lessonSearchScopeRegionDao/castFromDatabaseObject.ts",
   },
   GeneratedCodeFile {
     "content": "import { HasMetadata } from 'type-fns';
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { ClaimSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryFindClaimSearchScopeRegionById } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { LessonSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindLessonSearchScopeRegionById } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 
 export const sql = \`
-  -- query_name = find_claim_search_scope_region_by_id
+  -- query_name = find_lesson_search_scope_region_by_id
   SELECT
-    claim_search_scope_region.id,
-    claim_search_scope_region.city,
-    claim_search_scope_region.province,
-    claim_search_scope_region.postal
-  FROM view_claim_search_scope_region_hydrated AS claim_search_scope_region
-  WHERE claim_search_scope_region.id = :id;
+    lesson_search_scope_region.id,
+    lesson_search_scope_region.city,
+    lesson_search_scope_region.province,
+    lesson_search_scope_region.postal
+  FROM view_lesson_search_scope_region_hydrated AS lesson_search_scope_region
+  WHERE lesson_search_scope_region.id = :id;
 \`;
 
 export const findById = async (
@@ -1133,8 +1133,8 @@ export const findById = async (
     id: number;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<ClaimSearchScopeRegion> | null> => {
-  const results = await sqlQueryFindClaimSearchScopeRegionById({
+): Promise<HasMetadata<LessonSearchScopeRegion> | null> => {
+  const results = await sqlQueryFindLessonSearchScopeRegionById({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {
@@ -1146,29 +1146,29 @@ export const findById = async (
   if (!dbObject) return null;
   return castFromDatabaseObject(dbObject);
 };",
-    "relpath": "claimSearchScopeRegionDao/findById.ts",
+    "relpath": "lessonSearchScopeRegionDao/findById.ts",
   },
   GeneratedCodeFile {
     "content": "import { HasMetadata } from 'type-fns';
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { ClaimSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryFindClaimSearchScopeRegionByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { LessonSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindLessonSearchScopeRegionByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 
 export const sql = \`
-  -- query_name = find_claim_search_scope_region_by_unique
+  -- query_name = find_lesson_search_scope_region_by_unique
   SELECT
-    claim_search_scope_region.id,
-    claim_search_scope_region.city,
-    claim_search_scope_region.province,
-    claim_search_scope_region.postal
-  FROM view_claim_search_scope_region_hydrated AS claim_search_scope_region
+    lesson_search_scope_region.id,
+    lesson_search_scope_region.city,
+    lesson_search_scope_region.province,
+    lesson_search_scope_region.postal
+  FROM view_lesson_search_scope_region_hydrated AS lesson_search_scope_region
   WHERE 1=1
-    AND (claim_search_scope_region.city = :city OR (claim_search_scope_region.city IS null AND :city::text IS null))
-    AND claim_search_scope_region.province = :province
-    AND (claim_search_scope_region.postal = :postal OR (claim_search_scope_region.postal IS null AND :postal::text IS null));
+    AND (lesson_search_scope_region.city = :city OR (lesson_search_scope_region.city IS null AND :city::text IS null))
+    AND lesson_search_scope_region.province = :province
+    AND (lesson_search_scope_region.postal = :postal OR (lesson_search_scope_region.postal IS null AND :postal::text IS null));
 \`;
 
 export const findByUnique = async (
@@ -1182,8 +1182,8 @@ export const findByUnique = async (
     postal: string | null;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<ClaimSearchScopeRegion> | null> => {
-  const results = await sqlQueryFindClaimSearchScopeRegionByUnique({
+): Promise<HasMetadata<LessonSearchScopeRegion> | null> => {
+  const results = await sqlQueryFindLessonSearchScopeRegionByUnique({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {
@@ -1197,22 +1197,22 @@ export const findByUnique = async (
   if (!dbObject) return null;
   return castFromDatabaseObject(dbObject);
 };",
-    "relpath": "claimSearchScopeRegionDao/findByUnique.ts",
+    "relpath": "lessonSearchScopeRegionDao/findByUnique.ts",
   },
   GeneratedCodeFile {
     "content": "import { VisualogicContext } from 'visualogic';
 import { HasMetadata } from 'type-fns';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { ClaimSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryUpsertClaimSearchScopeRegion } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { LessonSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryUpsertLessonSearchScopeRegion } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { asFromDatabase } from '../.generated/casts';
 
 export const sql = \`
-  -- query_name = upsert_claim_search_scope_region
+  -- query_name = upsert_lesson_search_scope_region
   SELECT
     dgv.id
-  FROM upsert_claim_search_scope_region(
+  FROM upsert_lesson_search_scope_region(
     :city,
     :province,
     :postal
@@ -1221,25 +1221,25 @@ export const sql = \`
 
 export const upsert = async (
   {
-    claimSearchScopeRegion,
+    lessonSearchScopeRegion,
   }: {
-    claimSearchScopeRegion: ClaimSearchScopeRegion;
+    lessonSearchScopeRegion: LessonSearchScopeRegion;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<ClaimSearchScopeRegion>> => {
-  const results = await sqlQueryUpsertClaimSearchScopeRegion({
+): Promise<HasMetadata<LessonSearchScopeRegion>> => {
+  const results = await sqlQueryUpsertLessonSearchScopeRegion({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {
-      city: claimSearchScopeRegion.city,
-      province: claimSearchScopeRegion.province,
-      postal: claimSearchScopeRegion.postal,
+      city: lessonSearchScopeRegion.city,
+      province: lessonSearchScopeRegion.province,
+      postal: lessonSearchScopeRegion.postal,
     },
   });
   const { id } = results[0]!; // grab the db generated values
-  return new ClaimSearchScopeRegion({ ...claimSearchScopeRegion, id: asFromDatabase.number(id) }) as HasMetadata<ClaimSearchScopeRegion>;
+  return new LessonSearchScopeRegion({ ...lessonSearchScopeRegion, id: asFromDatabase.number(id) }) as HasMetadata<LessonSearchScopeRegion>;
 };",
-    "relpath": "claimSearchScopeRegionDao/upsert.ts",
+    "relpath": "lessonSearchScopeRegionDao/upsert.ts",
   },
   GeneratedCodeFile {
     "content": "import { withExpectOutput } from 'procedure-fns';
@@ -1250,7 +1250,7 @@ import { findByUuid } from './findByUuid';
 import { findByRef } from './findByRef';
 import { upsert } from './upsert';
 
-export const claimSearchScopeDao = {
+export const lessonSearchScopeDao = {
   findById: withExpectOutput(findById),
   findByUnique: withExpectOutput(findByUnique),
   findByUuid: withExpectOutput(findByUuid),
@@ -1259,48 +1259,48 @@ export const claimSearchScopeDao = {
 };
 
 // include an alias, for improved ease of access via autocomplete
-export const daoClaimSearchScope = claimSearchScopeDao;",
-    "relpath": "claimSearchScopeDao/index.ts",
+export const daoLessonSearchScope = lessonSearchScopeDao;",
+    "relpath": "lessonSearchScopeDao/index.ts",
   },
   GeneratedCodeFile {
     "content": "import { HasMetadata } from 'type-fns';
 
-import { ClaimSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
-import { SqlQueryFindClaimSearchScopeByIdOutput as SqlQueryFindClaimSearchScopeByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
+import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { SqlQueryFindLessonSearchScopeByIdOutput as SqlQueryFindLessonSearchScopeByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
 import { asFromDatabase } from '../.generated/casts';
-import { castFromDatabaseObject as castClaimSearchScopeRegionFromDatabaseObject, SqlQueryFindClaimSearchScopeRegionByIdOutputJsoned } from '../claimSearchScopeRegionDao/castFromDatabaseObject';
+import { castFromDatabaseObject as castLessonSearchScopeRegionFromDatabaseObject, SqlQueryFindLessonSearchScopeRegionByIdOutputJsoned } from '../lessonSearchScopeRegionDao/castFromDatabaseObject';
 
-export type { SqlQueryFindClaimSearchScopeByIdOutputStrict };
+export type { SqlQueryFindLessonSearchScopeByIdOutputStrict };
 
 export const castFromDatabaseObject = (
-  dbObject: SqlQueryFindClaimSearchScopeByIdOutputStrict,
-): HasMetadata<ClaimSearchScope> =>
-  new ClaimSearchScope({
+  dbObject: SqlQueryFindLessonSearchScopeByIdOutputStrict,
+): HasMetadata<LessonSearchScope> =>
+  new LessonSearchScope({
     id: asFromDatabase.number(dbObject.id),
     uuid: dbObject.uuid,
-    region: castClaimSearchScopeRegionFromDatabaseObject(dbObject.region as SqlQueryFindClaimSearchScopeRegionByIdOutputJsoned),
+    region: castLessonSearchScopeRegionFromDatabaseObject(dbObject.region as SqlQueryFindLessonSearchScopeRegionByIdOutputJsoned),
     label: dbObject.label,
-  }) as HasMetadata<ClaimSearchScope>;",
-    "relpath": "claimSearchScopeDao/castFromDatabaseObject.ts",
+  }) as HasMetadata<LessonSearchScope>;",
+    "relpath": "lessonSearchScopeDao/castFromDatabaseObject.ts",
   },
   GeneratedCodeFile {
     "content": "import { HasMetadata } from 'type-fns';
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { ClaimSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryFindClaimSearchScopeById } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindLessonSearchScopeById } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 
 export const sql = \`
-  -- query_name = find_claim_search_scope_by_id
+  -- query_name = find_lesson_search_scope_by_id
   SELECT
-    claim_search_scope.id,
-    claim_search_scope.uuid,
-    claim_search_scope.region,
-    claim_search_scope.label
-  FROM view_claim_search_scope_hydrated AS claim_search_scope
-  WHERE claim_search_scope.id = :id;
+    lesson_search_scope.id,
+    lesson_search_scope.uuid,
+    lesson_search_scope.region,
+    lesson_search_scope.label
+  FROM view_lesson_search_scope_hydrated AS lesson_search_scope
+  WHERE lesson_search_scope.id = :id;
 \`;
 
 export const findById = async (
@@ -1310,8 +1310,8 @@ export const findById = async (
     id: number;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<ClaimSearchScope> | null> => {
-  const results = await sqlQueryFindClaimSearchScopeById({
+): Promise<HasMetadata<LessonSearchScope> | null> => {
+  const results = await sqlQueryFindLessonSearchScopeById({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {
@@ -1323,44 +1323,44 @@ export const findById = async (
   if (!dbObject) return null;
   return castFromDatabaseObject(dbObject);
 };",
-    "relpath": "claimSearchScopeDao/findById.ts",
+    "relpath": "lessonSearchScopeDao/findById.ts",
   },
   GeneratedCodeFile {
     "content": "import { HasMetadata } from 'type-fns';
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { ClaimSearchScope, ClaimSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryFindClaimSearchScopeByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { LessonSearchScope, LessonSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindLessonSearchScopeByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
-import { claimSearchScopeRegionDao } from '../claimSearchScopeRegionDao';
+import { lessonSearchScopeRegionDao } from '../lessonSearchScopeRegionDao';
 
 export const sql = \`
-  -- query_name = find_claim_search_scope_by_unique
+  -- query_name = find_lesson_search_scope_by_unique
   SELECT
-    claim_search_scope.id,
-    claim_search_scope.uuid,
-    claim_search_scope.region,
-    claim_search_scope.label
-  FROM view_claim_search_scope_hydrated AS claim_search_scope
-  JOIN view_claim_search_scope_current ON claim_search_scope.id = view_claim_search_scope_current.id
+    lesson_search_scope.id,
+    lesson_search_scope.uuid,
+    lesson_search_scope.region,
+    lesson_search_scope.label
+  FROM view_lesson_search_scope_hydrated AS lesson_search_scope
+  JOIN view_lesson_search_scope_current ON lesson_search_scope.id = view_lesson_search_scope_current.id
   WHERE 1=1
-    AND view_claim_search_scope_current.region_id = :regionId;
+    AND view_lesson_search_scope_current.region_id = :regionId;
 \`;
 
 export const findByUnique = async (
   {
     region,
   }: {
-    region: ClaimSearchScopeRegion;
+    region: LessonSearchScopeRegion;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<ClaimSearchScope> | null> => {
-  const results = await sqlQueryFindClaimSearchScopeByUnique({
+): Promise<HasMetadata<LessonSearchScope> | null> => {
+  const results = await sqlQueryFindLessonSearchScopeByUnique({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {
-      regionId: region.id ? region.id : ((await claimSearchScopeRegionDao.findByUnique(region, context))?.id ?? -1),
+      regionId: region.id ? region.id : ((await lessonSearchScopeRegionDao.findByUnique(region, context))?.id ?? -1),
     },
   });
   const [dbObject, ...moreDbObjects] = results;
@@ -1368,26 +1368,26 @@ export const findByUnique = async (
   if (!dbObject) return null;
   return castFromDatabaseObject(dbObject);
 };",
-    "relpath": "claimSearchScopeDao/findByUnique.ts",
+    "relpath": "lessonSearchScopeDao/findByUnique.ts",
   },
   GeneratedCodeFile {
     "content": "import { HasMetadata } from 'type-fns';
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { ClaimSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryFindClaimSearchScopeByUuid } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindLessonSearchScopeByUuid } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 
 export const sql = \`
-  -- query_name = find_claim_search_scope_by_uuid
+  -- query_name = find_lesson_search_scope_by_uuid
   SELECT
-    claim_search_scope.id,
-    claim_search_scope.uuid,
-    claim_search_scope.region,
-    claim_search_scope.label
-  FROM view_claim_search_scope_hydrated AS claim_search_scope
-  WHERE claim_search_scope.uuid = :uuid;
+    lesson_search_scope.id,
+    lesson_search_scope.uuid,
+    lesson_search_scope.region,
+    lesson_search_scope.label
+  FROM view_lesson_search_scope_hydrated AS lesson_search_scope
+  WHERE lesson_search_scope.uuid = :uuid;
 \`;
 
 export const findByUuid = async (
@@ -1397,8 +1397,8 @@ export const findByUuid = async (
     uuid: string;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<ClaimSearchScope> | null> => {
-  const results = await sqlQueryFindClaimSearchScopeByUuid({
+): Promise<HasMetadata<LessonSearchScope> | null> => {
+  const results = await sqlQueryFindLessonSearchScopeByUuid({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {
@@ -1410,7 +1410,7 @@ export const findByUuid = async (
   if (!dbObject) return null;
   return castFromDatabaseObject(dbObject);
 };",
-    "relpath": "claimSearchScopeDao/findByUuid.ts",
+    "relpath": "lessonSearchScopeDao/findByUuid.ts",
   },
   GeneratedCodeFile {
     "content": "import { UnexpectedCodePathError } from 'helpful-errors';
@@ -1418,38 +1418,38 @@ import { VisualogicContext } from 'visualogic';
 import { Ref, isRefByPrimary, isRefByUnique } from 'domain-objects';
 import { HasMetadata } from 'type-fns';
 
-import { ClaimSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
 import { findByUnique } from './findByUnique';
 import { findByUuid } from './findByUuid';
 
 export const findByRef = async (
-  input: { ref: Ref<typeof ClaimSearchScope> },
+  input: { ref: Ref<typeof LessonSearchScope> },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<ClaimSearchScope> | null> => {
-  if (isRefByPrimary({ of: ClaimSearchScope })(input.ref))
+): Promise<HasMetadata<LessonSearchScope> | null> => {
+  if (isRefByPrimary({ of: LessonSearchScope })(input.ref))
     return await findByUuid(input.ref, context);
-  if (isRefByUnique({ of: ClaimSearchScope })(input.ref))
+  if (isRefByUnique({ of: LessonSearchScope })(input.ref))
     return await findByUnique(input.ref, context);
-  throw new UnexpectedCodePathError('invalid ref for ClaimSearchScope', { input });
+  throw new UnexpectedCodePathError('invalid ref for LessonSearchScope', { input });
 };",
-    "relpath": "claimSearchScopeDao/findByRef.ts",
+    "relpath": "lessonSearchScopeDao/findByRef.ts",
   },
   GeneratedCodeFile {
     "content": "import { VisualogicContext } from 'visualogic';
 import { HasMetadata } from 'type-fns';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { ClaimSearchScope, ClaimSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryUpsertClaimSearchScope } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { LessonSearchScope, LessonSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryUpsertLessonSearchScope } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { asFromDatabase } from '../.generated/casts';
-import { claimSearchScopeRegionDao } from '../claimSearchScopeRegionDao';
+import { lessonSearchScopeRegionDao } from '../lessonSearchScopeRegionDao';
 
 export const sql = \`
-  -- query_name = upsert_claim_search_scope
+  -- query_name = upsert_lesson_search_scope
   SELECT
     dgv.id, dgv.uuid
-  FROM upsert_claim_search_scope(
+  FROM upsert_lesson_search_scope(
     :regionId,
     :label
   ) as dgv;
@@ -1457,24 +1457,24 @@ export const sql = \`
 
 export const upsert = async (
   {
-    claimSearchScope,
+    lessonSearchScope,
   }: {
-    claimSearchScope: ClaimSearchScope;
+    lessonSearchScope: LessonSearchScope;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<ClaimSearchScope>> => {
-  const results = await sqlQueryUpsertClaimSearchScope({
+): Promise<HasMetadata<LessonSearchScope>> => {
+  const results = await sqlQueryUpsertLessonSearchScope({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {
-      regionId: claimSearchScope.region.id ? claimSearchScope.region.id : (await claimSearchScopeRegionDao.upsert({ claimSearchScopeRegion: claimSearchScope.region }, context)).id,
-      label: claimSearchScope.label,
+      regionId: lessonSearchScope.region.id ? lessonSearchScope.region.id : (await lessonSearchScopeRegionDao.upsert({ lessonSearchScopeRegion: lessonSearchScope.region }, context)).id,
+      label: lessonSearchScope.label,
     },
   });
   const { id, uuid } = results[0]!; // grab the db generated values
-  return new ClaimSearchScope({ ...claimSearchScope, id: asFromDatabase.number(id), uuid }) as HasMetadata<ClaimSearchScope>;
+  return new LessonSearchScope({ ...lessonSearchScope, id: asFromDatabase.number(id), uuid }) as HasMetadata<LessonSearchScope>;
 };",
-    "relpath": "claimSearchScopeDao/upsert.ts",
+    "relpath": "lessonSearchScopeDao/upsert.ts",
   },
   GeneratedCodeFile {
     "content": "import { withExpectOutput } from 'procedure-fns';

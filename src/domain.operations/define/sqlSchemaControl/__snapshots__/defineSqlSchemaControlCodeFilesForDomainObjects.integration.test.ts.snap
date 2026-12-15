@@ -32,14 +32,6 @@ GeneratedCodeFile {
 - type: resource
   path: ./functions/upsert_certificate.sql
 
-# claim_search_scope_region
-- type: resource
-  path: ./tables/claim_search_scope_region.sql
-- type: resource
-  path: ./views/view_claim_search_scope_region_hydrated.sql
-- type: resource
-  path: ./functions/upsert_claim_search_scope_region.sql
-
 # geocode
 - type: resource
   path: ./tables/geocode.sql
@@ -47,6 +39,14 @@ GeneratedCodeFile {
   path: ./views/view_geocode_hydrated.sql
 - type: resource
   path: ./functions/upsert_geocode.sql
+
+# lesson_search_scope_region
+- type: resource
+  path: ./tables/lesson_search_scope_region.sql
+- type: resource
+  path: ./views/view_lesson_search_scope_region_hydrated.sql
+- type: resource
+  path: ./functions/upsert_lesson_search_scope_region.sql
 
 # locomotive
 - type: resource
@@ -102,20 +102,6 @@ GeneratedCodeFile {
 - type: resource
   path: ./functions/upsert_train_station.sql
 
-# claim_search_scope
-- type: resource
-  path: ./tables/claim_search_scope.sql
-- type: resource
-  path: ./tables/claim_search_scope_version.sql
-- type: resource
-  path: ./tables/claim_search_scope_cvp.sql
-- type: resource
-  path: ./views/view_claim_search_scope_current.sql
-- type: resource
-  path: ./views/view_claim_search_scope_hydrated.sql
-- type: resource
-  path: ./functions/upsert_claim_search_scope.sql
-
 # invoice_line_item
 - type: resource
   path: ./tables/invoice_line_item.sql
@@ -123,6 +109,20 @@ GeneratedCodeFile {
   path: ./views/view_invoice_line_item_hydrated.sql
 - type: resource
   path: ./functions/upsert_invoice_line_item.sql
+
+# lesson_search_scope
+- type: resource
+  path: ./tables/lesson_search_scope.sql
+- type: resource
+  path: ./tables/lesson_search_scope_version.sql
+- type: resource
+  path: ./tables/lesson_search_scope_cvp.sql
+- type: resource
+  path: ./views/view_lesson_search_scope_current.sql
+- type: resource
+  path: ./views/view_lesson_search_scope_hydrated.sql
+- type: resource
+  path: ./functions/upsert_lesson_search_scope.sql
 
 # train
 - type: resource

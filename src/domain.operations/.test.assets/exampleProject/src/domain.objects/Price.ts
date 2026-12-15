@@ -5,6 +5,6 @@ import type { SvcPaymentsPaymentTransactionCurrency } from '../access/sdks/svcPa
 export interface Price {
   id?: number;
   amount: number;
-  currency: SvcPaymentsPaymentTransactionCurrency; // must be one of svc-payments currencies
+  currency: SvcPaymentsPaymentTransactionCurrency; // must be one of the payments currencies
 }
 export class Price extends DomainLiteral<Price> implements Price {}
