@@ -3,6 +3,7 @@ import { GeneratedCodeFile } from '@/src/domain.objects/GeneratedCodeFile';
 import { DAO_CASTS_MODULE_NAME, DAO_GENERATED_DIR } from './constants';
 import { defineDaoCastsSectionAsDateFromDbValue } from './defineDaoCastsSectionAsDateFromDbValue';
 import { defineDaoCastsSectionAsFromDatabase } from './defineDaoCastsSectionAsFromDatabase';
+import { defineDaoCastsSectionAsIsoTimeStampFromDbValue } from './defineDaoCastsSectionAsIsoTimeStampFromDbValue';
 import { defineDaoCastsSectionAsJsonFromDbObject } from './defineDaoCastsSectionAsJsonFromDbObject';
 import { defineDaoCastsSectionAsNumberFromDbValue } from './defineDaoCastsSectionAsNumberFromDbValue';
 import { defineDaoCastsSectionDbValueCastError } from './defineDaoCastsSectionDbValueCastError';
@@ -32,6 +33,7 @@ export const defineDaoCastsCodeFile = (): GeneratedCodeFile => {
     defineDaoCastsSectionAsJsonFromDbObject(),
     defineDaoCastsSectionDbValueCastError(),
     defineDaoCastsSectionAsDateFromDbValue(),
+    defineDaoCastsSectionAsIsoTimeStampFromDbValue(),
     defineDaoCastsSectionAsNumberFromDbValue(),
     defineDaoCastsSectionAsFromDatabase(),
     defineDaoCastsSectionSetDbTypeParsers(),

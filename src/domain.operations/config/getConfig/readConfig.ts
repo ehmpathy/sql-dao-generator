@@ -188,11 +188,12 @@ export const readConfig = async ({
     globs: Array.isArray(searchGlobs) ? searchGlobs : [searchGlobs],
     root: configDir,
   });
+  const absoluteSearchPaths = relativeSearchPaths.flatMap((relPath) => [
+    getAbsolutePathFromRelativeToConfigPath(relPath),
+  ]); // give absolute paths
   const domainObjectMetadatas =
     await extractDomainObjectMetadatasFromConfigCriteria({
-      searchPaths: relativeSearchPaths.map((relPath) =>
-        getAbsolutePathFromRelativeToConfigPath(relPath),
-      ), // give absolute paths
+      searchPaths: absoluteSearchPaths,
       include: Array.isArray(include) ? include : include ? [include] : null,
       exclude: Array.isArray(exclude) ? exclude : exclude ? [exclude] : null,
     });

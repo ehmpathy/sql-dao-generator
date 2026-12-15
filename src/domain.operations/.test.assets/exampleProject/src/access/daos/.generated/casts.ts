@@ -58,6 +58,16 @@ const asDateFromDbValue = (value: Date | string): Date => {
 };
 
 /**
+ * .what = casts a db value to the `IsoTimeStamp` its domain object declares
+ * .why  = a `timestamptz` is a `Date` from a raw select and an iso-8601 `string` from inside
+ *         `json_build_object`; an `IsoTimeStamp` is the iso-8601 utc string of that instant
+ * .note = the type parameter is the brand the call site's declared type names
+ */
+const asIsoTimeStampFromDbValue = <TBrand extends string = string>(
+  value: Date | string,
+): TBrand => asDateFromDbValue(value).toISOString() as TBrand; // note: the brand is the declared type; the string is the instant, in utc
+
+/**
  * .what = casts a db value to the `number` its domain object declares
  * .why  = `bigint` and `numeric` are `string` from a raw select and a json `number` from inside
  *         `json_build_object`
@@ -98,6 +108,7 @@ const asNumberFromDbValue = (value: number | string): number => {
  */
 export const asFromDatabase = {
   date: asDateFromDbValue,
+  isoTimeStamp: asIsoTimeStampFromDbValue,
   number: asNumberFromDbValue,
 };
 

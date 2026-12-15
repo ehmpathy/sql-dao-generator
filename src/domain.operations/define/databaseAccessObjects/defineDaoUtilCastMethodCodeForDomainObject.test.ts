@@ -119,6 +119,21 @@ describe('defineDaoUtilCastMethodCodeForDomainObject', () => {
     expect(code).not.toContain('SqlQueryFindCarriageByIdOutputJsoned');
     expect(code).not.toContain('AsJsonFromDbObject');
     expect(code).toContain('new Carriage({');
+
+    // clamp: an enum is cast through its entity's own field type, so the
+    // enum union is never imported, from this module or from the one that declares it
+    expect(code).toContain("carries: dbObject.carries as Carriage['carries']");
+    const importedFrom = Array.from(code.matchAll(/from '([^']+)'/g)).flatMap(
+      (found) => found[1] ?? [],
+    );
+    expect(importedFrom.sort()).toEqual(
+      [
+        '$PATH_TO_DOMAIN_OBJECT',
+        '$PATH_TO_GENERATED_SQL_TYPES',
+        '../.generated/casts',
+        'type-fns',
+      ].sort(),
+    );
     expect(code).toMatchSnapshot();
   });
   it('should look correct for a domain event with a static referenced array', () => {
@@ -510,6 +525,63 @@ describe('defineDaoUtilCastMethodCodeForDomainObject', () => {
 
     // and the key that does NOT exist on the database object appears nowhere
     expect(code).not.toContain('carriage_ref');
+    expect(code).toMatchSnapshot();
+  });
+  it('should cast an IsoTimeStamp field through the isoTimeStamp cast, null guarded when nullable', () => {
+    // .why = the critipath of case=3: a dobj that declares `IsoTimeStamp` metadata reads each
+    //        instant through the cast that accepts a `Date` raw and an iso string inside json
+    const domainObject = new DomainObjectMetadata({
+      name: 'Station',
+      extends: DomainObjectVariant.DOMAIN_ENTITY,
+      properties: {
+        uuid: { name: 'uuid', type: DomainObjectPropertyType.STRING },
+        createdAt: {
+          name: 'createdAt',
+          type: DomainObjectPropertyType.NOMINAL,
+          of: {
+            name: 'IsoTimeStamp',
+            primitive: DomainObjectPropertyType.STRING,
+          },
+        },
+        closedAt: {
+          name: 'closedAt',
+          type: DomainObjectPropertyType.NOMINAL,
+          of: {
+            name: 'IsoTimeStamp',
+            primitive: DomainObjectPropertyType.STRING,
+          },
+          nullable: true,
+        },
+      },
+      decorations: {
+        origin: null,
+        alias: null,
+        primary: null,
+        unique: ['uuid'],
+        updatable: ['closedAt'],
+      },
+    });
+    const sqlSchemaRelationship = defineSqlSchemaRelationshipForDomainObject({
+      domainObject,
+      allDomainObjects: [domainObject],
+    });
+
+    // run it
+    const code = defineDaoUtilCastMethodCodeForDomainObject({
+      domainObject,
+      sqlSchemaRelationship,
+    });
+
+    // each instant goes through the cast, and the nullable one is guarded before it
+    expect(code).toContain(
+      'createdAt: asFromDatabase.isoTimeStamp(dbObject.created_at)',
+    );
+    expect(code).toContain(
+      'closedAt: dbObject.closed_at === null ? null : asFromDatabase.isoTimeStamp(dbObject.closed_at)',
+    );
+    expect(code).toContain(
+      "import { asFromDatabase } from '../.generated/casts';",
+    );
     expect(code).toMatchSnapshot();
   });
   describe('primitive and enum arrays', () => {

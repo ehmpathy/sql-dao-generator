@@ -1,5 +1,6 @@
 import {
   DAO_CAST_IMPL_DATE,
+  DAO_CAST_IMPL_ISO_TIME_STAMP,
   DAO_CAST_IMPL_NUMBER,
   DAO_CASTS_NAMESPACE,
 } from './constants';
@@ -24,6 +25,7 @@ export const defineDaoCastsSectionAsFromDatabase = (): DaoCastsSection => ({
  */
 export const ${DAO_CASTS_NAMESPACE} = {
   date: ${DAO_CAST_IMPL_DATE},
+  isoTimeStamp: ${DAO_CAST_IMPL_ISO_TIME_STAMP},
   number: ${DAO_CAST_IMPL_NUMBER},
 };
 `.trim(),

@@ -9,6 +9,7 @@ import { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSch
 import { UnexpectedCodePathDetectedError } from '@/src/domain.operations/UnexpectedCodePathDetectedError';
 import { UserInputError } from '@/src/domain.operations/UserInputError';
 
+import { isIsoTimeStampProperty } from '../isIsoTimeStampProperty';
 import { assertDomainObjectIsSafeToHaveSqlSchema } from './assertDomainObjectIsSafeToHaveSqlSchema';
 import { defineDatabaseGeneratedSqlSchemaPropertiesForDomainObject } from './defineDatabaseGeneratedPropertiesForDomainObject';
 import { defineSqlSchemaPropertyForDomainObjectProperty } from './defineSqlSchemaPropertyForDomainObjectProperty';
@@ -59,7 +60,14 @@ export const defineSqlSchemaRelationshipForDomainObject = ({
             domainObjectPropertyName: sqlSchemaProperty.name,
           });
         })();
-        if (domainObjectProperty.type !== expectedType)
+        // an instant column is also declared as `IsoTimeStamp`, the house rule for an instant
+        const isIsoTimeStampOnTimeColumn =
+          expectedType === DomainObjectPropertyType.DATE &&
+          isIsoTimeStampProperty(domainObjectProperty);
+        if (
+          domainObjectProperty.type !== expectedType &&
+          !isIsoTimeStampOnTimeColumn
+        )
           throw new UserInputError({
             reason: `reserved database-generated property does not match expected type. expected ${expectedType} but received ${domainObjectProperty.type}`,
             domainObjectName: domainObject.name,

@@ -1,6 +1,6 @@
 import { HasMetadata } from 'type-fns';
 
-import { TrainStation } from '../../../domain';
+import { TrainStation } from '../../../domain.objects/Station';
 import { SqlQueryFindTrainStationByIdOutput as SqlQueryFindTrainStationByIdOutputStrict } from '../.generated/types';
 import { asFromDatabase } from '../.generated/casts';
 import { castFromDatabaseObject as castGeocodeFromDatabaseObject, SqlQueryFindGeocodeByIdOutputJsoned } from '../geocodeDao/castFromDatabaseObject';

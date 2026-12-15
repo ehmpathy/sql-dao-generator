@@ -431,6 +431,80 @@ describe('defineSqlSchemarelationshipForDomainObject', () => {
       });
     });
 
+    /**
+     * .what = defines a domain object that declares one reserved column as a nominal
+     * .why  = the house rule declares an instant as `IsoTimeStamp`, which the metadata reads as a
+     *         NOMINAL over a string, never as a DATE
+     */
+    const defineDomainObjectWithReservedNominal = ({
+      name,
+      brand,
+    }: {
+      name: string;
+      brand: string;
+    }) =>
+      new DomainObjectMetadata({
+        name: 'Track',
+        extends: DomainObjectVariant.DOMAIN_ENTITY,
+        properties: {
+          uuid: { name: 'uuid', type: DomainObjectPropertyType.STRING },
+          tin: { name: 'tin', type: DomainObjectPropertyType.STRING },
+          [name]: {
+            name,
+            type: DomainObjectPropertyType.NOMINAL,
+            of: { name: brand, primitive: DomainObjectPropertyType.STRING },
+          },
+        },
+        decorations: {
+          origin: null,
+          alias: null,
+          primary: null,
+          unique: ['tin'],
+          updatable: [],
+        },
+      });
+
+    given('[case5] a domain that declares createdAt as an IsoTimeStamp', () => {
+      // .why = an `IsoTimeStamp` metadata field must not throw `expected DATE but received
+      //        NOMINAL`, which once made an author drop the fields and hand-add them
+      for (const name of ['createdAt', 'updatedAt', 'effectiveAt']) {
+        when(`[t0] ${name} is the IsoTimeStamp`, () => {
+          then('it is accepted, and names the sql schema', () => {
+            const relationship = defineSqlSchemaRelationshipForDomainObject({
+              domainObject: defineDomainObjectWithReservedNominal({
+                name,
+                brand: 'IsoTimeStamp',
+              }),
+              allDomainObjects: [],
+            });
+            expect(relationship.name.sqlSchema).toEqual('track');
+          });
+        });
+      }
+    });
+
+    given('[case6] a domain that declares createdAt as another nominal', () => {
+      // .why = only the `IsoTimeStamp` brand is an instant; any other brand on a time column keeps
+      //        the divergence the throw exists to stop
+      when('[t0] the relationship is defined', () => {
+        const error = getError(() =>
+          defineSqlSchemaRelationshipForDomainObject({
+            domainObject: defineDomainObjectWithReservedNominal({
+              name: 'createdAt',
+              brand: 'Uuid',
+            }),
+            allDomainObjects: [],
+          }),
+        );
+
+        then('it throws a UserInputError that names the mismatch', () => {
+          expect(error).toBeInstanceOf(UserInputError);
+          expect(error.message).toContain('expected DATE');
+          expect(error.message).toContain('received NOMINAL');
+        });
+      });
+    });
+
     given(
       '[case4] a domain that declares id as the NUMBER the column is',
       () => {

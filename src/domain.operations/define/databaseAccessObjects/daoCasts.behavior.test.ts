@@ -108,6 +108,38 @@ describe('the dao casts this generator defines', () => {
     });
   });
 
+  given('[case2b] an IsoTimeStamp field', () => {
+    // .why = a dobj that declares `createdAt: IsoTimeStamp` must read the same string whether the
+    //        column was selected raw (a `Date`) or inside json (an iso string)
+    when('[t0] the instant arrives on either path', () => {
+      then('both paths land on one utc iso string', () => {
+        const fromRaw = asFromDatabase.isoTimeStamp(new Date(INSTANT_UTC));
+        const fromJson = asFromDatabase.isoTimeStamp(INSTANT_UTC);
+        expect(fromRaw).toEqual(INSTANT_UTC);
+        expect(fromJson).toEqual(fromRaw);
+      });
+
+      then('a numeric offset is read as the utc instant it names', () => {
+        expect(asFromDatabase.isoTimeStamp(INSTANT_OFFSET)).toEqual(
+          INSTANT_OFFSET_AS_UTC,
+        );
+      });
+
+      then('the brand is the one the call site declares', () => {
+        type Brand = string & { _brand: 'test' };
+        const cast: Brand = asFromDatabase.isoTimeStamp(INSTANT_UTC);
+        expect(cast).toEqual(INSTANT_UTC);
+      });
+    });
+
+    when('[t1] the value is no instant', () => {
+      then('it throws, and never returns a string that is no instant', () => {
+        const error = getError(() => asFromDatabase.isoTimeStamp('not-a-date'));
+        expect(error).toBeInstanceOf(DbValueCastError);
+      });
+    });
+  });
+
   given('[case3] a value the cast can not honor', () => {
     when('[t0] a date string this runtime can not parse', () => {
       then('it throws, and never returns an Invalid Date', () => {

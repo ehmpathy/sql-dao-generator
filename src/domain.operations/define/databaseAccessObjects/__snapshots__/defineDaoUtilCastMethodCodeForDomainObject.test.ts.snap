@@ -1,5 +1,24 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`defineDaoUtilCastMethodCodeForDomainObject should cast an IsoTimeStamp field through the isoTimeStamp cast, null guarded when nullable 1`] = `
+"import { HasMetadata } from 'type-fns';
+
+import { Station } from '$PATH_TO_DOMAIN_OBJECT';
+import { SqlQueryFindStationByIdOutput as SqlQueryFindStationByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
+import { asFromDatabase } from '../.generated/casts';
+
+export type { SqlQueryFindStationByIdOutputStrict };
+
+export const castFromDatabaseObject = (
+  dbObject: SqlQueryFindStationByIdOutputStrict,
+): HasMetadata<Station> =>
+  new Station({
+    createdAt: asFromDatabase.isoTimeStamp(dbObject.created_at),
+    uuid: dbObject.uuid,
+    closedAt: dbObject.closed_at === null ? null : asFromDatabase.isoTimeStamp(dbObject.closed_at),
+  }) as HasMetadata<Station>;"
+`;
+
 exports[`defineDaoUtilCastMethodCodeForDomainObject should look correct for a domain entity which directly declares a reference to another 1`] = `
 "import { HasMetadata } from 'type-fns';
 
