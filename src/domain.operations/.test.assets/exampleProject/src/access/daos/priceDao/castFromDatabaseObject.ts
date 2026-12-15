@@ -1,6 +1,6 @@
 import { HasMetadata } from 'type-fns';
 
-import { Price } from '../../../domain';
+import { Price } from '../../../domain.objects/Price';
 import { SqlQueryFindPriceByIdOutput as SqlQueryFindPriceByIdOutputStrict } from '../.generated/types';
 import type { AsJsonFromDbObject } from '../.generated/casts';
 import { asFromDatabase } from '../.generated/casts';

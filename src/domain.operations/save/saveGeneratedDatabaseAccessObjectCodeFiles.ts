@@ -1,77 +1,28 @@
 import type { GeneratorConfig } from '@/src/domain.objects';
-import { GeneratedCodeFile } from '@/src/domain.objects/GeneratedCodeFile';
+import type { GeneratedCodeFile } from '@/src/domain.objects/GeneratedCodeFile';
 import { getNormalizedPath } from '@/src/utils/filepaths/getNormalizedPath';
-import { getRelativePath } from '@/src/utils/filepaths/getRelativePath';
 
 import { saveCode } from './saveCode';
 
+/**
+ * .what = writes the dao files, as hydrated by `asDaoCodeFilesHydrated`
+ * .why  = hydration is a pure cast that runs before the first write of a run, so this step only
+ *         writes
+ */
 export const saveGeneratedDatabaseAccessObjectCodeFiles = async ({
   config,
   files,
 }: {
   config: GeneratorConfig;
   files: GeneratedCodeFile[];
-}) => {
-  const projectRootDir = config.rootDir;
-
+}): Promise<void> => {
   // define the root that the files are relative to
   const relativeRootDirOfDaoFiles = config.generates.daos.to;
 
-  // define how to get absolute path of this file
-  const getAbsolutePathOfDaoFile = (file: GeneratedCodeFile) =>
-    getNormalizedPath(
-      `${projectRootDir}/${relativeRootDirOfDaoFiles}/${file.relpath}`,
-    );
-
-  // replace the placeholder import paths in each of the files
-  const filesWithHydratedImportPaths = files.map(
-    (file) =>
-      new GeneratedCodeFile({
-        ...file,
-        content: file.content
-          .replace(
-            '$PATH_TO_DATABASE_CONNECTION',
-            getRelativePath({
-              from: getAbsolutePathOfDaoFile(file),
-              to: getNormalizedPath(
-                `${projectRootDir}/${
-                  config.generates.daos.using.DatabaseConnection.split('#')[0]
-                }`,
-              ).replace(/\.ts$/, ''),
-            }),
-          )
-          .replace(
-            '$PATH_TO_DOMAIN_OBJECT',
-            getRelativePath({
-              from: getAbsolutePathOfDaoFile(file),
-              to: getNormalizedPath(`${projectRootDir}/src/domain`), // TODO: get this from domain objects metadata, per domain object
-            }).replace(/\.ts$/, ''),
-          )
-          .replace(
-            '$PATH_TO_GENERATED_SQL_TYPES',
-            getRelativePath({
-              from: getAbsolutePathOfDaoFile(file),
-              to: getNormalizedPath(
-                `${projectRootDir}/${config.generates.code.config.content.generates.types}`,
-              ).replace(/\.ts$/, ''),
-            }),
-          )
-          .replace(
-            '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS',
-            getRelativePath({
-              from: getAbsolutePathOfDaoFile(file),
-              to: getNormalizedPath(
-                `${projectRootDir}/${config.generates.code.config.content.generates.queryFunctions}`,
-              ).replace(/\.ts$/, ''),
-            }),
-          ),
-      }),
-  );
-
-  // save the generated files (using a for loop to preserve order of when each file is saved -> output message display order)
-  for (const file of filesWithHydratedImportPaths) {
+  // save the generated files with a for loop, to keep the order of each save, which is the order of the output messages
+  for (const file of files) {
     await saveCode({
-      rootDir: projectRootDir,
+      rootDir: config.rootDir,
       relativeFilePath: getNormalizedPath(
         `${relativeRootDirOfDaoFiles}/${file.relpath}`,
       ),

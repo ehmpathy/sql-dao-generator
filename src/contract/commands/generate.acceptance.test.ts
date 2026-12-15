@@ -17,6 +17,47 @@ const asPlainText = (input: string): string =>
   input.replace(/\u001B\[[0-9;]*m/g, '');
 
 /**
+ * .what = reads every file under some dirs, keyed by its path relative to the dir it sits in
+ * .why  = an acceptance test of a re-run compares what is on disk, since stdout cannot see a file change
+ */
+const getAllFileContentsByRelpath = (input: {
+  dirs: string[];
+}): Record<string, string> =>
+  Object.fromEntries(
+    input.dirs.flatMap((dir) =>
+      fs
+        .readdirSync(dir, { recursive: true })
+        .map((name) => String(name))
+        .filter((name) => fs.statSync(path.join(dir, name)).isFile())
+        .sort()
+        .map((name) => [
+          `${path.basename(dir)}/${name}`,
+          fs.readFileSync(path.join(dir, name), 'utf8'),
+        ]),
+    ),
+  );
+
+/**
+ * .what = splits a refusal into its sentence and its metadata, so a snapshot shows each readably
+ * .why  = the cli word-wraps the error, so the output is collapsed to one line before the cut; a
+ *         collapsed metadata block reads as leaked debug output in a pr diff
+ * .note = cuts before `Code:`, since the command echo there carries an absolute temp path
+ */
+const asRefusalPortable = (
+  output: string,
+): { message: string; metadata: unknown } => {
+  const text = output
+    .replace(/^[\s\S]*?((?:✋ )?ConstraintError:)/, '$1')
+    .split(/\sCode:/)[0]!
+    .trim();
+  const at = text.indexOf(' { "');
+  return {
+    message: text.slice(0, at),
+    metadata: JSON.parse(text.slice(at + 1)),
+  };
+};
+
+/**
  * .what = acceptance tests for the generate command via built binary
  * .why = verifies the CLI works after build without ts-node at runtime
  */
@@ -175,13 +216,37 @@ describe('generate command via bin/run', () => {
 
         const outcome = useThen('both runs complete', async () => {
           const first = await execAsync(`./bin/run generate -c ${configPath}`);
+          const filesAfterFirst = getAllFileContentsByRelpath({
+            dirs: [
+              path.join(testDir, 'provision/schema'),
+              path.join(testDir, 'src/access/daos'),
+            ],
+          });
           const second = await execAsync(`./bin/run generate -c ${configPath}`);
-          return { first, second };
+          const filesAfterSecond = getAllFileContentsByRelpath({
+            dirs: [
+              path.join(testDir, 'provision/schema'),
+              path.join(testDir, 'src/access/daos'),
+            ],
+          });
+          return { first, second, filesAfterFirst, filesAfterSecond };
         });
 
         then('the second run is byte-identical to the first', () => {
           expect(outcome.second.stdout).toEqual(outcome.first.stdout);
         });
+
+        then(
+          'the second run leaves every generated file byte-identical',
+          () => {
+            // .why = stdout is a fixed list of `[GENERATED]` lines, so it stays equal even if a file
+            //        changes on each run; the contents of the generated tree are what must not move
+            expect(Object.keys(outcome.filesAfterFirst).length).toBeGreaterThan(
+              0,
+            );
+            expect(outcome.filesAfterSecond).toEqual(outcome.filesAfterFirst);
+          },
+        );
 
         then('the second run matches snapshot', () => {
           // .why = the equality above cannot see the shape a consumer meets on a re-run
@@ -243,6 +308,587 @@ describe('generate command via bin/run', () => {
             .split(/[,{]\s*"?stderr"?/)[0]!
             .trim();
           expect(helpfulMessage).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t6] bin/run generate is executed over an unmarked, hand-edited declarations index',
+      () => {
+        // .why = a consumer who added a schema to `index.ts` before the marker
+        //        existed must meet a refusal that names the fix, in place of a silent overwrite
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-hand-edited-index',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const configPath = path.join(testDir, 'codegen.sql.dao.yml');
+        const declarationsDir = path.join(
+          testDir,
+          'provision/schema/declarations',
+        );
+        const indexPath = path.join(declarationsDir, 'index.ts');
+        const indexHandEdited = [
+          "import { locomotive } from './locomotive';",
+          "import { reportDaily } from './reportDaily';",
+          'export const generateSqlSchemasFor = [locomotive, reportDaily];',
+          '',
+        ].join('\n');
+
+        const outcome = useThen('the generate command fails loud', async () => {
+          // the clone carries a generated declarations dir; start from only the hand-edited index
+          fs.rmSync(declarationsDir, { recursive: true, force: true });
+          fs.mkdirSync(declarationsDir, { recursive: true });
+          fs.writeFileSync(indexPath, indexHandEdited);
+          return await execAsync(`./bin/run generate -c ${configPath}`)
+            .then(() => ({ failed: false, code: 0, output: '' }))
+            .catch((error) => ({
+              failed: true,
+              code: error.code as number,
+              // collapse whitespace: the cli word-wraps the error across lines, so a phrase reassembles here
+              output: `${error.stderr ?? ''}\n${error.stdout ?? ''}\n${
+                error.message ?? ''
+              }`.replace(/\s+/g, ' '),
+            }));
+        });
+
+        then('it exits non-zero', () => {
+          // the oclif entrypoint exits 1 on an error; ci reads non-zero
+          expect(outcome.failed).toBe(true);
+          expect(outcome.code).toBeGreaterThan(0);
+        });
+
+        then('it names the foreign import and prints the marker', () => {
+          expect(outcome.output).toContain("imports './reportDaily'");
+          expect(outcome.output).toContain('// @sql-dao-generator curated');
+        });
+
+        then('the refusal message matches snapshot', () => {
+          expect(asRefusalPortable(outcome.output)).toMatchSnapshot();
+        });
+
+        then('the index is byte-identical, and no file was written', () => {
+          expect(fs.readFileSync(indexPath, 'utf8')).toEqual(indexHandEdited);
+          expect(fs.readdirSync(declarationsDir)).toEqual(['index.ts']);
+        });
+      },
+    );
+
+    when(
+      '[t7] bin/run generate is executed over a curated declarations index',
+      () => {
+        // .why = the curated example in the readme composes the generated twin and a hand-written
+        //        neighbor schema, each imported with its `.ts` extension; the real loader of
+        //        sql-schema-generator must load both, or the documented way to add a
+        //        hand-written schema fails at the first run
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-curated-index',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const configPath = path.join(testDir, 'codegen.sql.dao.yml');
+        const indexPath = path.join(
+          testDir,
+          'provision/schema/declarations/index.ts',
+        );
+        const neighborPath = path.join(
+          testDir,
+          'provision/schema/declarations/reportDaily.ts',
+        );
+        const neighborSchema = [
+          "import { Literal, prop } from 'sql-schema-generator';",
+          '',
+          'export const reportDaily: Literal = new Literal({',
+          "  name: 'report_daily',",
+          '  properties: { total: prop.NUMERIC() },',
+          '});',
+          '',
+        ].join('\n');
+        const indexCurated = [
+          '// @sql-dao-generator curated',
+          "import { generateSqlSchemasFor as generated } from './index.generated.ts';",
+          "import { reportDaily } from './reportDaily.ts';",
+          '',
+          'export const generateSqlSchemasFor = [...generated, reportDaily];',
+          '',
+        ].join('\n');
+
+        const outcome = useThen('the generate command succeeds', async () => {
+          fs.writeFileSync(neighborPath, neighborSchema);
+          fs.writeFileSync(indexPath, indexCurated);
+          // a stale twin, so a refresh shows as a change from it
+          fs.writeFileSync(
+            path.join(path.dirname(indexPath), 'index.generated.ts'),
+            'export const generateSqlSchemasFor = [];\n',
+          );
+          return await execAsync(`./bin/run generate -c ${configPath}`)
+            .then((result) => ({ failed: false, output: result.stdout }))
+            .catch((error) => ({
+              failed: true,
+              output: `${error.stderr ?? ''}\n${error.stdout ?? ''}\n${
+                error.message ?? ''
+              }`.replace(/\s+/g, ' '),
+            }));
+        });
+
+        then('it exits zero', () => {
+          expect(outcome.output).not.toContain('ERR_MODULE_NOT_FOUND');
+          expect(outcome.failed).toBe(false);
+        });
+
+        then('the run says it kept the index', () => {
+          expect(outcome.output).toContain('[KEPT]');
+        });
+
+        then('the index is byte-identical', () => {
+          expect(fs.readFileSync(indexPath, 'utf8')).toEqual(indexCurated);
+        });
+
+        then('the generated twin lists the full schema list', () => {
+          const twin = fs.readFileSync(
+            path.join(path.dirname(indexPath), 'index.generated.ts'),
+            'utf8',
+          );
+          expect(twin).toContain('export const generateSqlSchemasFor');
+          expect(twin).toContain('locomotive');
+          // the whole twin, so a schema dropped from the full list fails the snapshot
+          expect(twin).toMatchSnapshot();
+        });
+
+        then('the run output matches snapshot', () => {
+          // .why = the `[KEPT]` line is the output a consumer of a curated index reads on every run
+          expect(asPlainText(outcome.output)).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t8] bin/run generate is executed over a domain object declared in two files',
+      () => {
+        // .why = the dao imports each dobj from the file that declares it; two files make the import
+        //        ambiguous, and the command must refuse with the fix before it writes any file
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-ambiguous-name',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const configPath = path.join(testDir, 'codegen.sql.dao.yml');
+        const twinPath = path.join(
+          testDir,
+          'src/domain.objects/LocomotiveTwin.ts',
+        );
+
+        const outcome = useThen('the generate command fails loud', async () => {
+          fs.copyFileSync(
+            path.join(testDir, 'src/domain.objects/Locomotive.ts'),
+            twinPath,
+          );
+          const dirs = [
+            path.join(testDir, 'provision/schema'),
+            path.join(testDir, 'src/access/daos'),
+          ];
+          const filesBefore = getAllFileContentsByRelpath({ dirs });
+          const result = await execAsync(`./bin/run generate -c ${configPath}`)
+            .then(() => ({ failed: false, code: 0, output: '' }))
+            .catch((error) => ({
+              failed: true,
+              code: error.code as number,
+              output: `${error.stderr ?? ''}\n${error.stdout ?? ''}\n${
+                error.message ?? ''
+              }`.replace(/\s+/g, ' '),
+            }));
+          return {
+            ...result,
+            filesBefore,
+            filesAfter: getAllFileContentsByRelpath({ dirs }),
+          };
+        });
+
+        then('it exits non-zero', () => {
+          // the oclif entrypoint exits 1 on an error; ci reads non-zero
+          expect(outcome.failed).toBe(true);
+          expect(outcome.code).toBeGreaterThan(0);
+        });
+
+        then('no file is written', () => {
+          expect(Object.keys(outcome.filesBefore).length).toBeGreaterThan(0);
+          expect(outcome.filesAfter).toEqual(outcome.filesBefore);
+        });
+
+        then('it names the dobj and the fix', () => {
+          expect(outcome.output).toContain("domain object 'Locomotive'");
+          expect(outcome.output).toContain('narrow `for.objects.search`');
+        });
+
+        then('the refusal message matches snapshot', () => {
+          expect(asRefusalPortable(outcome.output)).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t9] bin/run generate is executed over a letter-case variant of a declaration file',
+      () => {
+        // .why = a hand rename can leave `Locomotive.ts` beside the generated `locomotive.ts`; the run
+        //        converges the dir and says so, so a consumer sees what moved
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-case-variant',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const configPath = path.join(testDir, 'codegen.sql.dao.yml');
+        const declarationsDir = path.join(
+          testDir,
+          'provision/schema/declarations',
+        );
+
+        const result = useThen('the generate command succeeds', async () => {
+          fs.rmSync(path.join(declarationsDir, 'locomotive.ts'), {
+            force: true,
+          });
+          fs.writeFileSync(
+            path.join(declarationsDir, 'Locomotive.ts'),
+            'export const stale = 1;',
+          );
+          return await execAsync(`./bin/run generate -c ${configPath}`);
+        });
+
+        then('the run says it renamed the file', () => {
+          expect(result.stdout).toContain('[RENAMED]');
+        });
+
+        then('the dir has `locomotive.ts` and no `Locomotive.ts`', () => {
+          const names = fs.readdirSync(declarationsDir);
+          expect(names).toContain('locomotive.ts');
+          expect(names).not.toContain('Locomotive.ts');
+        });
+
+        then(
+          '`locomotive.ts` carries the generated schema, not the stale file',
+          () => {
+            const content = fs.readFileSync(
+              path.join(declarationsDir, 'locomotive.ts'),
+              'utf8',
+            );
+            expect(content).not.toContain('export const stale');
+            expect(content).toContain('export const locomotive');
+          },
+        );
+
+        then('the run output matches snapshot', () => {
+          // the full stdout, so the `[RENAMED]` line shows in its place among the `[GENERATED]` lines
+          expect(asPlainText(result.stdout)).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t10] bin/run generate is executed over a domain object that declares IsoTimeStamp metadata',
+      () => {
+        // .why = a dobj that declares `createdAt` as `IsoTimeStamp` used to throw at generate; it
+        //        must now generate, and the dao must read the instant through the isoTimeStamp cast
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-iso-time-stamp',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const configPath = path.join(testDir, 'codegen.sql.dao.yml');
+        const daoDir = path.join(testDir, 'src/access/daos/beaconDao');
+        const beaconSource = [
+          "import { DomainEntity } from 'domain-objects';",
+          '',
+          "export type IsoTimeStamp = string & { _brand: 'IsoTimeStamp' };",
+          '',
+          'export interface Beacon {',
+          '  id?: number;',
+          '  uuid?: string;',
+          '  createdAt?: IsoTimeStamp;',
+          '  callSign: string;',
+          '}',
+          'export class Beacon extends DomainEntity<Beacon> implements Beacon {',
+          "  public static primary = ['uuid'] as const;",
+          "  public static unique = ['callSign'] as const;",
+          '  public static updatable = [];',
+          "  public static alias = 'station';",
+          '}',
+          '',
+        ].join('\n');
+
+        const outcome = useThen('the generate command succeeds', async () => {
+          fs.writeFileSync(
+            path.join(testDir, 'src/domain.objects/Beacon.ts'),
+            beaconSource,
+          );
+          return await execAsync(`./bin/run generate -c ${configPath}`)
+            .then((result) => ({ failed: false, output: result.stdout }))
+            .catch((error) => ({
+              failed: true,
+              output: `${error.stderr ?? ''}\n${error.stdout ?? ''}`.replace(
+                /\s+/g,
+                ' ',
+              ),
+            }));
+        });
+
+        then('it exits zero', () => {
+          // the output shows in the failure, so a refusal names its own cause
+          expect(outcome.failed ? outcome.output : null).toBeNull();
+        });
+
+        then('the dao casts the instant through isoTimeStamp', () => {
+          const cast = fs.readFileSync(
+            path.join(daoDir, 'castFromDatabaseObject.ts'),
+            'utf8',
+          );
+          expect(cast).toContain(
+            'createdAt: asFromDatabase.isoTimeStamp(dbObject.created_at)',
+          );
+        });
+
+        then('the upsert returns the instant through isoTimeStamp', () => {
+          const upsert = fs.readFileSync(
+            path.join(daoDir, 'upsert.ts'),
+            'utf8',
+          );
+          expect(upsert).toContain('asFromDatabase.isoTimeStamp(createdAt)');
+        });
+
+        then(
+          'the alias keys the upsert, so it reads `upsert({ station })`',
+          () => {
+            const upsert = fs.readFileSync(
+              path.join(daoDir, 'upsert.ts'),
+              'utf8',
+            );
+            expect(upsert).toContain('station: Beacon;');
+            expect(upsert).not.toContain('beacon: Beacon;');
+            // the whole file, so a reviewer reads the aliased signature in its place
+            expect(upsert).toMatchSnapshot();
+          },
+        );
+
+        then('the run output matches snapshot', () => {
+          expect(asPlainText(outcome.output)).toMatchSnapshot();
+        });
+
+        then('the generated cast file matches snapshot', () => {
+          const cast = fs.readFileSync(
+            path.join(daoDir, 'castFromDatabaseObject.ts'),
+            'utf8',
+          );
+          expect(cast).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t11] bin/run generate is executed over a domain object declared outside the barrel dir',
+      () => {
+        // .why = each dao imports a dobj from the file that declares it; a dobj found by a second
+        //        search glob, outside `src/domain.objects`, must be imported from that file and not
+        //        from a guessed one
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-outside-barrel',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const configPath = path.join(testDir, 'codegen.sql.dao.yml');
+        const daoDir = path.join(testDir, 'src/access/daos/lanternDao');
+        const lanternSource = [
+          "import { DomainEntity } from 'domain-objects';",
+          '',
+          'export interface Lantern {',
+          '  id?: number;',
+          '  uuid?: string;',
+          '  callSign: string;',
+          '}',
+          'export class Lantern extends DomainEntity<Lantern> implements Lantern {',
+          "  public static primary = ['uuid'] as const;",
+          "  public static unique = ['callSign'] as const;",
+          '  public static updatable = [];',
+          '}',
+          '',
+        ].join('\n');
+
+        const outcome = useThen('the generate command succeeds', async () => {
+          fs.mkdirSync(path.join(testDir, 'src/signals'), { recursive: true });
+          fs.writeFileSync(
+            path.join(testDir, 'src/signals/Lantern.ts'),
+            lanternSource,
+          );
+          fs.writeFileSync(
+            configPath,
+            fs
+              .readFileSync(configPath, 'utf8')
+              .replace(
+                "      - 'src/domain.objects/*.ts'",
+                "      - 'src/domain.objects/*.ts'\n      - 'src/signals/*.ts'",
+              ),
+          );
+          return await execAsync(`./bin/run generate -c ${configPath}`)
+            .then((result) => ({ failed: false, output: result.stdout }))
+            .catch((error) => ({
+              failed: true,
+              output: `${error.stderr ?? ''}\n${error.stdout ?? ''}`.replace(
+                /\s+/g,
+                ' ',
+              ),
+            }));
+        });
+
+        then('it exits zero', () => {
+          expect(outcome.failed ? outcome.output : null).toBeNull();
+        });
+
+        then('the dao imports the dobj from its own file', () => {
+          const upsert = fs.readFileSync(
+            path.join(daoDir, 'upsert.ts'),
+            'utf8',
+          );
+          expect(upsert).toContain(
+            "import { Lantern } from '../../../signals/Lantern';",
+          );
+          expect(upsert).not.toContain('domain.objects/Lantern');
+        });
+
+        then('the generated upsert matches snapshot', () => {
+          expect(
+            fs.readFileSync(path.join(daoDir, 'upsert.ts'), 'utf8'),
+          ).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t12] bin/run generate is executed over a generated index that imports a removed domain object',
+      () => {
+        // .why = a consumer who deletes a dobj and regenerates leaves a generated index with a stale
+        //        import; the generated header means rewrite, so the run must converge and not refuse
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-removed-dobj-import',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const configPath = path.join(testDir, 'codegen.sql.dao.yml');
+        const indexPath = path.join(
+          testDir,
+          'provision/schema/declarations/index.ts',
+        );
+
+        const outcome = useThen('the generate command succeeds', async () => {
+          // the declarations are gitignored, so a fresh checkout has none; a first run writes them
+          await execAsync(`./bin/run generate -c ${configPath}`);
+          const indexGenerated = fs.readFileSync(indexPath, 'utf8');
+          fs.writeFileSync(
+            indexPath,
+            indexGenerated.replace(
+              "import { carriage } from './carriage.ts';",
+              "import { carriage } from './carriage.ts';\nimport { ghost } from './ghost.ts';",
+            ),
+          );
+          const result = await execAsync(`./bin/run generate -c ${configPath}`)
+            .then(() => ({ failed: false, output: '' }))
+            .catch((error) => ({
+              failed: true,
+              output: `${error.stderr ?? ''}\n${error.stdout ?? ''}`.replace(
+                /\s+/g,
+                ' ',
+              ),
+            }));
+          return { ...result, indexGenerated };
+        });
+
+        then('it exits zero', () => {
+          expect(outcome.failed ? outcome.output : null).toBeNull();
+        });
+
+        then('the index is rewritten without the stale import', () => {
+          const index = fs.readFileSync(indexPath, 'utf8');
+          expect(index).not.toContain('ghost');
+          expect(index).toEqual(outcome.indexGenerated);
+        });
+      },
+    );
+
+    when(
+      '[t13] bin/run generate is executed over a dao tree from the prior release',
+      () => {
+        // .why = a consumer who bumps the generator regenerates over daos that import each dobj from
+        //        the barrel; the one reviewable diff is each import specifier, and no other line
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-prior-release-bump',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const configPath = path.join(testDir, 'codegen.sql.dao.yml');
+        const daosDir = path.join(testDir, 'src/access/daos');
+        const isImportLineOfDomainObject = (line: string): boolean =>
+          /^import \{ \w+ \} from '\.\.\/\.\.\/\.\.\/domain[.\w/]*';$/.test(
+            line,
+          );
+
+        const outcome = useThen('the generate command succeeds', async () => {
+          const filesCurrent = getAllFileContentsByRelpath({ dirs: [daosDir] });
+          // the prior release: every dao imports each dobj from the barrel
+          Object.keys(filesCurrent)
+            .filter((relpath) => relpath.endsWith('.ts'))
+            .forEach((relpath) => {
+              const file = path.join(path.dirname(daosDir), relpath);
+              fs.writeFileSync(
+                file,
+                fs
+                  .readFileSync(file, 'utf8')
+                  .replace(
+                    /from '\.\.\/\.\.\/\.\.\/domain\.objects\/\w+';/g,
+                    "from '../../../domain';",
+                  ),
+              );
+            });
+          const filesPrior = getAllFileContentsByRelpath({ dirs: [daosDir] });
+          const result = await execAsync(`./bin/run generate -c ${configPath}`)
+            .then(() => ({ failed: false, output: '' }))
+            .catch((error) => ({
+              failed: true,
+              output: `${error.stderr ?? ''}\n${error.stdout ?? ''}`.replace(
+                /\s+/g,
+                ' ',
+              ),
+            }));
+          return {
+            ...result,
+            filesCurrent,
+            filesPrior,
+            filesAfter: getAllFileContentsByRelpath({ dirs: [daosDir] }),
+          };
+        });
+
+        then('it exits zero', () => {
+          expect(outcome.failed ? outcome.output : null).toBeNull();
+        });
+
+        then('the prior tree differed from the regenerated tree', () => {
+          expect(outcome.filesPrior).not.toEqual(outcome.filesAfter);
+        });
+
+        then('the regen restores the current tree', () => {
+          expect(outcome.filesAfter).toEqual(outcome.filesCurrent);
+        });
+
+        then('every changed line is a dobj import specifier', () => {
+          const linesChanged = Object.keys(outcome.filesAfter).flatMap(
+            (relpath) => {
+              const before = (outcome.filesPrior[relpath] ?? '').split('\n');
+              const after = outcome.filesAfter[relpath]!.split('\n');
+              return [
+                ...before.filter((line) => !after.includes(line)),
+                ...after.filter((line) => !before.includes(line)),
+              ];
+            },
+          );
+          expect(linesChanged.length).toBeGreaterThan(0);
+          expect(
+            linesChanged.filter((line) => !isImportLineOfDomainObject(line)),
+          ).toEqual([]);
         });
       },
     );

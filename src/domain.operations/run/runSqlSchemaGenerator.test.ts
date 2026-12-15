@@ -14,7 +14,7 @@ const genExampleConfig = (): GeneratorConfig => ({
   rootDir: '/tmp/example-root',
   language: DatabaseLanguage.POSTGRES,
   dialect: 'postgres',
-  for: { objects: [] },
+  for: { objects: [], sourcePathByName: {} },
   generates: {
     daos: {
       to: 'src/daos',

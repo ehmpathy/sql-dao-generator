@@ -9,8 +9,10 @@ import { defineSqlSchemaRelationshipForDomainObject } from '@/src/domain.operati
 
 import {
   DAO_CAST_IMPL_DATE,
+  DAO_CAST_IMPL_ISO_TIME_STAMP,
   DAO_CAST_IMPL_NUMBER,
   DAO_CAST_NAME_DATE,
+  DAO_CAST_NAME_ISO_TIME_STAMP,
   DAO_CAST_NAME_NUMBER,
   DAO_CASTS_MODULE_NAME,
   DAO_CASTS_NAMESPACE,
@@ -143,6 +145,53 @@ describe('getOneCastNameForProperty', () => {
     });
   });
 
+  given('[case4] a domain object that declares IsoTimeStamp metadata', () => {
+    // .why = the house rule declares an instant as `IsoTimeStamp`, a nominal
+    //        over a string that diverges like a date: a `Date` raw, an iso string inside json
+    const domainObject = new DomainObjectMetadata({
+      name: 'Station',
+      extends: DomainObjectVariant.DOMAIN_ENTITY,
+      properties: {
+        uuid: { name: 'uuid', type: DomainObjectPropertyType.STRING },
+        createdAt: {
+          name: 'createdAt',
+          type: DomainObjectPropertyType.NOMINAL,
+          of: {
+            name: 'IsoTimeStamp',
+            primitive: DomainObjectPropertyType.STRING,
+          },
+        },
+        callSign: {
+          name: 'callSign',
+          type: DomainObjectPropertyType.NOMINAL,
+          of: { name: 'Uuid', primitive: DomainObjectPropertyType.STRING },
+        },
+      },
+      decorations: {
+        origin: null,
+        alias: null,
+        primary: null,
+        unique: ['uuid'],
+        updatable: [],
+      },
+    });
+
+    when('[t0] the cast name is asked for', () => {
+      then('an IsoTimeStamp gets the iso time stamp cast', () => {
+        expect(
+          getOneCastNameFor({ domainObject, property: 'createdAt' }),
+        ).toEqual(DAO_CAST_NAME_ISO_TIME_STAMP);
+      });
+
+      then('any other nominal gets no cast', () => {
+        // .why = a `Uuid` is a string on both paths; a cast on it is cost with no defect behind it
+        expect(
+          getOneCastNameFor({ domainObject, property: 'callSign' }),
+        ).toEqual(null);
+      });
+    });
+  });
+
   given('[case3] the generated casts these names must match', () => {
     // .why = the drift clamp: the template literal and this definer's answer hold one string, and
     //        no compiler relates them
@@ -156,12 +205,15 @@ describe('getOneCastNameForProperty', () => {
     const expectCastChain = (input: {
       callName: string;
       implName: string;
+      declaration: string; // the exact text that opens the implementation, so its signature is pinned
     }): void => {
       const [namespace, member, ...rest] = input.callName.split('.');
       expect([namespace, rest.length]).toEqual([DAO_CASTS_NAMESPACE, 0]);
       expect(content).toContain(`export const ${DAO_CASTS_NAMESPACE} = {`);
       expect(content).toContain(`  ${member}: ${input.implName},`);
-      expect(content).toContain(`const ${input.implName} = (value: `);
+      expect(content).toContain(
+        `const ${input.implName} = ${input.declaration}`,
+      );
     };
 
     when('[t0] each cast name is walked to its implementation', () => {
@@ -169,6 +221,7 @@ describe('getOneCastNameForProperty', () => {
         expectCastChain({
           callName: DAO_CAST_NAME_DATE,
           implName: DAO_CAST_IMPL_DATE,
+          declaration: '(value: ',
         });
       });
 
@@ -178,6 +231,18 @@ describe('getOneCastNameForProperty', () => {
           expectCastChain({
             callName: DAO_CAST_NAME_NUMBER,
             implName: DAO_CAST_IMPL_NUMBER,
+            declaration: '(value: ',
+          });
+        },
+      );
+
+      then(
+        'the iso time stamp cast is reachable at the name the definer answers',
+        () => {
+          expectCastChain({
+            callName: DAO_CAST_NAME_ISO_TIME_STAMP,
+            implName: DAO_CAST_IMPL_ISO_TIME_STAMP,
+            declaration: '<TBrand extends string = string>(',
           });
         },
       );

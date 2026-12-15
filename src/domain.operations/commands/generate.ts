@@ -7,6 +7,7 @@ import { defineSqlSchemaGeneratorCodeFilesForDomainObjects } from '@/src/domain.
 import { defineSqlSchemaRelationshipsForDomainObjects } from '@/src/domain.operations/define/sqlSchemaRelationship/defineSqlSchemaRelationshipsForDomainObjects';
 import { runSqlCodeGenerator } from '@/src/domain.operations/run/runSqlCodeGenerator';
 import { runSqlSchemaGenerator } from '@/src/domain.operations/run/runSqlSchemaGenerator';
+import { asDaoCodeFilesHydrated } from '@/src/domain.operations/save/asDaoCodeFilesHydrated';
 import { saveGeneratedDatabaseAccessObjectCodeFiles } from '@/src/domain.operations/save/saveGeneratedDatabaseAccessObjectCodeFiles';
 import { saveGeneratedSqlSchemaControlCodeFiles } from '@/src/domain.operations/save/saveGeneratedSqlSchemaControlCodeFiles';
 import { saveGeneratedSqlSchemaGeneratorCodeFiles } from '@/src/domain.operations/save/saveGeneratedSqlSchemaGeneratorCodeFiles';
@@ -29,6 +30,15 @@ export const generate = async ({ configPath }: { configPath: string }) => {
   ); // tslint:disable-line no-console
   const sqlSchemaRelationships = defineSqlSchemaRelationshipsForDomainObjects({
     domainObjects,
+  });
+
+  // define and hydrate the dao files before the first write, so a refusal leaves the tree as found
+  const daoCodeFiles = asDaoCodeFilesHydrated({
+    config,
+    files: defineDaoCodeFilesForDomainObjects({
+      domainObjects,
+      sqlSchemaRelationships,
+    }),
   });
 
   // output the sql-schema-generator entities
@@ -70,10 +80,6 @@ export const generate = async ({ configPath }: { configPath: string }) => {
       '\n🔨 Generating data-access-objects:',
     )} methods, casts, tests, and named exports...\n`,
   ); // tslint:disable-line no-console
-  const daoCodeFiles = defineDaoCodeFilesForDomainObjects({
-    domainObjects,
-    sqlSchemaRelationships,
-  });
   await saveGeneratedDatabaseAccessObjectCodeFiles({
     config,
     files: daoCodeFiles,

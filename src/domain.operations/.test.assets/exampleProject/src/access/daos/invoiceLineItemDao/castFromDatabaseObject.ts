@@ -1,6 +1,6 @@
 import { HasMetadata } from 'type-fns';
 
-import { InvoiceLineItem } from '../../../domain';
+import { InvoiceLineItem } from '../../../domain.objects/InvoiceLineItem';
 import { SqlQueryFindInvoiceLineItemByIdOutput as SqlQueryFindInvoiceLineItemByIdOutputStrict } from '../.generated/types';
 import type { AsJsonFromDbObject } from '../.generated/casts';
 import { asFromDatabase } from '../.generated/casts';

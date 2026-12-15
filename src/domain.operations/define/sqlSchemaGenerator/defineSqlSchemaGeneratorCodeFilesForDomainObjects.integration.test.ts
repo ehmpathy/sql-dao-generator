@@ -16,7 +16,11 @@ describe('defineSqlSchemaGeneratorCodeFilesForDomainObjects', () => {
       domainObjects,
       sqlSchemaRelationships,
     });
-    expect(codes.length).toEqual(domainObjects.length * 2 + 1); // sanity check; +1 because of index file
+    const codesWithoutTwin = codes.filter(
+      (code) => !code.relpath.endsWith('index.generated.ts'),
+    );
+    expect(codesWithoutTwin.length).toEqual(domainObjects.length * 2 + 1); // sanity check; +1 because of index file
+    expect(codes.length - codesWithoutTwin.length).toEqual(1); // plus the generated twin of the index, the intended new output of #55's declarations-index fix
     expect(codes).toMatchSnapshot(); // and save example
   });
 });

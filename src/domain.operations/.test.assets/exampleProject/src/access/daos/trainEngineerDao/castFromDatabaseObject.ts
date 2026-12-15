@@ -1,6 +1,6 @@
 import { HasMetadata } from 'type-fns';
 
-import { TrainEngineer } from '../../../domain';
+import { TrainEngineer } from '../../../domain.objects/Engineer';
 import { SqlQueryFindTrainEngineerByIdOutput as SqlQueryFindTrainEngineerByIdOutputStrict } from '../.generated/types';
 import { asFromDatabase } from '../.generated/casts';
 import { castFromDatabaseObject as castCertificateFromDatabaseObject, SqlQueryFindCertificateByIdOutputJsoned } from '../certificateDao/castFromDatabaseObject';

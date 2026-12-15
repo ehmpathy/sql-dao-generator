@@ -1,0 +1,13 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`getAllSourcePathsByNameOfDomainObjects given: [case2] one dobj name declared in two files when: [t0] the sources are found then: it throws a ConstraintError that names the fix 1`] = `
+"✋ ConstraintError: domain object 'StateLicenseRecord' is declared in two files, so its dao import is ambiguous. fix: rename one, or narrow \`for.objects.search\` in codegen.sql.dao.yml so it finds one.
+
+{
+  "name": "StateLicenseRecord",
+  "files": [
+    "src/access/svcs/svcStateBoard.ts",
+    "src/domain.objects/StateLicenseRecord.ts"
+  ]
+}"
+`;

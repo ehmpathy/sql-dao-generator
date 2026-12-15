@@ -1,0 +1,18 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asCodeWithDomainObjectImportsHydrated given: [case3] a dao that imports a dobj no search path declares when: [t0] the import is hydrated then: it throws a ConstraintError that names the fix 1`] = `
+"✋ ConstraintError: domain object 'Absent' is imported by a generated dao, but no one file in \`for.objects.search\` declares it. fix: add the file that declares 'Absent' to \`for.objects.search\` in codegen.sql.dao.yml, or, if two files declare it, narrow the search so it finds one.
+
+{
+  "name": "Absent",
+  "importedBy": "/repo/src/access/daos/locomotiveDao/upsert.ts"
+}"
+`;
+
+exports[`asCodeWithDomainObjectImportsHydrated given: [case4] a dao whose placeholder import has a shape the pattern misses when: [t0] the import is hydrated then: it throws, since the placeholder would survive 1`] = `
+"💥 MalfunctionError: a generated dao still carries the domain object import placeholder after hydration; its import has a shape the pattern does not match. this is a bug in sql-dao-generator. fix: upgrade it, or report it with the file named here.
+
+{
+  "fromFilePath": "/repo/src/access/daos/locomotiveDao/upsert.ts"
+}"
+`;

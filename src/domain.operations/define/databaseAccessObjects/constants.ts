@@ -35,6 +35,7 @@ export const DAO_CASTS_NAMESPACE = 'asFromDatabase';
  */
 export const DAO_CAST_NAME_DATE = `${DAO_CASTS_NAMESPACE}.date`;
 export const DAO_CAST_NAME_NUMBER = `${DAO_CASTS_NAMESPACE}.number`;
+export const DAO_CAST_NAME_ISO_TIME_STAMP = `${DAO_CASTS_NAMESPACE}.isoTimeStamp`;
 
 /**
  * .what = the name each cast's implementation is declared under, inside the generated module
@@ -42,6 +43,7 @@ export const DAO_CAST_NAME_NUMBER = `${DAO_CASTS_NAMESPACE}.number`;
  */
 export const DAO_CAST_IMPL_DATE = 'asDateFromDbValue';
 export const DAO_CAST_IMPL_NUMBER = 'asNumberFromDbValue';
+export const DAO_CAST_IMPL_ISO_TIME_STAMP = 'asIsoTimeStampFromDbValue';
 
 /**
  * .what = the names of the shared artifacts that are not casts — the error each cast throws, and

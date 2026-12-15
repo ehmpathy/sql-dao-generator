@@ -7,6 +7,7 @@ import { getDirOfPath } from '@/src/utils/filepaths/getDirOfPath';
 
 import { extractDomainObjectMetadatasFromConfigCriteria } from './extractDomainObjectMetadatasFromConfigCriteria';
 import { getAllPathsMatchingGlobs } from './getAllPathsMatchingGlobs';
+import { getAllSourcePathsByNameOfDomainObjects } from './getAllSourcePathsByNameOfDomainObjects';
 import { getRelevantContentsOfSqlCodeGeneratorConfig } from './referencedConfigs/getRelevantContentsOfSqlCodeGeneratorConfig';
 import { getRelevantContentsOfSqlSchemaControlConfig } from './referencedConfigs/getRelevantContentsOfSqlSchemaControlConfig';
 import { getRelevantContentsOfSqlSchemaGeneratorConfig } from './referencedConfigs/getRelevantContentsOfSqlSchemaGeneratorConfig';
@@ -181,14 +182,24 @@ export const readConfig = async ({
     globs: Array.isArray(searchGlobs) ? searchGlobs : [searchGlobs],
     root: configDir,
   });
+  const absoluteSearchPaths = relativeSearchPaths.flatMap((relPath) => [
+    getAbsolutePathFromRelativeToConfigPath(relPath),
+  ]); // give absolute paths
   const domainObjectMetadatas =
     await extractDomainObjectMetadatasFromConfigCriteria({
-      searchPaths: relativeSearchPaths.map((relPath) =>
-        getAbsolutePathFromRelativeToConfigPath(relPath),
-      ), // give absolute paths
+      searchPaths: absoluteSearchPaths,
       include: Array.isArray(include) ? include : include ? [include] : null,
       exclude: Array.isArray(exclude) ? exclude : exclude ? [exclude] : null,
     });
+
+  // find which file declares each domain object; fails here on an ambiguous name, before any write
+  const sourcePathByName = getAllSourcePathsByNameOfDomainObjects({
+    searchPaths: absoluteSearchPaths,
+    rootDir: configDir,
+    namesGenerated: domainObjectMetadatas.flatMap((metadata) => [
+      metadata.name,
+    ]),
+  });
 
   // return the results
   return new GeneratorConfig({
@@ -197,6 +208,7 @@ export const readConfig = async ({
     rootDir: configDir,
     for: {
       objects: domainObjectMetadatas,
+      sourcePathByName,
     },
     generates,
   });
