@@ -1068,62 +1068,62 @@ import { findById } from './findById';
 import { findByUnique } from './findByUnique';
 import { upsert } from './upsert';
 
-export const lessonSearchScopeRegionDao = {
+export const surfBreakRegionDao = {
   findById: withExpectOutput(findById),
   findByUnique: withExpectOutput(findByUnique),
   upsert,
 };
 
 // include an alias, for improved ease of access via autocomplete
-export const daoLessonSearchScopeRegion = lessonSearchScopeRegionDao;",
-    "relpath": "lessonSearchScopeRegionDao/index.ts",
+export const daoSurfBreakRegion = surfBreakRegionDao;",
+    "relpath": "surfBreakRegionDao/index.ts",
   },
   GeneratedCodeFile {
     "content": "import { HasMetadata } from 'type-fns';
 
-import { LessonSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
-import { SqlQueryFindLessonSearchScopeRegionByIdOutput as SqlQueryFindLessonSearchScopeRegionByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
+import { SurfBreakRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { SqlQueryFindSurfBreakRegionByIdOutput as SqlQueryFindSurfBreakRegionByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
 import type { AsJsonFromDbObject } from '../.generated/casts';
 import { asFromDatabase } from '../.generated/casts';
 
-export type { SqlQueryFindLessonSearchScopeRegionByIdOutputStrict };
+export type { SqlQueryFindSurfBreakRegionByIdOutputStrict };
 
-export type SqlQueryFindLessonSearchScopeRegionByIdOutputJsoned =
-  AsJsonFromDbObject<SqlQueryFindLessonSearchScopeRegionByIdOutputStrict>;
+export type SqlQueryFindSurfBreakRegionByIdOutputJsoned =
+  AsJsonFromDbObject<SqlQueryFindSurfBreakRegionByIdOutputStrict>;
 
-export type SqlQueryFindLessonSearchScopeRegionByIdOutput =
-  | SqlQueryFindLessonSearchScopeRegionByIdOutputStrict
-  | SqlQueryFindLessonSearchScopeRegionByIdOutputJsoned;
+export type SqlQueryFindSurfBreakRegionByIdOutput =
+  | SqlQueryFindSurfBreakRegionByIdOutputStrict
+  | SqlQueryFindSurfBreakRegionByIdOutputJsoned;
 
 export const castFromDatabaseObject = (
-  dbObject: SqlQueryFindLessonSearchScopeRegionByIdOutput,
-): HasMetadata<LessonSearchScopeRegion> =>
-  new LessonSearchScopeRegion({
+  dbObject: SqlQueryFindSurfBreakRegionByIdOutput,
+): HasMetadata<SurfBreakRegion> =>
+  new SurfBreakRegion({
     id: asFromDatabase.number(dbObject.id),
     city: dbObject.city,
     province: dbObject.province,
     postal: dbObject.postal,
-  }) as HasMetadata<LessonSearchScopeRegion>;",
-    "relpath": "lessonSearchScopeRegionDao/castFromDatabaseObject.ts",
+  }) as HasMetadata<SurfBreakRegion>;",
+    "relpath": "surfBreakRegionDao/castFromDatabaseObject.ts",
   },
   GeneratedCodeFile {
     "content": "import { HasMetadata } from 'type-fns';
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { LessonSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryFindLessonSearchScopeRegionById } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { SurfBreakRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindSurfBreakRegionById } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 
 export const sql = \`
-  -- query_name = find_lesson_search_scope_region_by_id
+  -- query_name = find_surf_break_region_by_id
   SELECT
-    lesson_search_scope_region.id,
-    lesson_search_scope_region.city,
-    lesson_search_scope_region.province,
-    lesson_search_scope_region.postal
-  FROM view_lesson_search_scope_region_hydrated AS lesson_search_scope_region
-  WHERE lesson_search_scope_region.id = :id;
+    surf_break_region.id,
+    surf_break_region.city,
+    surf_break_region.province,
+    surf_break_region.postal
+  FROM view_surf_break_region_hydrated AS surf_break_region
+  WHERE surf_break_region.id = :id;
 \`;
 
 export const findById = async (
@@ -1133,8 +1133,8 @@ export const findById = async (
     id: number;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<LessonSearchScopeRegion> | null> => {
-  const results = await sqlQueryFindLessonSearchScopeRegionById({
+): Promise<HasMetadata<SurfBreakRegion> | null> => {
+  const results = await sqlQueryFindSurfBreakRegionById({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {
@@ -1146,29 +1146,29 @@ export const findById = async (
   if (!dbObject) return null;
   return castFromDatabaseObject(dbObject);
 };",
-    "relpath": "lessonSearchScopeRegionDao/findById.ts",
+    "relpath": "surfBreakRegionDao/findById.ts",
   },
   GeneratedCodeFile {
     "content": "import { HasMetadata } from 'type-fns';
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { LessonSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryFindLessonSearchScopeRegionByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { SurfBreakRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindSurfBreakRegionByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 
 export const sql = \`
-  -- query_name = find_lesson_search_scope_region_by_unique
+  -- query_name = find_surf_break_region_by_unique
   SELECT
-    lesson_search_scope_region.id,
-    lesson_search_scope_region.city,
-    lesson_search_scope_region.province,
-    lesson_search_scope_region.postal
-  FROM view_lesson_search_scope_region_hydrated AS lesson_search_scope_region
+    surf_break_region.id,
+    surf_break_region.city,
+    surf_break_region.province,
+    surf_break_region.postal
+  FROM view_surf_break_region_hydrated AS surf_break_region
   WHERE 1=1
-    AND (lesson_search_scope_region.city = :city OR (lesson_search_scope_region.city IS null AND :city::text IS null))
-    AND lesson_search_scope_region.province = :province
-    AND (lesson_search_scope_region.postal = :postal OR (lesson_search_scope_region.postal IS null AND :postal::text IS null));
+    AND (surf_break_region.city = :city OR (surf_break_region.city IS null AND :city::text IS null))
+    AND surf_break_region.province = :province
+    AND (surf_break_region.postal = :postal OR (surf_break_region.postal IS null AND :postal::text IS null));
 \`;
 
 export const findByUnique = async (
@@ -1182,8 +1182,8 @@ export const findByUnique = async (
     postal: string | null;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<LessonSearchScopeRegion> | null> => {
-  const results = await sqlQueryFindLessonSearchScopeRegionByUnique({
+): Promise<HasMetadata<SurfBreakRegion> | null> => {
+  const results = await sqlQueryFindSurfBreakRegionByUnique({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {
@@ -1197,22 +1197,22 @@ export const findByUnique = async (
   if (!dbObject) return null;
   return castFromDatabaseObject(dbObject);
 };",
-    "relpath": "lessonSearchScopeRegionDao/findByUnique.ts",
+    "relpath": "surfBreakRegionDao/findByUnique.ts",
   },
   GeneratedCodeFile {
     "content": "import { VisualogicContext } from 'visualogic';
 import { HasMetadata } from 'type-fns';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { LessonSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryUpsertLessonSearchScopeRegion } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { SurfBreakRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryUpsertSurfBreakRegion } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { asFromDatabase } from '../.generated/casts';
 
 export const sql = \`
-  -- query_name = upsert_lesson_search_scope_region
+  -- query_name = upsert_surf_break_region
   SELECT
     dgv.id
-  FROM upsert_lesson_search_scope_region(
+  FROM upsert_surf_break_region(
     :city,
     :province,
     :postal
@@ -1221,25 +1221,25 @@ export const sql = \`
 
 export const upsert = async (
   {
-    lessonSearchScopeRegion,
+    surfBreakRegion,
   }: {
-    lessonSearchScopeRegion: LessonSearchScopeRegion;
+    surfBreakRegion: SurfBreakRegion;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<LessonSearchScopeRegion>> => {
-  const results = await sqlQueryUpsertLessonSearchScopeRegion({
+): Promise<HasMetadata<SurfBreakRegion>> => {
+  const results = await sqlQueryUpsertSurfBreakRegion({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {
-      city: lessonSearchScopeRegion.city,
-      province: lessonSearchScopeRegion.province,
-      postal: lessonSearchScopeRegion.postal,
+      city: surfBreakRegion.city,
+      province: surfBreakRegion.province,
+      postal: surfBreakRegion.postal,
     },
   });
   const { id } = results[0]!; // grab the db generated values
-  return new LessonSearchScopeRegion({ ...lessonSearchScopeRegion, id: asFromDatabase.number(id) }) as HasMetadata<LessonSearchScopeRegion>;
+  return new SurfBreakRegion({ ...surfBreakRegion, id: asFromDatabase.number(id) }) as HasMetadata<SurfBreakRegion>;
 };",
-    "relpath": "lessonSearchScopeRegionDao/upsert.ts",
+    "relpath": "surfBreakRegionDao/upsert.ts",
   },
   GeneratedCodeFile {
     "content": "import { withExpectOutput } from 'procedure-fns';
@@ -1250,7 +1250,7 @@ import { findByUuid } from './findByUuid';
 import { findByRef } from './findByRef';
 import { upsert } from './upsert';
 
-export const lessonSearchScopeDao = {
+export const surfBreakDao = {
   findById: withExpectOutput(findById),
   findByUnique: withExpectOutput(findByUnique),
   findByUuid: withExpectOutput(findByUuid),
@@ -1259,48 +1259,48 @@ export const lessonSearchScopeDao = {
 };
 
 // include an alias, for improved ease of access via autocomplete
-export const daoLessonSearchScope = lessonSearchScopeDao;",
-    "relpath": "lessonSearchScopeDao/index.ts",
+export const daoSurfBreak = surfBreakDao;",
+    "relpath": "surfBreakDao/index.ts",
   },
   GeneratedCodeFile {
     "content": "import { HasMetadata } from 'type-fns';
 
-import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
-import { SqlQueryFindLessonSearchScopeByIdOutput as SqlQueryFindLessonSearchScopeByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
+import { SurfBreak } from '$PATH_TO_DOMAIN_OBJECT';
+import { SqlQueryFindSurfBreakByIdOutput as SqlQueryFindSurfBreakByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
 import { asFromDatabase } from '../.generated/casts';
-import { castFromDatabaseObject as castLessonSearchScopeRegionFromDatabaseObject, SqlQueryFindLessonSearchScopeRegionByIdOutputJsoned } from '../lessonSearchScopeRegionDao/castFromDatabaseObject';
+import { castFromDatabaseObject as castSurfBreakRegionFromDatabaseObject, SqlQueryFindSurfBreakRegionByIdOutputJsoned } from '../surfBreakRegionDao/castFromDatabaseObject';
 
-export type { SqlQueryFindLessonSearchScopeByIdOutputStrict };
+export type { SqlQueryFindSurfBreakByIdOutputStrict };
 
 export const castFromDatabaseObject = (
-  dbObject: SqlQueryFindLessonSearchScopeByIdOutputStrict,
-): HasMetadata<LessonSearchScope> =>
-  new LessonSearchScope({
+  dbObject: SqlQueryFindSurfBreakByIdOutputStrict,
+): HasMetadata<SurfBreak> =>
+  new SurfBreak({
     id: asFromDatabase.number(dbObject.id),
     uuid: dbObject.uuid,
-    region: castLessonSearchScopeRegionFromDatabaseObject(dbObject.region as SqlQueryFindLessonSearchScopeRegionByIdOutputJsoned),
+    region: castSurfBreakRegionFromDatabaseObject(dbObject.region as SqlQueryFindSurfBreakRegionByIdOutputJsoned),
     label: dbObject.label,
-  }) as HasMetadata<LessonSearchScope>;",
-    "relpath": "lessonSearchScopeDao/castFromDatabaseObject.ts",
+  }) as HasMetadata<SurfBreak>;",
+    "relpath": "surfBreakDao/castFromDatabaseObject.ts",
   },
   GeneratedCodeFile {
     "content": "import { HasMetadata } from 'type-fns';
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryFindLessonSearchScopeById } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { SurfBreak } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindSurfBreakById } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 
 export const sql = \`
-  -- query_name = find_lesson_search_scope_by_id
+  -- query_name = find_surf_break_by_id
   SELECT
-    lesson_search_scope.id,
-    lesson_search_scope.uuid,
-    lesson_search_scope.region,
-    lesson_search_scope.label
-  FROM view_lesson_search_scope_hydrated AS lesson_search_scope
-  WHERE lesson_search_scope.id = :id;
+    surf_break.id,
+    surf_break.uuid,
+    surf_break.region,
+    surf_break.label
+  FROM view_surf_break_hydrated AS surf_break
+  WHERE surf_break.id = :id;
 \`;
 
 export const findById = async (
@@ -1310,8 +1310,8 @@ export const findById = async (
     id: number;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<LessonSearchScope> | null> => {
-  const results = await sqlQueryFindLessonSearchScopeById({
+): Promise<HasMetadata<SurfBreak> | null> => {
+  const results = await sqlQueryFindSurfBreakById({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {
@@ -1323,44 +1323,44 @@ export const findById = async (
   if (!dbObject) return null;
   return castFromDatabaseObject(dbObject);
 };",
-    "relpath": "lessonSearchScopeDao/findById.ts",
+    "relpath": "surfBreakDao/findById.ts",
   },
   GeneratedCodeFile {
     "content": "import { HasMetadata } from 'type-fns';
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { LessonSearchScope, LessonSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryFindLessonSearchScopeByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { SurfBreak, SurfBreakRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindSurfBreakByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
-import { lessonSearchScopeRegionDao } from '../lessonSearchScopeRegionDao';
+import { surfBreakRegionDao } from '../surfBreakRegionDao';
 
 export const sql = \`
-  -- query_name = find_lesson_search_scope_by_unique
+  -- query_name = find_surf_break_by_unique
   SELECT
-    lesson_search_scope.id,
-    lesson_search_scope.uuid,
-    lesson_search_scope.region,
-    lesson_search_scope.label
-  FROM view_lesson_search_scope_hydrated AS lesson_search_scope
-  JOIN view_lesson_search_scope_current ON lesson_search_scope.id = view_lesson_search_scope_current.id
+    surf_break.id,
+    surf_break.uuid,
+    surf_break.region,
+    surf_break.label
+  FROM view_surf_break_hydrated AS surf_break
+  JOIN view_surf_break_current ON surf_break.id = view_surf_break_current.id
   WHERE 1=1
-    AND view_lesson_search_scope_current.region_id = :regionId;
+    AND view_surf_break_current.region_id = :regionId;
 \`;
 
 export const findByUnique = async (
   {
     region,
   }: {
-    region: LessonSearchScopeRegion;
+    region: SurfBreakRegion;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<LessonSearchScope> | null> => {
-  const results = await sqlQueryFindLessonSearchScopeByUnique({
+): Promise<HasMetadata<SurfBreak> | null> => {
+  const results = await sqlQueryFindSurfBreakByUnique({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {
-      regionId: region.id ? region.id : ((await lessonSearchScopeRegionDao.findByUnique(region, context))?.id ?? -1),
+      regionId: region.id ? region.id : ((await surfBreakRegionDao.findByUnique(region, context))?.id ?? -1),
     },
   });
   const [dbObject, ...moreDbObjects] = results;
@@ -1368,26 +1368,26 @@ export const findByUnique = async (
   if (!dbObject) return null;
   return castFromDatabaseObject(dbObject);
 };",
-    "relpath": "lessonSearchScopeDao/findByUnique.ts",
+    "relpath": "surfBreakDao/findByUnique.ts",
   },
   GeneratedCodeFile {
     "content": "import { HasMetadata } from 'type-fns';
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryFindLessonSearchScopeByUuid } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { SurfBreak } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindSurfBreakByUuid } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 
 export const sql = \`
-  -- query_name = find_lesson_search_scope_by_uuid
+  -- query_name = find_surf_break_by_uuid
   SELECT
-    lesson_search_scope.id,
-    lesson_search_scope.uuid,
-    lesson_search_scope.region,
-    lesson_search_scope.label
-  FROM view_lesson_search_scope_hydrated AS lesson_search_scope
-  WHERE lesson_search_scope.uuid = :uuid;
+    surf_break.id,
+    surf_break.uuid,
+    surf_break.region,
+    surf_break.label
+  FROM view_surf_break_hydrated AS surf_break
+  WHERE surf_break.uuid = :uuid;
 \`;
 
 export const findByUuid = async (
@@ -1397,8 +1397,8 @@ export const findByUuid = async (
     uuid: string;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<LessonSearchScope> | null> => {
-  const results = await sqlQueryFindLessonSearchScopeByUuid({
+): Promise<HasMetadata<SurfBreak> | null> => {
+  const results = await sqlQueryFindSurfBreakByUuid({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {
@@ -1410,7 +1410,7 @@ export const findByUuid = async (
   if (!dbObject) return null;
   return castFromDatabaseObject(dbObject);
 };",
-    "relpath": "lessonSearchScopeDao/findByUuid.ts",
+    "relpath": "surfBreakDao/findByUuid.ts",
   },
   GeneratedCodeFile {
     "content": "import { UnexpectedCodePathError } from 'helpful-errors';
@@ -1418,38 +1418,38 @@ import { VisualogicContext } from 'visualogic';
 import { Ref, isRefByPrimary, isRefByUnique } from 'domain-objects';
 import { HasMetadata } from 'type-fns';
 
-import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { SurfBreak } from '$PATH_TO_DOMAIN_OBJECT';
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
 import { findByUnique } from './findByUnique';
 import { findByUuid } from './findByUuid';
 
 export const findByRef = async (
-  input: { ref: Ref<typeof LessonSearchScope> },
+  input: { ref: Ref<typeof SurfBreak> },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<LessonSearchScope> | null> => {
-  if (isRefByPrimary({ of: LessonSearchScope })(input.ref))
+): Promise<HasMetadata<SurfBreak> | null> => {
+  if (isRefByPrimary({ of: SurfBreak })(input.ref))
     return await findByUuid(input.ref, context);
-  if (isRefByUnique({ of: LessonSearchScope })(input.ref))
+  if (isRefByUnique({ of: SurfBreak })(input.ref))
     return await findByUnique(input.ref, context);
-  throw new UnexpectedCodePathError('invalid ref for LessonSearchScope', { input });
+  throw new UnexpectedCodePathError('invalid ref for SurfBreak', { input });
 };",
-    "relpath": "lessonSearchScopeDao/findByRef.ts",
+    "relpath": "surfBreakDao/findByRef.ts",
   },
   GeneratedCodeFile {
     "content": "import { VisualogicContext } from 'visualogic';
 import { HasMetadata } from 'type-fns';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { LessonSearchScope, LessonSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryUpsertLessonSearchScope } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { SurfBreak, SurfBreakRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryUpsertSurfBreak } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { asFromDatabase } from '../.generated/casts';
-import { lessonSearchScopeRegionDao } from '../lessonSearchScopeRegionDao';
+import { surfBreakRegionDao } from '../surfBreakRegionDao';
 
 export const sql = \`
-  -- query_name = upsert_lesson_search_scope
+  -- query_name = upsert_surf_break
   SELECT
     dgv.id, dgv.uuid
-  FROM upsert_lesson_search_scope(
+  FROM upsert_surf_break(
     :regionId,
     :label
   ) as dgv;
@@ -1457,24 +1457,24 @@ export const sql = \`
 
 export const upsert = async (
   {
-    lessonSearchScope,
+    surfBreak,
   }: {
-    lessonSearchScope: LessonSearchScope;
+    surfBreak: SurfBreak;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<LessonSearchScope>> => {
-  const results = await sqlQueryUpsertLessonSearchScope({
+): Promise<HasMetadata<SurfBreak>> => {
+  const results = await sqlQueryUpsertSurfBreak({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {
-      regionId: lessonSearchScope.region.id ? lessonSearchScope.region.id : (await lessonSearchScopeRegionDao.upsert({ lessonSearchScopeRegion: lessonSearchScope.region }, context)).id,
-      label: lessonSearchScope.label,
+      regionId: surfBreak.region.id ? surfBreak.region.id : (await surfBreakRegionDao.upsert({ surfBreakRegion: surfBreak.region }, context)).id,
+      label: surfBreak.label,
     },
   });
   const { id, uuid } = results[0]!; // grab the db generated values
-  return new LessonSearchScope({ ...lessonSearchScope, id: asFromDatabase.number(id), uuid }) as HasMetadata<LessonSearchScope>;
+  return new SurfBreak({ ...surfBreak, id: asFromDatabase.number(id), uuid }) as HasMetadata<SurfBreak>;
 };",
-    "relpath": "lessonSearchScopeDao/upsert.ts",
+    "relpath": "surfBreakDao/upsert.ts",
   },
   GeneratedCodeFile {
     "content": "import { withExpectOutput } from 'procedure-fns';

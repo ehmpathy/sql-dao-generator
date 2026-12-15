@@ -1963,7 +1963,7 @@ async (
      */
     const buildLiteral = () => {
       const domainObject = new DomainObjectMetadata({
-        name: 'LessonSearchScopeRegion',
+        name: 'SurfBreakRegion',
         extends: DomainObjectVariant.DOMAIN_LITERAL,
         properties: {
           city: {
@@ -2012,19 +2012,17 @@ async (
 
       then('a key that is not nullable stays as it was', () => {
         expect(code).toContain('province: string;');
-        expect(code).toContain(
-          'AND lesson_search_scope_region.province = :province',
-        );
+        expect(code).toContain('AND surf_break_region.province = :province');
         expect(code).not.toContain('province: string | null');
         expect(code).not.toContain(':province::text IS null');
       });
 
       then('each nullable key matches null to null, as the upsert does', () => {
         expect(code).toContain(
-          'AND (lesson_search_scope_region.city = :city OR (lesson_search_scope_region.city IS null AND :city::text IS null))',
+          'AND (surf_break_region.city = :city OR (surf_break_region.city IS null AND :city::text IS null))',
         );
         expect(code).toContain(
-          'AND (lesson_search_scope_region.postal = :postal OR (lesson_search_scope_region.postal IS null AND :postal::text IS null))',
+          'AND (surf_break_region.postal = :postal OR (surf_break_region.postal IS null AND :postal::text IS null))',
         );
       });
 
@@ -2085,7 +2083,7 @@ async (
       '[t3] findByUnique is defined for a literal whose every key is nullable',
       () => {
         const domainObject = new DomainObjectMetadata({
-          name: 'LessonSearchScopeRegion',
+          name: 'SurfBreakRegion',
           extends: DomainObjectVariant.DOMAIN_LITERAL,
           properties: {
             city: {
@@ -2132,13 +2130,13 @@ async (
 
         then('every key matches null to null', () => {
           expect(code).toContain(
-            'AND (lesson_search_scope_region.city = :city OR (lesson_search_scope_region.city IS null AND :city::text IS null))',
+            'AND (surf_break_region.city = :city OR (surf_break_region.city IS null AND :city::text IS null))',
           );
           expect(code).toContain(
-            'AND (lesson_search_scope_region.province = :province OR (lesson_search_scope_region.province IS null AND :province::text IS null))',
+            'AND (surf_break_region.province = :province OR (surf_break_region.province IS null AND :province::text IS null))',
           );
           expect(code).toContain(
-            'AND (lesson_search_scope_region.postal = :postal OR (lesson_search_scope_region.postal IS null AND :postal::text IS null))',
+            'AND (surf_break_region.postal = :postal OR (surf_break_region.postal IS null AND :postal::text IS null))',
           );
         });
 
@@ -2270,31 +2268,32 @@ async (
             updatable: [],
           },
         });
+        const carriageDomainObject = new DomainObjectMetadata({
+          name: 'Carriage',
+          extends: DomainObjectVariant.DOMAIN_ENTITY,
+          properties: {
+            uuid: {
+              name: 'uuid',
+              type: DomainObjectPropertyType.STRING,
+            },
+          },
+          decorations: {
+            origin: null,
+            alias: null,
+            primary: ['uuid'],
+            unique: ['uuid'],
+            updatable: [],
+          },
+        });
         const sqlSchemaRelationship =
           defineSqlSchemaRelationshipForDomainObject({
             domainObject,
-            allDomainObjects: [domainObject],
+            allDomainObjects: [domainObject, carriageDomainObject],
           });
         const carriageSqlSchemaRelationship =
           defineSqlSchemaRelationshipForDomainObject({
-            domainObject: new DomainObjectMetadata({
-              name: 'Carriage',
-              extends: DomainObjectVariant.DOMAIN_ENTITY,
-              properties: {
-                uuid: {
-                  name: 'uuid',
-                  type: DomainObjectPropertyType.STRING,
-                },
-              },
-              decorations: {
-                origin: null,
-                alias: null,
-                primary: ['uuid'],
-                unique: ['uuid'],
-                updatable: [],
-              },
-            }),
-            allDomainObjects: [domainObject],
+            domainObject: carriageDomainObject,
+            allDomainObjects: [domainObject, carriageDomainObject],
           });
         const code = defineDaoFindByMethodCodeForDomainObject({
           domainObject,

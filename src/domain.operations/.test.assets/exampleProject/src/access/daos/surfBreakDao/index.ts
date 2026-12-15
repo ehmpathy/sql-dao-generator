@@ -6,7 +6,7 @@ import { findByUuid } from './findByUuid';
 import { findByRef } from './findByRef';
 import { upsert } from './upsert';
 
-export const lessonSearchScopeDao = {
+export const surfBreakDao = {
   findById: withExpectOutput(findById),
   findByUnique: withExpectOutput(findByUnique),
   findByUuid: withExpectOutput(findByUuid),
@@ -15,4 +15,4 @@ export const lessonSearchScopeDao = {
 };
 
 // include an alias, for improved ease of access via autocomplete
-export const daoLessonSearchScope = lessonSearchScopeDao;
+export const daoSurfBreak = surfBreakDao;

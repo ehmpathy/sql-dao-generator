@@ -24,13 +24,6 @@ import { sql as sqlQueryUpsertInvoiceSql } from '../invoiceDao/upsert';
 import { sql as sqlQueryFindInvoiceLineItemByIdSql } from '../invoiceLineItemDao/findById';
 import { sql as sqlQueryFindInvoiceLineItemByUniqueSql } from '../invoiceLineItemDao/findByUnique';
 import { sql as sqlQueryUpsertInvoiceLineItemSql } from '../invoiceLineItemDao/upsert';
-import { sql as sqlQueryFindLessonSearchScopeByIdSql } from '../lessonSearchScopeDao/findById';
-import { sql as sqlQueryFindLessonSearchScopeByUniqueSql } from '../lessonSearchScopeDao/findByUnique';
-import { sql as sqlQueryFindLessonSearchScopeByUuidSql } from '../lessonSearchScopeDao/findByUuid';
-import { sql as sqlQueryUpsertLessonSearchScopeSql } from '../lessonSearchScopeDao/upsert';
-import { sql as sqlQueryFindLessonSearchScopeRegionByIdSql } from '../lessonSearchScopeRegionDao/findById';
-import { sql as sqlQueryFindLessonSearchScopeRegionByUniqueSql } from '../lessonSearchScopeRegionDao/findByUnique';
-import { sql as sqlQueryUpsertLessonSearchScopeRegionSql } from '../lessonSearchScopeRegionDao/upsert';
 import { sql as sqlQueryFindLocomotiveByIdSql } from '../locomotiveDao/findById';
 import { sql as sqlQueryFindLocomotiveByUniqueSql } from '../locomotiveDao/findByUnique';
 import { sql as sqlQueryFindLocomotiveByUuidSql } from '../locomotiveDao/findByUuid';
@@ -38,6 +31,13 @@ import { sql as sqlQueryUpsertLocomotiveSql } from '../locomotiveDao/upsert';
 import { sql as sqlQueryFindPriceByIdSql } from '../priceDao/findById';
 import { sql as sqlQueryFindPriceByUniqueSql } from '../priceDao/findByUnique';
 import { sql as sqlQueryUpsertPriceSql } from '../priceDao/upsert';
+import { sql as sqlQueryFindSurfBreakByIdSql } from '../surfBreakDao/findById';
+import { sql as sqlQueryFindSurfBreakByUniqueSql } from '../surfBreakDao/findByUnique';
+import { sql as sqlQueryFindSurfBreakByUuidSql } from '../surfBreakDao/findByUuid';
+import { sql as sqlQueryUpsertSurfBreakSql } from '../surfBreakDao/upsert';
+import { sql as sqlQueryFindSurfBreakRegionByIdSql } from '../surfBreakRegionDao/findById';
+import { sql as sqlQueryFindSurfBreakRegionByUniqueSql } from '../surfBreakRegionDao/findByUnique';
+import { sql as sqlQueryUpsertSurfBreakRegionSql } from '../surfBreakRegionDao/upsert';
 import { sql as sqlQueryFindTrainByIdSql } from '../trainDao/findById';
 import { sql as sqlQueryFindTrainByUniqueSql } from '../trainDao/findByUnique';
 import { sql as sqlQueryFindTrainByUuidSql } from '../trainDao/findByUuid';
@@ -87,16 +87,6 @@ import {
   SqlQueryFindInvoiceLineItemByIdOutput,
   SqlQueryFindInvoiceLineItemByUniqueInput,
   SqlQueryFindInvoiceLineItemByUniqueOutput,
-  SqlQueryFindLessonSearchScopeByIdInput,
-  SqlQueryFindLessonSearchScopeByIdOutput,
-  SqlQueryFindLessonSearchScopeByUniqueInput,
-  SqlQueryFindLessonSearchScopeByUniqueOutput,
-  SqlQueryFindLessonSearchScopeByUuidInput,
-  SqlQueryFindLessonSearchScopeByUuidOutput,
-  SqlQueryFindLessonSearchScopeRegionByIdInput,
-  SqlQueryFindLessonSearchScopeRegionByIdOutput,
-  SqlQueryFindLessonSearchScopeRegionByUniqueInput,
-  SqlQueryFindLessonSearchScopeRegionByUniqueOutput,
   SqlQueryFindLocomotiveByIdInput,
   SqlQueryFindLocomotiveByIdOutput,
   SqlQueryFindLocomotiveByUniqueInput,
@@ -107,6 +97,16 @@ import {
   SqlQueryFindPriceByIdOutput,
   SqlQueryFindPriceByUniqueInput,
   SqlQueryFindPriceByUniqueOutput,
+  SqlQueryFindSurfBreakByIdInput,
+  SqlQueryFindSurfBreakByIdOutput,
+  SqlQueryFindSurfBreakByUniqueInput,
+  SqlQueryFindSurfBreakByUniqueOutput,
+  SqlQueryFindSurfBreakByUuidInput,
+  SqlQueryFindSurfBreakByUuidOutput,
+  SqlQueryFindSurfBreakRegionByIdInput,
+  SqlQueryFindSurfBreakRegionByIdOutput,
+  SqlQueryFindSurfBreakRegionByUniqueInput,
+  SqlQueryFindSurfBreakRegionByUniqueOutput,
   SqlQueryFindTrainByIdInput,
   SqlQueryFindTrainByIdOutput,
   SqlQueryFindTrainByUniqueInput,
@@ -139,14 +139,14 @@ import {
   SqlQueryUpsertInvoiceLineItemInput,
   SqlQueryUpsertInvoiceLineItemOutput,
   SqlQueryUpsertInvoiceOutput,
-  SqlQueryUpsertLessonSearchScopeInput,
-  SqlQueryUpsertLessonSearchScopeOutput,
-  SqlQueryUpsertLessonSearchScopeRegionInput,
-  SqlQueryUpsertLessonSearchScopeRegionOutput,
   SqlQueryUpsertLocomotiveInput,
   SqlQueryUpsertLocomotiveOutput,
   SqlQueryUpsertPriceInput,
   SqlQueryUpsertPriceOutput,
+  SqlQueryUpsertSurfBreakInput,
+  SqlQueryUpsertSurfBreakOutput,
+  SqlQueryUpsertSurfBreakRegionInput,
+  SqlQueryUpsertSurfBreakRegionOutput,
   SqlQueryUpsertTrainEngineerInput,
   SqlQueryUpsertTrainEngineerOutput,
   SqlQueryUpsertTrainInput,
@@ -513,96 +513,6 @@ export const sqlQueryFindInvoiceLineItemByUnique = async ({
     input,
   });
 
-// client method for query 'find_lesson_search_scope_by_id'
-export const sqlQueryFindLessonSearchScopeById = async ({
-  dbExecute,
-  logDebug,
-  input,
-}: {
-  dbExecute: DatabaseExecuteCommand;
-  logDebug: LogMethod;
-  input: SqlQueryFindLessonSearchScopeByIdInput;
-}): Promise<SqlQueryFindLessonSearchScopeByIdOutput[]> =>
-  executeQueryWithBestPractices({
-    dbExecute,
-    logDebug,
-    name: 'sqlQueryFindLessonSearchScopeById',
-    sql: sqlQueryFindLessonSearchScopeByIdSql,
-    input,
-  });
-
-// client method for query 'find_lesson_search_scope_by_unique'
-export const sqlQueryFindLessonSearchScopeByUnique = async ({
-  dbExecute,
-  logDebug,
-  input,
-}: {
-  dbExecute: DatabaseExecuteCommand;
-  logDebug: LogMethod;
-  input: SqlQueryFindLessonSearchScopeByUniqueInput;
-}): Promise<SqlQueryFindLessonSearchScopeByUniqueOutput[]> =>
-  executeQueryWithBestPractices({
-    dbExecute,
-    logDebug,
-    name: 'sqlQueryFindLessonSearchScopeByUnique',
-    sql: sqlQueryFindLessonSearchScopeByUniqueSql,
-    input,
-  });
-
-// client method for query 'find_lesson_search_scope_by_uuid'
-export const sqlQueryFindLessonSearchScopeByUuid = async ({
-  dbExecute,
-  logDebug,
-  input,
-}: {
-  dbExecute: DatabaseExecuteCommand;
-  logDebug: LogMethod;
-  input: SqlQueryFindLessonSearchScopeByUuidInput;
-}): Promise<SqlQueryFindLessonSearchScopeByUuidOutput[]> =>
-  executeQueryWithBestPractices({
-    dbExecute,
-    logDebug,
-    name: 'sqlQueryFindLessonSearchScopeByUuid',
-    sql: sqlQueryFindLessonSearchScopeByUuidSql,
-    input,
-  });
-
-// client method for query 'find_lesson_search_scope_region_by_id'
-export const sqlQueryFindLessonSearchScopeRegionById = async ({
-  dbExecute,
-  logDebug,
-  input,
-}: {
-  dbExecute: DatabaseExecuteCommand;
-  logDebug: LogMethod;
-  input: SqlQueryFindLessonSearchScopeRegionByIdInput;
-}): Promise<SqlQueryFindLessonSearchScopeRegionByIdOutput[]> =>
-  executeQueryWithBestPractices({
-    dbExecute,
-    logDebug,
-    name: 'sqlQueryFindLessonSearchScopeRegionById',
-    sql: sqlQueryFindLessonSearchScopeRegionByIdSql,
-    input,
-  });
-
-// client method for query 'find_lesson_search_scope_region_by_unique'
-export const sqlQueryFindLessonSearchScopeRegionByUnique = async ({
-  dbExecute,
-  logDebug,
-  input,
-}: {
-  dbExecute: DatabaseExecuteCommand;
-  logDebug: LogMethod;
-  input: SqlQueryFindLessonSearchScopeRegionByUniqueInput;
-}): Promise<SqlQueryFindLessonSearchScopeRegionByUniqueOutput[]> =>
-  executeQueryWithBestPractices({
-    dbExecute,
-    logDebug,
-    name: 'sqlQueryFindLessonSearchScopeRegionByUnique',
-    sql: sqlQueryFindLessonSearchScopeRegionByUniqueSql,
-    input,
-  });
-
 // client method for query 'find_locomotive_by_id'
 export const sqlQueryFindLocomotiveById = async ({
   dbExecute,
@@ -690,6 +600,96 @@ export const sqlQueryFindPriceByUnique = async ({
     logDebug,
     name: 'sqlQueryFindPriceByUnique',
     sql: sqlQueryFindPriceByUniqueSql,
+    input,
+  });
+
+// client method for query 'find_surf_break_by_id'
+export const sqlQueryFindSurfBreakById = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryFindSurfBreakByIdInput;
+}): Promise<SqlQueryFindSurfBreakByIdOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryFindSurfBreakById',
+    sql: sqlQueryFindSurfBreakByIdSql,
+    input,
+  });
+
+// client method for query 'find_surf_break_by_unique'
+export const sqlQueryFindSurfBreakByUnique = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryFindSurfBreakByUniqueInput;
+}): Promise<SqlQueryFindSurfBreakByUniqueOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryFindSurfBreakByUnique',
+    sql: sqlQueryFindSurfBreakByUniqueSql,
+    input,
+  });
+
+// client method for query 'find_surf_break_by_uuid'
+export const sqlQueryFindSurfBreakByUuid = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryFindSurfBreakByUuidInput;
+}): Promise<SqlQueryFindSurfBreakByUuidOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryFindSurfBreakByUuid',
+    sql: sqlQueryFindSurfBreakByUuidSql,
+    input,
+  });
+
+// client method for query 'find_surf_break_region_by_id'
+export const sqlQueryFindSurfBreakRegionById = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryFindSurfBreakRegionByIdInput;
+}): Promise<SqlQueryFindSurfBreakRegionByIdOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryFindSurfBreakRegionById',
+    sql: sqlQueryFindSurfBreakRegionByIdSql,
+    input,
+  });
+
+// client method for query 'find_surf_break_region_by_unique'
+export const sqlQueryFindSurfBreakRegionByUnique = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryFindSurfBreakRegionByUniqueInput;
+}): Promise<SqlQueryFindSurfBreakRegionByUniqueOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryFindSurfBreakRegionByUnique',
+    sql: sqlQueryFindSurfBreakRegionByUniqueSql,
     input,
   });
 
@@ -981,42 +981,6 @@ export const sqlQueryUpsertInvoiceLineItem = async ({
     input,
   });
 
-// client method for query 'upsert_lesson_search_scope'
-export const sqlQueryUpsertLessonSearchScope = async ({
-  dbExecute,
-  logDebug,
-  input,
-}: {
-  dbExecute: DatabaseExecuteCommand;
-  logDebug: LogMethod;
-  input: SqlQueryUpsertLessonSearchScopeInput;
-}): Promise<SqlQueryUpsertLessonSearchScopeOutput[]> =>
-  executeQueryWithBestPractices({
-    dbExecute,
-    logDebug,
-    name: 'sqlQueryUpsertLessonSearchScope',
-    sql: sqlQueryUpsertLessonSearchScopeSql,
-    input,
-  });
-
-// client method for query 'upsert_lesson_search_scope_region'
-export const sqlQueryUpsertLessonSearchScopeRegion = async ({
-  dbExecute,
-  logDebug,
-  input,
-}: {
-  dbExecute: DatabaseExecuteCommand;
-  logDebug: LogMethod;
-  input: SqlQueryUpsertLessonSearchScopeRegionInput;
-}): Promise<SqlQueryUpsertLessonSearchScopeRegionOutput[]> =>
-  executeQueryWithBestPractices({
-    dbExecute,
-    logDebug,
-    name: 'sqlQueryUpsertLessonSearchScopeRegion',
-    sql: sqlQueryUpsertLessonSearchScopeRegionSql,
-    input,
-  });
-
 // client method for query 'upsert_locomotive'
 export const sqlQueryUpsertLocomotive = async ({
   dbExecute,
@@ -1050,6 +1014,42 @@ export const sqlQueryUpsertPrice = async ({
     logDebug,
     name: 'sqlQueryUpsertPrice',
     sql: sqlQueryUpsertPriceSql,
+    input,
+  });
+
+// client method for query 'upsert_surf_break'
+export const sqlQueryUpsertSurfBreak = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryUpsertSurfBreakInput;
+}): Promise<SqlQueryUpsertSurfBreakOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryUpsertSurfBreak',
+    sql: sqlQueryUpsertSurfBreakSql,
+    input,
+  });
+
+// client method for query 'upsert_surf_break_region'
+export const sqlQueryUpsertSurfBreakRegion = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryUpsertSurfBreakRegionInput;
+}): Promise<SqlQueryUpsertSurfBreakRegionOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryUpsertSurfBreakRegion',
+    sql: sqlQueryUpsertSurfBreakRegionSql,
     input,
   });
 

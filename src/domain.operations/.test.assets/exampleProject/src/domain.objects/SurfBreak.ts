@@ -1,21 +1,21 @@
 import { DomainEntity } from 'domain-objects';
 
-import type { LessonSearchScopeRegion } from './LessonSearchScopeRegion';
+import type { SurfBreakRegion } from './SurfBreakRegion';
 
 /**
- * .what = the scope a lesson search runs in, identified by its region
+ * .what = a surf break, identified by its region
  * .why  = an entity unique on a nested literal whose own fields may be null, so its dao calls the
  *         literal's findByUnique with a null field
  */
-export interface LessonSearchScope {
+export interface SurfBreak {
   id?: number;
   uuid?: string;
-  region: LessonSearchScopeRegion;
+  region: SurfBreakRegion;
   label: string;
 }
-export class LessonSearchScope
-  extends DomainEntity<LessonSearchScope>
-  implements LessonSearchScope
+export class SurfBreak
+  extends DomainEntity<SurfBreak>
+  implements SurfBreak
 {
   public static primary = ['uuid'] as const;
   public static unique = ['region'] as const;

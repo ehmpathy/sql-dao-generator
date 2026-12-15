@@ -1,6 +1,7 @@
 import { camelCase } from 'change-case';
 import type { DomainObjectPropertyMetadata } from 'domain-objects-metadata';
 
+import { SqlSchemaExternalMethod } from '@/src/domain.objects/SqlSchemaExternalMetadata';
 import type { SqlSchemaPropertyMetadata } from '@/src/domain.objects/SqlSchemaPropertyMetadata';
 import { SqlSchemaReferenceMethod } from '@/src/domain.objects/SqlSchemaReferenceMetadata';
 
@@ -15,6 +16,10 @@ export const getOneQueryTokenForSoloProperty = ({
   domainObjectProperty: DomainObjectPropertyMetadata;
   sqlSchemaProperty: SqlSchemaPropertyMetadata;
 }): string => {
+  // a ref to an external entity is written to its uuid column, under the key the query function takes
+  if (sqlSchemaProperty.external?.method === SqlSchemaExternalMethod.EXPLICIT)
+    return camelCase(sqlSchemaProperty.name);
+
   // a nested reference carries its id, under the sql name
   if (
     sqlSchemaProperty.reference?.method ===

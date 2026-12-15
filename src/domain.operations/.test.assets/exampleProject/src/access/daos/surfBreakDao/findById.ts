@@ -2,19 +2,19 @@ import { HasMetadata } from 'type-fns';
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '../../../util/database/getDbConnection';
-import { LessonSearchScope } from '../../../domain';
-import { sqlQueryFindLessonSearchScopeById } from '../.generated/queryFunctions';
+import { SurfBreak } from '../../../domain';
+import { sqlQueryFindSurfBreakById } from '../.generated/queryFunctions';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 
 export const sql = `
-  -- query_name = find_lesson_search_scope_by_id
+  -- query_name = find_surf_break_by_id
   SELECT
-    lesson_search_scope.id,
-    lesson_search_scope.uuid,
-    lesson_search_scope.region,
-    lesson_search_scope.label
-  FROM view_lesson_search_scope_hydrated AS lesson_search_scope
-  WHERE lesson_search_scope.id = :id;
+    surf_break.id,
+    surf_break.uuid,
+    surf_break.region,
+    surf_break.label
+  FROM view_surf_break_hydrated AS surf_break
+  WHERE surf_break.id = :id;
 `;
 
 export const findById = async (
@@ -24,8 +24,8 @@ export const findById = async (
     id: number;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<LessonSearchScope> | null> => {
-  const results = await sqlQueryFindLessonSearchScopeById({
+): Promise<HasMetadata<SurfBreak> | null> => {
+  const results = await sqlQueryFindSurfBreakById({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {

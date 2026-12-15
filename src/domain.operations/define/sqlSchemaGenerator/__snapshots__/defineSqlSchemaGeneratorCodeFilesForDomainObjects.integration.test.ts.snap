@@ -10,10 +10,10 @@ import { certificate } from './certificate.ts';
 import { geocode } from './geocode.ts';
 import { invoice } from './invoice.ts';
 import { invoiceLineItem } from './invoiceLineItem.ts';
-import { lessonSearchScope } from './lessonSearchScope.ts';
-import { lessonSearchScopeRegion } from './lessonSearchScopeRegion.ts';
 import { locomotive } from './locomotive.ts';
 import { price } from './price.ts';
+import { surfBreak } from './surfBreak.ts';
+import { surfBreakRegion } from './surfBreakRegion.ts';
 import { train } from './train.ts';
 import { trainEngineer } from './trainEngineer.ts';
 import { trainLocatedEvent } from './trainLocatedEvent.ts';
@@ -27,8 +27,8 @@ export const generateSqlSchemasFor = [
   carriage,
   carriageCargo,
   certificate,
-  lessonSearchScopeRegion,
-  lessonSearchScope,
+  surfBreakRegion,
+  surfBreak,
   trainEngineer,
   geocode,
   price,
@@ -117,35 +117,35 @@ export const certificate: Literal = new Literal({
     "content": "import { Literal, prop } from 'sql-schema-generator';
 
 /**
- * sql-schema for the domain literal 'LessonSearchScopeRegion'
+ * sql-schema for the domain literal 'SurfBreakRegion'
  */
-export const lessonSearchScopeRegion: Literal = new Literal({
-  name: 'lesson_search_scope_region',
+export const surfBreakRegion: Literal = new Literal({
+  name: 'surf_break_region',
   properties: {
     city: { ...prop.VARCHAR(), nullable: true },
     province: prop.VARCHAR(),
     postal: { ...prop.VARCHAR(), nullable: true },
   },
 });",
-    "relpath": "lessonSearchScopeRegion.ts",
+    "relpath": "surfBreakRegion.ts",
   },
   GeneratedCodeFile {
     "content": "import { Entity, prop } from 'sql-schema-generator';
 
-import { lessonSearchScopeRegion } from './lessonSearchScopeRegion.ts';
+import { surfBreakRegion } from './surfBreakRegion.ts';
 
 /**
- * sql-schema for the domain entity 'LessonSearchScope'
+ * sql-schema for the domain entity 'SurfBreak'
  */
-export const lessonSearchScope: Entity = new Entity({
-  name: 'lesson_search_scope',
+export const surfBreak: Entity = new Entity({
+  name: 'surf_break',
   properties: {
-    region_id: prop.REFERENCES(lessonSearchScopeRegion),
+    region_id: prop.REFERENCES(surfBreakRegion),
     label: { ...prop.VARCHAR(), updatable: true },
   },
   unique: ['region_id'],
 });",
-    "relpath": "lessonSearchScope.ts",
+    "relpath": "surfBreak.ts",
   },
   GeneratedCodeFile {
     "content": "import { Entity, prop } from 'sql-schema-generator';
@@ -373,32 +373,32 @@ export const trainLocatedEvent: Event = new Event({
     "relpath": "../sql/views/view_certificate_hydrated.sql",
   },
   GeneratedCodeFile {
-    "content": "CREATE OR REPLACE VIEW view_lesson_search_scope_region_hydrated AS
+    "content": "CREATE OR REPLACE VIEW view_surf_break_region_hydrated AS
   SELECT
-    lesson_search_scope_region.id,
-    lesson_search_scope_region.city,
-    lesson_search_scope_region.province,
-    lesson_search_scope_region.postal
-  FROM lesson_search_scope_region;",
-    "relpath": "../sql/views/view_lesson_search_scope_region_hydrated.sql",
+    surf_break_region.id,
+    surf_break_region.city,
+    surf_break_region.province,
+    surf_break_region.postal
+  FROM surf_break_region;",
+    "relpath": "../sql/views/view_surf_break_region_hydrated.sql",
   },
   GeneratedCodeFile {
-    "content": "CREATE OR REPLACE VIEW view_lesson_search_scope_hydrated AS
+    "content": "CREATE OR REPLACE VIEW view_surf_break_hydrated AS
   SELECT
-    lesson_search_scope.id,
-    lesson_search_scope.uuid,
+    surf_break.id,
+    surf_break.uuid,
     (
       SELECT json_build_object(
-        'id', lesson_search_scope_region.id,
-        'city', lesson_search_scope_region.city,
-        'province', lesson_search_scope_region.province,
-        'postal', lesson_search_scope_region.postal
+        'id', surf_break_region.id,
+        'city', surf_break_region.city,
+        'province', surf_break_region.province,
+        'postal', surf_break_region.postal
       ) AS json_build_object
-      FROM lesson_search_scope_region WHERE lesson_search_scope_region.id = lesson_search_scope.region_id
+      FROM surf_break_region WHERE surf_break_region.id = surf_break.region_id
     ) AS region,
-    lesson_search_scope.label
-  FROM view_lesson_search_scope_current lesson_search_scope;",
-    "relpath": "../sql/views/view_lesson_search_scope_hydrated.sql",
+    surf_break.label
+  FROM view_surf_break_current surf_break;",
+    "relpath": "../sql/views/view_surf_break_hydrated.sql",
   },
   GeneratedCodeFile {
     "content": "CREATE OR REPLACE VIEW view_train_engineer_hydrated AS

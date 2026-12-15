@@ -125,41 +125,6 @@ export interface SqlTableInvoiceVersionToLineItem {
   array_order_index: number;
 }
 
-// types for table 'lesson_search_scope'
-export interface SqlTableLessonSearchScope {
-  id: number;
-  uuid: string;
-  created_at: Date;
-  region_id: number;
-}
-
-// types for table 'lesson_search_scope_cvp'
-export interface SqlTableLessonSearchScopeCvp {
-  id: number;
-  updated_at: Date;
-  lesson_search_scope_id: number;
-  lesson_search_scope_version_id: number;
-}
-
-// types for table 'lesson_search_scope_region'
-export interface SqlTableLessonSearchScopeRegion {
-  id: number;
-  uuid: string;
-  created_at: Date;
-  city: string | null;
-  province: string;
-  postal: string | null;
-}
-
-// types for table 'lesson_search_scope_version'
-export interface SqlTableLessonSearchScopeVersion {
-  id: number;
-  lesson_search_scope_id: number;
-  effective_at: Date;
-  created_at: Date;
-  label: string;
-}
-
 // types for table 'locomotive'
 export interface SqlTableLocomotive {
   id: number;
@@ -194,6 +159,41 @@ export interface SqlTablePrice {
   created_at: Date;
   amount: number;
   currency: string;
+}
+
+// types for table 'surf_break'
+export interface SqlTableSurfBreak {
+  id: number;
+  uuid: string;
+  created_at: Date;
+  region_id: number;
+}
+
+// types for table 'surf_break_cvp'
+export interface SqlTableSurfBreakCvp {
+  id: number;
+  updated_at: Date;
+  surf_break_id: number;
+  surf_break_version_id: number;
+}
+
+// types for table 'surf_break_region'
+export interface SqlTableSurfBreakRegion {
+  id: number;
+  uuid: string;
+  created_at: Date;
+  city: string | null;
+  province: string;
+  postal: string | null;
+}
+
+// types for table 'surf_break_version'
+export interface SqlTableSurfBreakVersion {
+  id: number;
+  surf_break_id: number;
+  effective_at: Date;
+  created_at: Date;
+  label: string;
 }
 
 // types for table 'train'
@@ -359,15 +359,6 @@ export interface SqlFunctionBackfillInvoiceCvpInputByName {
 }
 export type SqlFunctionBackfillInvoiceCvpOutput = number;
 
-// types for function 'backfill_lesson_search_scope_cvp'
-export interface SqlFunctionBackfillLessonSearchScopeCvpInput {
-  0: number | null;
-}
-export interface SqlFunctionBackfillLessonSearchScopeCvpInputByName {
-  in_limit: SqlFunctionBackfillLessonSearchScopeCvpInput['0'];
-}
-export type SqlFunctionBackfillLessonSearchScopeCvpOutput = number;
-
 // types for function 'backfill_locomotive_cvp'
 export interface SqlFunctionBackfillLocomotiveCvpInput {
   0: number | null;
@@ -376,6 +367,15 @@ export interface SqlFunctionBackfillLocomotiveCvpInputByName {
   in_limit: SqlFunctionBackfillLocomotiveCvpInput['0'];
 }
 export type SqlFunctionBackfillLocomotiveCvpOutput = number;
+
+// types for function 'backfill_surf_break_cvp'
+export interface SqlFunctionBackfillSurfBreakCvpInput {
+  0: number | null;
+}
+export interface SqlFunctionBackfillSurfBreakCvpInputByName {
+  in_limit: SqlFunctionBackfillSurfBreakCvpInput['0'];
+}
+export type SqlFunctionBackfillSurfBreakCvpOutput = number;
 
 // types for function 'backfill_train_cvp'
 export interface SqlFunctionBackfillTrainCvpInput {
@@ -547,40 +547,6 @@ export type SqlFunctionUpsertInvoiceLineItemOutput = {
   created_at: Date;
 };
 
-// types for function 'upsert_lesson_search_scope'
-export interface SqlFunctionUpsertLessonSearchScopeInput {
-  0: number | null;
-  1: string | null;
-}
-export interface SqlFunctionUpsertLessonSearchScopeInputByName {
-  in_region_id: SqlFunctionUpsertLessonSearchScopeInput['0'];
-  in_label: SqlFunctionUpsertLessonSearchScopeInput['1'];
-}
-export type SqlFunctionUpsertLessonSearchScopeOutput = {
-  id: number;
-  uuid: string;
-  created_at: Date;
-  effective_at: Date;
-  updated_at: Date;
-};
-
-// types for function 'upsert_lesson_search_scope_region'
-export interface SqlFunctionUpsertLessonSearchScopeRegionInput {
-  0: string | null;
-  1: string | null;
-  2: string | null;
-}
-export interface SqlFunctionUpsertLessonSearchScopeRegionInputByName {
-  in_city: SqlFunctionUpsertLessonSearchScopeRegionInput['0'];
-  in_province: SqlFunctionUpsertLessonSearchScopeRegionInput['1'];
-  in_postal: SqlFunctionUpsertLessonSearchScopeRegionInput['2'];
-}
-export type SqlFunctionUpsertLessonSearchScopeRegionOutput = {
-  id: number;
-  uuid: string;
-  created_at: Date;
-};
-
 // types for function 'upsert_locomotive'
 export interface SqlFunctionUpsertLocomotiveInput {
   0: string | null;
@@ -612,6 +578,40 @@ export interface SqlFunctionUpsertPriceInputByName {
   in_currency: SqlFunctionUpsertPriceInput['1'];
 }
 export type SqlFunctionUpsertPriceOutput = {
+  id: number;
+  uuid: string;
+  created_at: Date;
+};
+
+// types for function 'upsert_surf_break'
+export interface SqlFunctionUpsertSurfBreakInput {
+  0: number | null;
+  1: string | null;
+}
+export interface SqlFunctionUpsertSurfBreakInputByName {
+  in_region_id: SqlFunctionUpsertSurfBreakInput['0'];
+  in_label: SqlFunctionUpsertSurfBreakInput['1'];
+}
+export type SqlFunctionUpsertSurfBreakOutput = {
+  id: number;
+  uuid: string;
+  created_at: Date;
+  effective_at: Date;
+  updated_at: Date;
+};
+
+// types for function 'upsert_surf_break_region'
+export interface SqlFunctionUpsertSurfBreakRegionInput {
+  0: string | null;
+  1: string | null;
+  2: string | null;
+}
+export interface SqlFunctionUpsertSurfBreakRegionInputByName {
+  in_city: SqlFunctionUpsertSurfBreakRegionInput['0'];
+  in_province: SqlFunctionUpsertSurfBreakRegionInput['1'];
+  in_postal: SqlFunctionUpsertSurfBreakRegionInput['2'];
+}
+export type SqlFunctionUpsertSurfBreakRegionOutput = {
   id: number;
   uuid: string;
   created_at: Date;
@@ -783,33 +783,6 @@ export interface SqlViewViewInvoiceLineItemHydrated {
   explanation: SqlTableInvoiceLineItem['explanation'];
 }
 
-// types for view 'view_lesson_search_scope_current'
-export interface SqlViewViewLessonSearchScopeCurrent {
-  id: SqlTableLessonSearchScope['id'];
-  uuid: SqlTableLessonSearchScope['uuid'];
-  region_id: SqlTableLessonSearchScope['region_id'];
-  label: SqlTableLessonSearchScopeVersion['label'];
-  created_at: SqlTableLessonSearchScope['created_at'];
-  effective_at: SqlTableLessonSearchScopeVersion['effective_at'];
-  updated_at: SqlTableLessonSearchScopeVersion['created_at'];
-}
-
-// types for view 'view_lesson_search_scope_hydrated'
-export interface SqlViewViewLessonSearchScopeHydrated {
-  id: SqlViewViewLessonSearchScopeCurrent['id'];
-  uuid: SqlViewViewLessonSearchScopeCurrent['uuid'];
-  region: SqlFunctionJsonBuildObjectOutput;
-  label: SqlViewViewLessonSearchScopeCurrent['label'];
-}
-
-// types for view 'view_lesson_search_scope_region_hydrated'
-export interface SqlViewViewLessonSearchScopeRegionHydrated {
-  id: SqlTableLessonSearchScopeRegion['id'];
-  city: SqlTableLessonSearchScopeRegion['city'];
-  province: SqlTableLessonSearchScopeRegion['province'];
-  postal: SqlTableLessonSearchScopeRegion['postal'];
-}
-
 // types for view 'view_locomotive_current'
 export interface SqlViewViewLocomotiveCurrent {
   id: SqlTableLocomotive['id'];
@@ -841,6 +814,33 @@ export interface SqlViewViewPriceHydrated {
   id: SqlTablePrice['id'];
   amount: SqlTablePrice['amount'];
   currency: SqlTablePrice['currency'];
+}
+
+// types for view 'view_surf_break_current'
+export interface SqlViewViewSurfBreakCurrent {
+  id: SqlTableSurfBreak['id'];
+  uuid: SqlTableSurfBreak['uuid'];
+  region_id: SqlTableSurfBreak['region_id'];
+  label: SqlTableSurfBreakVersion['label'];
+  created_at: SqlTableSurfBreak['created_at'];
+  effective_at: SqlTableSurfBreakVersion['effective_at'];
+  updated_at: SqlTableSurfBreakVersion['created_at'];
+}
+
+// types for view 'view_surf_break_hydrated'
+export interface SqlViewViewSurfBreakHydrated {
+  id: SqlViewViewSurfBreakCurrent['id'];
+  uuid: SqlViewViewSurfBreakCurrent['uuid'];
+  region: SqlFunctionJsonBuildObjectOutput;
+  label: SqlViewViewSurfBreakCurrent['label'];
+}
+
+// types for view 'view_surf_break_region_hydrated'
+export interface SqlViewViewSurfBreakRegionHydrated {
+  id: SqlTableSurfBreakRegion['id'];
+  city: SqlTableSurfBreakRegion['city'];
+  province: SqlTableSurfBreakRegion['province'];
+  postal: SqlTableSurfBreakRegion['postal'];
 }
 
 // types for view 'view_train_current'
@@ -1141,63 +1141,6 @@ export interface SqlQueryFindInvoiceLineItemByUniqueOutput {
   explanation: SqlViewViewInvoiceLineItemHydrated['explanation'];
 }
 
-// types for query 'find_lesson_search_scope_by_id'
-export interface SqlQueryFindLessonSearchScopeByIdInput {
-  id: SqlViewViewLessonSearchScopeHydrated['id'];
-}
-export interface SqlQueryFindLessonSearchScopeByIdOutput {
-  id: SqlViewViewLessonSearchScopeHydrated['id'];
-  uuid: SqlViewViewLessonSearchScopeHydrated['uuid'];
-  region: SqlViewViewLessonSearchScopeHydrated['region'];
-  label: SqlViewViewLessonSearchScopeHydrated['label'];
-}
-
-// types for query 'find_lesson_search_scope_by_unique'
-export interface SqlQueryFindLessonSearchScopeByUniqueInput {
-  regionId: SqlViewViewLessonSearchScopeCurrent['region_id'];
-}
-export interface SqlQueryFindLessonSearchScopeByUniqueOutput {
-  id: SqlViewViewLessonSearchScopeHydrated['id'];
-  uuid: SqlViewViewLessonSearchScopeHydrated['uuid'];
-  region: SqlViewViewLessonSearchScopeHydrated['region'];
-  label: SqlViewViewLessonSearchScopeHydrated['label'];
-}
-
-// types for query 'find_lesson_search_scope_by_uuid'
-export interface SqlQueryFindLessonSearchScopeByUuidInput {
-  uuid: SqlViewViewLessonSearchScopeHydrated['uuid'];
-}
-export interface SqlQueryFindLessonSearchScopeByUuidOutput {
-  id: SqlViewViewLessonSearchScopeHydrated['id'];
-  uuid: SqlViewViewLessonSearchScopeHydrated['uuid'];
-  region: SqlViewViewLessonSearchScopeHydrated['region'];
-  label: SqlViewViewLessonSearchScopeHydrated['label'];
-}
-
-// types for query 'find_lesson_search_scope_region_by_id'
-export interface SqlQueryFindLessonSearchScopeRegionByIdInput {
-  id: SqlViewViewLessonSearchScopeRegionHydrated['id'];
-}
-export interface SqlQueryFindLessonSearchScopeRegionByIdOutput {
-  id: SqlViewViewLessonSearchScopeRegionHydrated['id'];
-  city: SqlViewViewLessonSearchScopeRegionHydrated['city'];
-  province: SqlViewViewLessonSearchScopeRegionHydrated['province'];
-  postal: SqlViewViewLessonSearchScopeRegionHydrated['postal'];
-}
-
-// types for query 'find_lesson_search_scope_region_by_unique'
-export interface SqlQueryFindLessonSearchScopeRegionByUniqueInput {
-  city: SqlViewViewLessonSearchScopeRegionHydrated['city'] | null;
-  province: SqlViewViewLessonSearchScopeRegionHydrated['province'];
-  postal: SqlViewViewLessonSearchScopeRegionHydrated['postal'] | null;
-}
-export interface SqlQueryFindLessonSearchScopeRegionByUniqueOutput {
-  id: SqlViewViewLessonSearchScopeRegionHydrated['id'];
-  city: SqlViewViewLessonSearchScopeRegionHydrated['city'];
-  province: SqlViewViewLessonSearchScopeRegionHydrated['province'];
-  postal: SqlViewViewLessonSearchScopeRegionHydrated['postal'];
-}
-
 // types for query 'find_locomotive_by_id'
 export interface SqlQueryFindLocomotiveByIdInput {
   id: SqlViewViewLocomotiveHydrated['id'];
@@ -1265,6 +1208,63 @@ export interface SqlQueryFindPriceByUniqueOutput {
   id: SqlViewViewPriceHydrated['id'];
   amount: SqlViewViewPriceHydrated['amount'];
   currency: SqlViewViewPriceHydrated['currency'];
+}
+
+// types for query 'find_surf_break_by_id'
+export interface SqlQueryFindSurfBreakByIdInput {
+  id: SqlViewViewSurfBreakHydrated['id'];
+}
+export interface SqlQueryFindSurfBreakByIdOutput {
+  id: SqlViewViewSurfBreakHydrated['id'];
+  uuid: SqlViewViewSurfBreakHydrated['uuid'];
+  region: SqlViewViewSurfBreakHydrated['region'];
+  label: SqlViewViewSurfBreakHydrated['label'];
+}
+
+// types for query 'find_surf_break_by_unique'
+export interface SqlQueryFindSurfBreakByUniqueInput {
+  regionId: SqlViewViewSurfBreakCurrent['region_id'];
+}
+export interface SqlQueryFindSurfBreakByUniqueOutput {
+  id: SqlViewViewSurfBreakHydrated['id'];
+  uuid: SqlViewViewSurfBreakHydrated['uuid'];
+  region: SqlViewViewSurfBreakHydrated['region'];
+  label: SqlViewViewSurfBreakHydrated['label'];
+}
+
+// types for query 'find_surf_break_by_uuid'
+export interface SqlQueryFindSurfBreakByUuidInput {
+  uuid: SqlViewViewSurfBreakHydrated['uuid'];
+}
+export interface SqlQueryFindSurfBreakByUuidOutput {
+  id: SqlViewViewSurfBreakHydrated['id'];
+  uuid: SqlViewViewSurfBreakHydrated['uuid'];
+  region: SqlViewViewSurfBreakHydrated['region'];
+  label: SqlViewViewSurfBreakHydrated['label'];
+}
+
+// types for query 'find_surf_break_region_by_id'
+export interface SqlQueryFindSurfBreakRegionByIdInput {
+  id: SqlViewViewSurfBreakRegionHydrated['id'];
+}
+export interface SqlQueryFindSurfBreakRegionByIdOutput {
+  id: SqlViewViewSurfBreakRegionHydrated['id'];
+  city: SqlViewViewSurfBreakRegionHydrated['city'];
+  province: SqlViewViewSurfBreakRegionHydrated['province'];
+  postal: SqlViewViewSurfBreakRegionHydrated['postal'];
+}
+
+// types for query 'find_surf_break_region_by_unique'
+export interface SqlQueryFindSurfBreakRegionByUniqueInput {
+  city: SqlViewViewSurfBreakRegionHydrated['city'] | null;
+  province: SqlViewViewSurfBreakRegionHydrated['province'];
+  postal: SqlViewViewSurfBreakRegionHydrated['postal'] | null;
+}
+export interface SqlQueryFindSurfBreakRegionByUniqueOutput {
+  id: SqlViewViewSurfBreakRegionHydrated['id'];
+  city: SqlViewViewSurfBreakRegionHydrated['city'];
+  province: SqlViewViewSurfBreakRegionHydrated['province'];
+  postal: SqlViewViewSurfBreakRegionHydrated['postal'];
 }
 
 // types for query 'find_train_by_id'
@@ -1464,26 +1464,6 @@ export interface SqlQueryUpsertInvoiceLineItemOutput {
   id: SqlFunctionUpsertInvoiceLineItemOutput['id'];
 }
 
-// types for query 'upsert_lesson_search_scope'
-export interface SqlQueryUpsertLessonSearchScopeInput {
-  regionId: SqlFunctionUpsertLessonSearchScopeInput['0'];
-  label: SqlFunctionUpsertLessonSearchScopeInput['1'];
-}
-export interface SqlQueryUpsertLessonSearchScopeOutput {
-  id: SqlFunctionUpsertLessonSearchScopeOutput['id'];
-  uuid: SqlFunctionUpsertLessonSearchScopeOutput['uuid'];
-}
-
-// types for query 'upsert_lesson_search_scope_region'
-export interface SqlQueryUpsertLessonSearchScopeRegionInput {
-  city: SqlFunctionUpsertLessonSearchScopeRegionInput['0'];
-  province: SqlFunctionUpsertLessonSearchScopeRegionInput['1'];
-  postal: SqlFunctionUpsertLessonSearchScopeRegionInput['2'];
-}
-export interface SqlQueryUpsertLessonSearchScopeRegionOutput {
-  id: SqlFunctionUpsertLessonSearchScopeRegionOutput['id'];
-}
-
 // types for query 'upsert_locomotive'
 export interface SqlQueryUpsertLocomotiveInput {
   ein: SqlFunctionUpsertLocomotiveInput['0'];
@@ -1506,6 +1486,26 @@ export interface SqlQueryUpsertPriceInput {
 }
 export interface SqlQueryUpsertPriceOutput {
   id: SqlFunctionUpsertPriceOutput['id'];
+}
+
+// types for query 'upsert_surf_break'
+export interface SqlQueryUpsertSurfBreakInput {
+  regionId: SqlFunctionUpsertSurfBreakInput['0'];
+  label: SqlFunctionUpsertSurfBreakInput['1'];
+}
+export interface SqlQueryUpsertSurfBreakOutput {
+  id: SqlFunctionUpsertSurfBreakOutput['id'];
+  uuid: SqlFunctionUpsertSurfBreakOutput['uuid'];
+}
+
+// types for query 'upsert_surf_break_region'
+export interface SqlQueryUpsertSurfBreakRegionInput {
+  city: SqlFunctionUpsertSurfBreakRegionInput['0'];
+  province: SqlFunctionUpsertSurfBreakRegionInput['1'];
+  postal: SqlFunctionUpsertSurfBreakRegionInput['2'];
+}
+export interface SqlQueryUpsertSurfBreakRegionOutput {
+  id: SqlFunctionUpsertSurfBreakRegionOutput['id'];
 }
 
 // types for query 'upsert_train'

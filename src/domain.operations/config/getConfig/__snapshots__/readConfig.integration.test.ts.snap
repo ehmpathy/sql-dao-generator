@@ -433,90 +433,6 @@ exports[`readConfig given: [case5] the example config provisioned in .test.asset
             "uuid",
           ],
           "unique": [
-            "region",
-          ],
-          "updatable": [
-            "label",
-          ],
-        },
-        "extends": "DomainEntity",
-        "name": "LessonSearchScope",
-        "properties": {
-          "id": DomainObjectPropertyMetadata {
-            "name": "id",
-            "nullable": false,
-            "required": false,
-            "type": "NUMBER",
-          },
-          "label": DomainObjectPropertyMetadata {
-            "name": "label",
-            "nullable": false,
-            "required": true,
-            "type": "STRING",
-          },
-          "region": DomainObjectPropertyMetadata {
-            "name": "region",
-            "nullable": false,
-            "of": DomainObjectReferenceMetadata {
-              "extends": "DomainLiteral",
-              "name": "LessonSearchScopeRegion",
-            },
-            "required": true,
-            "type": "REFERENCE",
-          },
-          "uuid": DomainObjectPropertyMetadata {
-            "name": "uuid",
-            "nullable": false,
-            "required": false,
-            "type": "STRING",
-          },
-        },
-      },
-      DomainObjectMetadata {
-        "decorations": {
-          "alias": null,
-          "origin": null,
-          "primary": null,
-          "unique": null,
-          "updatable": null,
-        },
-        "extends": "DomainLiteral",
-        "name": "LessonSearchScopeRegion",
-        "properties": {
-          "city": DomainObjectPropertyMetadata {
-            "name": "city",
-            "nullable": true,
-            "required": true,
-            "type": "STRING",
-          },
-          "id": DomainObjectPropertyMetadata {
-            "name": "id",
-            "nullable": false,
-            "required": false,
-            "type": "NUMBER",
-          },
-          "postal": DomainObjectPropertyMetadata {
-            "name": "postal",
-            "nullable": true,
-            "required": true,
-            "type": "STRING",
-          },
-          "province": DomainObjectPropertyMetadata {
-            "name": "province",
-            "nullable": false,
-            "required": true,
-            "type": "STRING",
-          },
-        },
-      },
-      DomainObjectMetadata {
-        "decorations": {
-          "alias": null,
-          "origin": null,
-          "primary": [
-            "uuid",
-          ],
-          "unique": [
             "ein",
           ],
           "updatable": [
@@ -620,6 +536,90 @@ exports[`readConfig given: [case5] the example config provisioned in .test.asset
             "nullable": false,
             "required": false,
             "type": "NUMBER",
+          },
+        },
+      },
+      DomainObjectMetadata {
+        "decorations": {
+          "alias": null,
+          "origin": null,
+          "primary": [
+            "uuid",
+          ],
+          "unique": [
+            "region",
+          ],
+          "updatable": [
+            "label",
+          ],
+        },
+        "extends": "DomainEntity",
+        "name": "SurfBreak",
+        "properties": {
+          "id": DomainObjectPropertyMetadata {
+            "name": "id",
+            "nullable": false,
+            "required": false,
+            "type": "NUMBER",
+          },
+          "label": DomainObjectPropertyMetadata {
+            "name": "label",
+            "nullable": false,
+            "required": true,
+            "type": "STRING",
+          },
+          "region": DomainObjectPropertyMetadata {
+            "name": "region",
+            "nullable": false,
+            "of": DomainObjectReferenceMetadata {
+              "extends": "DomainLiteral",
+              "name": "SurfBreakRegion",
+            },
+            "required": true,
+            "type": "REFERENCE",
+          },
+          "uuid": DomainObjectPropertyMetadata {
+            "name": "uuid",
+            "nullable": false,
+            "required": false,
+            "type": "STRING",
+          },
+        },
+      },
+      DomainObjectMetadata {
+        "decorations": {
+          "alias": null,
+          "origin": null,
+          "primary": null,
+          "unique": null,
+          "updatable": null,
+        },
+        "extends": "DomainLiteral",
+        "name": "SurfBreakRegion",
+        "properties": {
+          "city": DomainObjectPropertyMetadata {
+            "name": "city",
+            "nullable": true,
+            "required": true,
+            "type": "STRING",
+          },
+          "id": DomainObjectPropertyMetadata {
+            "name": "id",
+            "nullable": false,
+            "required": false,
+            "type": "NUMBER",
+          },
+          "postal": DomainObjectPropertyMetadata {
+            "name": "postal",
+            "nullable": true,
+            "required": true,
+            "type": "STRING",
+          },
+          "province": DomainObjectPropertyMetadata {
+            "name": "province",
+            "nullable": false,
+            "required": true,
+            "type": "STRING",
           },
         },
       },

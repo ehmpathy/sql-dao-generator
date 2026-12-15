@@ -4,6 +4,7 @@ import {
   DomainObjectVariant,
 } from 'domain-objects-metadata';
 
+import { SqlSchemaExternalMethod } from '@/src/domain.objects/SqlSchemaExternalMetadata';
 import { SqlSchemaPropertyMetadata } from '@/src/domain.objects/SqlSchemaPropertyMetadata';
 import {
   SqlSchemaReferenceMetadata,
@@ -19,6 +20,7 @@ import { getOneQueryTokenForSoloProperty } from './getOneQueryTokenForSoloProper
 const asSqlSchemaProperty = (input: {
   name: string;
   method: SqlSchemaReferenceMethod | null;
+  external: SqlSchemaExternalMethod | null;
 }): SqlSchemaPropertyMetadata =>
   new SqlSchemaPropertyMetadata({
     name: input.name,
@@ -26,6 +28,13 @@ const asSqlSchemaProperty = (input: {
     isNullable: true,
     isArray: false,
     isDatabaseGenerated: false,
+    external: input.external
+      ? {
+          method: input.external,
+          domainObjectName: 'Instructor',
+          origin: 'surfschool/svc-instructor',
+        }
+      : null,
     reference: input.method
       ? new SqlSchemaReferenceMetadata({
           method: input.method,
@@ -44,8 +53,20 @@ const TEST_CASES = [
       domainObjectPropertyName: 'city',
       sqlSchemaPropertyName: 'city',
       method: null,
+      external: null,
     },
     expect: { token: 'city' },
+  },
+  {
+    description:
+      'a ref to an external entity binds the uuid column, under its sql name in camel case',
+    given: {
+      domainObjectPropertyName: 'instructorRef',
+      sqlSchemaPropertyName: 'instructor_uuid',
+      method: null,
+      external: SqlSchemaExternalMethod.EXPLICIT,
+    },
+    expect: { token: 'instructorUuid' },
   },
   {
     description:
@@ -54,6 +75,7 @@ const TEST_CASES = [
       domainObjectPropertyName: 'geocode',
       sqlSchemaPropertyName: 'geocode_id',
       method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
+      external: null,
     },
     expect: { token: 'geocodeId' },
   },
@@ -63,6 +85,7 @@ const TEST_CASES = [
       domainObjectPropertyName: 'carriageRef',
       sqlSchemaPropertyName: 'carriage_id',
       method: SqlSchemaReferenceMethod.DIRECT_BY_DECLARATION,
+      external: null,
     },
     expect: { token: 'carriageUuid' },
   },
@@ -72,6 +95,7 @@ const TEST_CASES = [
       domainObjectPropertyName: 'carriageUuid',
       sqlSchemaPropertyName: 'carriage_id',
       method: SqlSchemaReferenceMethod.IMPLICIT_BY_UUID,
+      external: null,
     },
     expect: { token: 'carriageUuid' },
   },
@@ -89,6 +113,7 @@ describe('getOneQueryTokenForSoloProperty', () => {
         sqlSchemaProperty: asSqlSchemaProperty({
           name: thisCase.given.sqlSchemaPropertyName,
           method: thisCase.given.method,
+          external: thisCase.given.external,
         }),
       });
       expect(token).toEqual(thisCase.expect.token);

@@ -4,11 +4,11 @@ import { findById } from './findById';
 import { findByUnique } from './findByUnique';
 import { upsert } from './upsert';
 
-export const lessonSearchScopeRegionDao = {
+export const surfBreakRegionDao = {
   findById: withExpectOutput(findById),
   findByUnique: withExpectOutput(findByUnique),
   upsert,
 };
 
 // include an alias, for improved ease of access via autocomplete
-export const daoLessonSearchScopeRegion = lessonSearchScopeRegionDao;
+export const daoSurfBreakRegion = surfBreakRegionDao;

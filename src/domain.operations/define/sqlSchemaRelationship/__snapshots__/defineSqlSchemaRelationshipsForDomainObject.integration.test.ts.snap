@@ -589,8 +589,8 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
       },
     },
     "name": {
-      "domainObject": "LessonSearchScopeRegion",
-      "sqlSchema": "lesson_search_scope_region",
+      "domainObject": "SurfBreakRegion",
+      "sqlSchema": "surf_break_region",
     },
     "properties": [
       {
@@ -601,6 +601,7 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
           "type": "NUMBER",
         },
         "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
           "isArray": false,
           "isDatabaseGenerated": true,
           "isNullable": false,
@@ -612,6 +613,7 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
       {
         "domainObject": null,
         "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
           "isArray": false,
           "isDatabaseGenerated": true,
           "isNullable": false,
@@ -623,6 +625,7 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
       {
         "domainObject": null,
         "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
           "isArray": false,
           "isDatabaseGenerated": true,
           "isNullable": false,
@@ -639,6 +642,7 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
           "type": "STRING",
         },
         "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
           "isArray": false,
           "isDatabaseGenerated": false,
           "isNullable": true,
@@ -655,6 +659,7 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
           "type": "STRING",
         },
         "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
           "isArray": false,
           "isDatabaseGenerated": false,
           "isNullable": false,
@@ -671,6 +676,7 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
           "type": "STRING",
         },
         "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
           "isArray": false,
           "isDatabaseGenerated": false,
           "isNullable": true,
@@ -696,8 +702,8 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
       },
     },
     "name": {
-      "domainObject": "LessonSearchScope",
-      "sqlSchema": "lesson_search_scope",
+      "domainObject": "SurfBreak",
+      "sqlSchema": "surf_break",
     },
     "properties": [
       {
@@ -708,6 +714,7 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
           "type": "NUMBER",
         },
         "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
           "isArray": false,
           "isDatabaseGenerated": true,
           "isNullable": false,
@@ -724,6 +731,7 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
           "type": "STRING",
         },
         "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
           "isArray": false,
           "isDatabaseGenerated": true,
           "isNullable": false,
@@ -735,6 +743,7 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
       {
         "domainObject": null,
         "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
           "isArray": false,
           "isDatabaseGenerated": true,
           "isNullable": false,
@@ -746,6 +755,7 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
       {
         "domainObject": null,
         "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
           "isArray": false,
           "isDatabaseGenerated": true,
           "isNullable": false,
@@ -757,6 +767,7 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
       {
         "domainObject": null,
         "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
           "isArray": false,
           "isDatabaseGenerated": true,
           "isNullable": false,
@@ -771,12 +782,13 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
           "nullable": false,
           "of": DomainObjectReferenceMetadata {
             "extends": "DomainLiteral",
-            "name": "LessonSearchScopeRegion",
+            "name": "SurfBreakRegion",
           },
           "required": true,
           "type": "REFERENCE",
         },
         "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
           "isArray": false,
           "isDatabaseGenerated": false,
           "isNullable": false,
@@ -786,7 +798,7 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
             "method": "DIRECT_BY_NESTING",
             "of": DomainObjectReferenceMetadata {
               "extends": "DomainLiteral",
-              "name": "LessonSearchScopeRegion",
+              "name": "SurfBreakRegion",
             },
           },
         },
@@ -799,6 +811,7 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
           "type": "STRING",
         },
         "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
           "isArray": false,
           "isDatabaseGenerated": false,
           "isNullable": false,
