@@ -216,7 +216,7 @@ describe('readConfig', () => {
       });
 
       then('it finds every declared domain object', () => {
-        expect(outcome.config.for.objects.length).toEqual(12);
+        expect(outcome.config.for.objects.length).toEqual(14);
       });
 
       then('the hydrated config matches snapshot', () => {

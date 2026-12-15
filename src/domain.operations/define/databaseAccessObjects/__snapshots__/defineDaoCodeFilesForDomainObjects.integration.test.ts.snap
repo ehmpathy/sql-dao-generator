@@ -1066,6 +1066,421 @@ export const upsert = async (
 
 import { findById } from './findById';
 import { findByUnique } from './findByUnique';
+import { upsert } from './upsert';
+
+export const claimSearchScopeRegionDao = {
+  findById: withExpectOutput(findById),
+  findByUnique: withExpectOutput(findByUnique),
+  upsert,
+};
+
+// include an alias, for improved ease of access via autocomplete
+export const daoClaimSearchScopeRegion = claimSearchScopeRegionDao;",
+    "relpath": "claimSearchScopeRegionDao/index.ts",
+  },
+  GeneratedCodeFile {
+    "content": "import { HasMetadata } from 'type-fns';
+
+import { ClaimSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { SqlQueryFindClaimSearchScopeRegionByIdOutput as SqlQueryFindClaimSearchScopeRegionByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
+import type { AsJsonFromDbObject } from '../.generated/casts';
+import { asFromDatabase } from '../.generated/casts';
+
+export type { SqlQueryFindClaimSearchScopeRegionByIdOutputStrict };
+
+export type SqlQueryFindClaimSearchScopeRegionByIdOutputJsoned =
+  AsJsonFromDbObject<SqlQueryFindClaimSearchScopeRegionByIdOutputStrict>;
+
+export type SqlQueryFindClaimSearchScopeRegionByIdOutput =
+  | SqlQueryFindClaimSearchScopeRegionByIdOutputStrict
+  | SqlQueryFindClaimSearchScopeRegionByIdOutputJsoned;
+
+export const castFromDatabaseObject = (
+  dbObject: SqlQueryFindClaimSearchScopeRegionByIdOutput,
+): HasMetadata<ClaimSearchScopeRegion> =>
+  new ClaimSearchScopeRegion({
+    id: asFromDatabase.number(dbObject.id),
+    city: dbObject.city,
+    province: dbObject.province,
+    postal: dbObject.postal,
+  }) as HasMetadata<ClaimSearchScopeRegion>;",
+    "relpath": "claimSearchScopeRegionDao/castFromDatabaseObject.ts",
+  },
+  GeneratedCodeFile {
+    "content": "import { HasMetadata } from 'type-fns';
+import { VisualogicContext } from 'visualogic';
+
+import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
+import { ClaimSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindClaimSearchScopeRegionById } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { castFromDatabaseObject } from './castFromDatabaseObject';
+
+export const sql = \`
+  -- query_name = find_claim_search_scope_region_by_id
+  SELECT
+    claim_search_scope_region.id,
+    claim_search_scope_region.city,
+    claim_search_scope_region.province,
+    claim_search_scope_region.postal
+  FROM view_claim_search_scope_region_hydrated AS claim_search_scope_region
+  WHERE claim_search_scope_region.id = :id;
+\`;
+
+export const findById = async (
+  {
+    id,
+  }: {
+    id: number;
+  },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<ClaimSearchScopeRegion> | null> => {
+  const results = await sqlQueryFindClaimSearchScopeRegionById({
+    dbExecute: context.dbConnection.query,
+    logDebug: context.log.debug,
+    input: {
+      id,
+    },
+  });
+  const [dbObject, ...moreDbObjects] = results;
+  if (moreDbObjects.length) throw new Error('expected only one db object for this query');
+  if (!dbObject) return null;
+  return castFromDatabaseObject(dbObject);
+};",
+    "relpath": "claimSearchScopeRegionDao/findById.ts",
+  },
+  GeneratedCodeFile {
+    "content": "import { HasMetadata } from 'type-fns';
+import { VisualogicContext } from 'visualogic';
+
+import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
+import { ClaimSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindClaimSearchScopeRegionByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { castFromDatabaseObject } from './castFromDatabaseObject';
+
+export const sql = \`
+  -- query_name = find_claim_search_scope_region_by_unique
+  SELECT
+    claim_search_scope_region.id,
+    claim_search_scope_region.city,
+    claim_search_scope_region.province,
+    claim_search_scope_region.postal
+  FROM view_claim_search_scope_region_hydrated AS claim_search_scope_region
+  WHERE 1=1
+    AND (claim_search_scope_region.city = :city OR (claim_search_scope_region.city IS null AND :city::text IS null))
+    AND claim_search_scope_region.province = :province
+    AND (claim_search_scope_region.postal = :postal OR (claim_search_scope_region.postal IS null AND :postal::text IS null));
+\`;
+
+export const findByUnique = async (
+  {
+    city,
+    province,
+    postal,
+  }: {
+    city: string | null;
+    province: string;
+    postal: string | null;
+  },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<ClaimSearchScopeRegion> | null> => {
+  const results = await sqlQueryFindClaimSearchScopeRegionByUnique({
+    dbExecute: context.dbConnection.query,
+    logDebug: context.log.debug,
+    input: {
+      city,
+      province,
+      postal,
+    },
+  });
+  const [dbObject, ...moreDbObjects] = results;
+  if (moreDbObjects.length) throw new Error('expected only one db object for this query');
+  if (!dbObject) return null;
+  return castFromDatabaseObject(dbObject);
+};",
+    "relpath": "claimSearchScopeRegionDao/findByUnique.ts",
+  },
+  GeneratedCodeFile {
+    "content": "import { VisualogicContext } from 'visualogic';
+import { HasMetadata } from 'type-fns';
+
+import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
+import { ClaimSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryUpsertClaimSearchScopeRegion } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { asFromDatabase } from '../.generated/casts';
+
+export const sql = \`
+  -- query_name = upsert_claim_search_scope_region
+  SELECT
+    dgv.id
+  FROM upsert_claim_search_scope_region(
+    :city,
+    :province,
+    :postal
+  ) as dgv;
+\`;
+
+export const upsert = async (
+  {
+    claimSearchScopeRegion,
+  }: {
+    claimSearchScopeRegion: ClaimSearchScopeRegion;
+  },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<ClaimSearchScopeRegion>> => {
+  const results = await sqlQueryUpsertClaimSearchScopeRegion({
+    dbExecute: context.dbConnection.query,
+    logDebug: context.log.debug,
+    input: {
+      city: claimSearchScopeRegion.city,
+      province: claimSearchScopeRegion.province,
+      postal: claimSearchScopeRegion.postal,
+    },
+  });
+  const { id } = results[0]!; // grab the db generated values
+  return new ClaimSearchScopeRegion({ ...claimSearchScopeRegion, id: asFromDatabase.number(id) }) as HasMetadata<ClaimSearchScopeRegion>;
+};",
+    "relpath": "claimSearchScopeRegionDao/upsert.ts",
+  },
+  GeneratedCodeFile {
+    "content": "import { withExpectOutput } from 'procedure-fns';
+
+import { findById } from './findById';
+import { findByUnique } from './findByUnique';
+import { findByUuid } from './findByUuid';
+import { findByRef } from './findByRef';
+import { upsert } from './upsert';
+
+export const claimSearchScopeDao = {
+  findById: withExpectOutput(findById),
+  findByUnique: withExpectOutput(findByUnique),
+  findByUuid: withExpectOutput(findByUuid),
+  findByRef: withExpectOutput(findByRef),
+  upsert,
+};
+
+// include an alias, for improved ease of access via autocomplete
+export const daoClaimSearchScope = claimSearchScopeDao;",
+    "relpath": "claimSearchScopeDao/index.ts",
+  },
+  GeneratedCodeFile {
+    "content": "import { HasMetadata } from 'type-fns';
+
+import { ClaimSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { SqlQueryFindClaimSearchScopeByIdOutput as SqlQueryFindClaimSearchScopeByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
+import { asFromDatabase } from '../.generated/casts';
+import { castFromDatabaseObject as castClaimSearchScopeRegionFromDatabaseObject, SqlQueryFindClaimSearchScopeRegionByIdOutputJsoned } from '../claimSearchScopeRegionDao/castFromDatabaseObject';
+
+export type { SqlQueryFindClaimSearchScopeByIdOutputStrict };
+
+export const castFromDatabaseObject = (
+  dbObject: SqlQueryFindClaimSearchScopeByIdOutputStrict,
+): HasMetadata<ClaimSearchScope> =>
+  new ClaimSearchScope({
+    id: asFromDatabase.number(dbObject.id),
+    uuid: dbObject.uuid,
+    region: castClaimSearchScopeRegionFromDatabaseObject(dbObject.region as SqlQueryFindClaimSearchScopeRegionByIdOutputJsoned),
+    label: dbObject.label,
+  }) as HasMetadata<ClaimSearchScope>;",
+    "relpath": "claimSearchScopeDao/castFromDatabaseObject.ts",
+  },
+  GeneratedCodeFile {
+    "content": "import { HasMetadata } from 'type-fns';
+import { VisualogicContext } from 'visualogic';
+
+import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
+import { ClaimSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindClaimSearchScopeById } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { castFromDatabaseObject } from './castFromDatabaseObject';
+
+export const sql = \`
+  -- query_name = find_claim_search_scope_by_id
+  SELECT
+    claim_search_scope.id,
+    claim_search_scope.uuid,
+    claim_search_scope.region,
+    claim_search_scope.label
+  FROM view_claim_search_scope_hydrated AS claim_search_scope
+  WHERE claim_search_scope.id = :id;
+\`;
+
+export const findById = async (
+  {
+    id,
+  }: {
+    id: number;
+  },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<ClaimSearchScope> | null> => {
+  const results = await sqlQueryFindClaimSearchScopeById({
+    dbExecute: context.dbConnection.query,
+    logDebug: context.log.debug,
+    input: {
+      id,
+    },
+  });
+  const [dbObject, ...moreDbObjects] = results;
+  if (moreDbObjects.length) throw new Error('expected only one db object for this query');
+  if (!dbObject) return null;
+  return castFromDatabaseObject(dbObject);
+};",
+    "relpath": "claimSearchScopeDao/findById.ts",
+  },
+  GeneratedCodeFile {
+    "content": "import { HasMetadata } from 'type-fns';
+import { VisualogicContext } from 'visualogic';
+
+import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
+import { ClaimSearchScope, ClaimSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindClaimSearchScopeByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { castFromDatabaseObject } from './castFromDatabaseObject';
+import { claimSearchScopeRegionDao } from '../claimSearchScopeRegionDao';
+
+export const sql = \`
+  -- query_name = find_claim_search_scope_by_unique
+  SELECT
+    claim_search_scope.id,
+    claim_search_scope.uuid,
+    claim_search_scope.region,
+    claim_search_scope.label
+  FROM view_claim_search_scope_hydrated AS claim_search_scope
+  JOIN view_claim_search_scope_current ON claim_search_scope.id = view_claim_search_scope_current.id
+  WHERE 1=1
+    AND view_claim_search_scope_current.region_id = :regionId;
+\`;
+
+export const findByUnique = async (
+  {
+    region,
+  }: {
+    region: ClaimSearchScopeRegion;
+  },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<ClaimSearchScope> | null> => {
+  const results = await sqlQueryFindClaimSearchScopeByUnique({
+    dbExecute: context.dbConnection.query,
+    logDebug: context.log.debug,
+    input: {
+      regionId: region.id ? region.id : ((await claimSearchScopeRegionDao.findByUnique(region, context))?.id ?? -1),
+    },
+  });
+  const [dbObject, ...moreDbObjects] = results;
+  if (moreDbObjects.length) throw new Error('expected only one db object for this query');
+  if (!dbObject) return null;
+  return castFromDatabaseObject(dbObject);
+};",
+    "relpath": "claimSearchScopeDao/findByUnique.ts",
+  },
+  GeneratedCodeFile {
+    "content": "import { HasMetadata } from 'type-fns';
+import { VisualogicContext } from 'visualogic';
+
+import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
+import { ClaimSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindClaimSearchScopeByUuid } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { castFromDatabaseObject } from './castFromDatabaseObject';
+
+export const sql = \`
+  -- query_name = find_claim_search_scope_by_uuid
+  SELECT
+    claim_search_scope.id,
+    claim_search_scope.uuid,
+    claim_search_scope.region,
+    claim_search_scope.label
+  FROM view_claim_search_scope_hydrated AS claim_search_scope
+  WHERE claim_search_scope.uuid = :uuid;
+\`;
+
+export const findByUuid = async (
+  {
+    uuid,
+  }: {
+    uuid: string;
+  },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<ClaimSearchScope> | null> => {
+  const results = await sqlQueryFindClaimSearchScopeByUuid({
+    dbExecute: context.dbConnection.query,
+    logDebug: context.log.debug,
+    input: {
+      uuid,
+    },
+  });
+  const [dbObject, ...moreDbObjects] = results;
+  if (moreDbObjects.length) throw new Error('expected only one db object for this query');
+  if (!dbObject) return null;
+  return castFromDatabaseObject(dbObject);
+};",
+    "relpath": "claimSearchScopeDao/findByUuid.ts",
+  },
+  GeneratedCodeFile {
+    "content": "import { UnexpectedCodePathError } from 'helpful-errors';
+import { VisualogicContext } from 'visualogic';
+import { Ref, isRefByPrimary, isRefByUnique } from 'domain-objects';
+import { HasMetadata } from 'type-fns';
+
+import { ClaimSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
+import { findByUnique } from './findByUnique';
+import { findByUuid } from './findByUuid';
+
+export const findByRef = async (
+  input: { ref: Ref<typeof ClaimSearchScope> },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<ClaimSearchScope> | null> => {
+  if (isRefByPrimary({ of: ClaimSearchScope })(input.ref))
+    return await findByUuid(input.ref, context);
+  if (isRefByUnique({ of: ClaimSearchScope })(input.ref))
+    return await findByUnique(input.ref, context);
+  throw new UnexpectedCodePathError('invalid ref for ClaimSearchScope', { input });
+};",
+    "relpath": "claimSearchScopeDao/findByRef.ts",
+  },
+  GeneratedCodeFile {
+    "content": "import { VisualogicContext } from 'visualogic';
+import { HasMetadata } from 'type-fns';
+
+import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
+import { ClaimSearchScope, ClaimSearchScopeRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryUpsertClaimSearchScope } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { asFromDatabase } from '../.generated/casts';
+import { claimSearchScopeRegionDao } from '../claimSearchScopeRegionDao';
+
+export const sql = \`
+  -- query_name = upsert_claim_search_scope
+  SELECT
+    dgv.id, dgv.uuid
+  FROM upsert_claim_search_scope(
+    :regionId,
+    :label
+  ) as dgv;
+\`;
+
+export const upsert = async (
+  {
+    claimSearchScope,
+  }: {
+    claimSearchScope: ClaimSearchScope;
+  },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<ClaimSearchScope>> => {
+  const results = await sqlQueryUpsertClaimSearchScope({
+    dbExecute: context.dbConnection.query,
+    logDebug: context.log.debug,
+    input: {
+      regionId: claimSearchScope.region.id ? claimSearchScope.region.id : (await claimSearchScopeRegionDao.upsert({ claimSearchScopeRegion: claimSearchScope.region }, context)).id,
+      label: claimSearchScope.label,
+    },
+  });
+  const { id, uuid } = results[0]!; // grab the db generated values
+  return new ClaimSearchScope({ ...claimSearchScope, id: asFromDatabase.number(id), uuid }) as HasMetadata<ClaimSearchScope>;
+};",
+    "relpath": "claimSearchScopeDao/upsert.ts",
+  },
+  GeneratedCodeFile {
+    "content": "import { withExpectOutput } from 'procedure-fns';
+
+import { findById } from './findById';
+import { findByUnique } from './findByUnique';
 import { findByUuid } from './findByUuid';
 import { findByRef } from './findByRef';
 import { upsert } from './upsert';

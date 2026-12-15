@@ -70,6 +70,41 @@ export interface SqlTableCertificate {
   industry_id: string;
 }
 
+// types for table 'claim_search_scope'
+export interface SqlTableClaimSearchScope {
+  id: number;
+  uuid: string;
+  created_at: Date;
+  region_id: number;
+}
+
+// types for table 'claim_search_scope_cvp'
+export interface SqlTableClaimSearchScopeCvp {
+  id: number;
+  updated_at: Date;
+  claim_search_scope_id: number;
+  claim_search_scope_version_id: number;
+}
+
+// types for table 'claim_search_scope_region'
+export interface SqlTableClaimSearchScopeRegion {
+  id: number;
+  uuid: string;
+  created_at: Date;
+  city: string | null;
+  province: string;
+  postal: string | null;
+}
+
+// types for table 'claim_search_scope_version'
+export interface SqlTableClaimSearchScopeVersion {
+  id: number;
+  claim_search_scope_id: number;
+  effective_at: Date;
+  created_at: Date;
+  label: string;
+}
+
 // types for table 'geocode'
 export interface SqlTableGeocode {
   id: number;
@@ -315,6 +350,15 @@ export interface SqlFunctionBackfillCarriageCargoCvpInputByName {
 }
 export type SqlFunctionBackfillCarriageCargoCvpOutput = number;
 
+// types for function 'backfill_claim_search_scope_cvp'
+export interface SqlFunctionBackfillClaimSearchScopeCvpInput {
+  0: number | null;
+}
+export interface SqlFunctionBackfillClaimSearchScopeCvpInputByName {
+  in_limit: SqlFunctionBackfillClaimSearchScopeCvpInput['0'];
+}
+export type SqlFunctionBackfillClaimSearchScopeCvpOutput = number;
+
 // types for function 'backfill_invoice_cvp'
 export interface SqlFunctionBackfillInvoiceCvpInput {
   0: number | null;
@@ -445,6 +489,40 @@ export interface SqlFunctionUpsertCertificateInputByName {
   in_industry_id: SqlFunctionUpsertCertificateInput['1'];
 }
 export type SqlFunctionUpsertCertificateOutput = {
+  id: number;
+  uuid: string;
+  created_at: Date;
+};
+
+// types for function 'upsert_claim_search_scope'
+export interface SqlFunctionUpsertClaimSearchScopeInput {
+  0: number | null;
+  1: string | null;
+}
+export interface SqlFunctionUpsertClaimSearchScopeInputByName {
+  in_region_id: SqlFunctionUpsertClaimSearchScopeInput['0'];
+  in_label: SqlFunctionUpsertClaimSearchScopeInput['1'];
+}
+export type SqlFunctionUpsertClaimSearchScopeOutput = {
+  id: number;
+  uuid: string;
+  created_at: Date;
+  effective_at: Date;
+  updated_at: Date;
+};
+
+// types for function 'upsert_claim_search_scope_region'
+export interface SqlFunctionUpsertClaimSearchScopeRegionInput {
+  0: string | null;
+  1: string | null;
+  2: string | null;
+}
+export interface SqlFunctionUpsertClaimSearchScopeRegionInputByName {
+  in_city: SqlFunctionUpsertClaimSearchScopeRegionInput['0'];
+  in_province: SqlFunctionUpsertClaimSearchScopeRegionInput['1'];
+  in_postal: SqlFunctionUpsertClaimSearchScopeRegionInput['2'];
+}
+export type SqlFunctionUpsertClaimSearchScopeRegionOutput = {
   id: number;
   uuid: string;
   created_at: Date;
@@ -664,6 +742,33 @@ export interface SqlViewViewCertificateHydrated {
   id: SqlTableCertificate['id'];
   type: SqlTableCertificate['type'];
   industry_id: SqlTableCertificate['industry_id'];
+}
+
+// types for view 'view_claim_search_scope_current'
+export interface SqlViewViewClaimSearchScopeCurrent {
+  id: SqlTableClaimSearchScope['id'];
+  uuid: SqlTableClaimSearchScope['uuid'];
+  region_id: SqlTableClaimSearchScope['region_id'];
+  label: SqlTableClaimSearchScopeVersion['label'];
+  created_at: SqlTableClaimSearchScope['created_at'];
+  effective_at: SqlTableClaimSearchScopeVersion['effective_at'];
+  updated_at: SqlTableClaimSearchScopeVersion['created_at'];
+}
+
+// types for view 'view_claim_search_scope_hydrated'
+export interface SqlViewViewClaimSearchScopeHydrated {
+  id: SqlViewViewClaimSearchScopeCurrent['id'];
+  uuid: SqlViewViewClaimSearchScopeCurrent['uuid'];
+  region: SqlFunctionJsonBuildObjectOutput;
+  label: SqlViewViewClaimSearchScopeCurrent['label'];
+}
+
+// types for view 'view_claim_search_scope_region_hydrated'
+export interface SqlViewViewClaimSearchScopeRegionHydrated {
+  id: SqlTableClaimSearchScopeRegion['id'];
+  city: SqlTableClaimSearchScopeRegion['city'];
+  province: SqlTableClaimSearchScopeRegion['province'];
+  postal: SqlTableClaimSearchScopeRegion['postal'];
 }
 
 // types for view 'view_geocode_hydrated'
@@ -948,6 +1053,63 @@ export interface SqlQueryFindCertificateByUniqueOutput {
   id: SqlViewViewCertificateHydrated['id'];
   type: SqlViewViewCertificateHydrated['type'];
   industry_id: SqlViewViewCertificateHydrated['industry_id'];
+}
+
+// types for query 'find_claim_search_scope_by_id'
+export interface SqlQueryFindClaimSearchScopeByIdInput {
+  id: SqlViewViewClaimSearchScopeHydrated['id'];
+}
+export interface SqlQueryFindClaimSearchScopeByIdOutput {
+  id: SqlViewViewClaimSearchScopeHydrated['id'];
+  uuid: SqlViewViewClaimSearchScopeHydrated['uuid'];
+  region: SqlViewViewClaimSearchScopeHydrated['region'];
+  label: SqlViewViewClaimSearchScopeHydrated['label'];
+}
+
+// types for query 'find_claim_search_scope_by_unique'
+export interface SqlQueryFindClaimSearchScopeByUniqueInput {
+  regionId: SqlViewViewClaimSearchScopeCurrent['region_id'];
+}
+export interface SqlQueryFindClaimSearchScopeByUniqueOutput {
+  id: SqlViewViewClaimSearchScopeHydrated['id'];
+  uuid: SqlViewViewClaimSearchScopeHydrated['uuid'];
+  region: SqlViewViewClaimSearchScopeHydrated['region'];
+  label: SqlViewViewClaimSearchScopeHydrated['label'];
+}
+
+// types for query 'find_claim_search_scope_by_uuid'
+export interface SqlQueryFindClaimSearchScopeByUuidInput {
+  uuid: SqlViewViewClaimSearchScopeHydrated['uuid'];
+}
+export interface SqlQueryFindClaimSearchScopeByUuidOutput {
+  id: SqlViewViewClaimSearchScopeHydrated['id'];
+  uuid: SqlViewViewClaimSearchScopeHydrated['uuid'];
+  region: SqlViewViewClaimSearchScopeHydrated['region'];
+  label: SqlViewViewClaimSearchScopeHydrated['label'];
+}
+
+// types for query 'find_claim_search_scope_region_by_id'
+export interface SqlQueryFindClaimSearchScopeRegionByIdInput {
+  id: SqlViewViewClaimSearchScopeRegionHydrated['id'];
+}
+export interface SqlQueryFindClaimSearchScopeRegionByIdOutput {
+  id: SqlViewViewClaimSearchScopeRegionHydrated['id'];
+  city: SqlViewViewClaimSearchScopeRegionHydrated['city'];
+  province: SqlViewViewClaimSearchScopeRegionHydrated['province'];
+  postal: SqlViewViewClaimSearchScopeRegionHydrated['postal'];
+}
+
+// types for query 'find_claim_search_scope_region_by_unique'
+export interface SqlQueryFindClaimSearchScopeRegionByUniqueInput {
+  city: SqlViewViewClaimSearchScopeRegionHydrated['city'] | null;
+  province: SqlViewViewClaimSearchScopeRegionHydrated['province'];
+  postal: SqlViewViewClaimSearchScopeRegionHydrated['postal'] | null;
+}
+export interface SqlQueryFindClaimSearchScopeRegionByUniqueOutput {
+  id: SqlViewViewClaimSearchScopeRegionHydrated['id'];
+  city: SqlViewViewClaimSearchScopeRegionHydrated['city'];
+  province: SqlViewViewClaimSearchScopeRegionHydrated['province'];
+  postal: SqlViewViewClaimSearchScopeRegionHydrated['postal'];
 }
 
 // types for query 'find_geocode_by_id'
@@ -1268,6 +1430,26 @@ export interface SqlQueryUpsertCertificateInput {
 }
 export interface SqlQueryUpsertCertificateOutput {
   id: SqlFunctionUpsertCertificateOutput['id'];
+}
+
+// types for query 'upsert_claim_search_scope'
+export interface SqlQueryUpsertClaimSearchScopeInput {
+  regionId: SqlFunctionUpsertClaimSearchScopeInput['0'];
+  label: SqlFunctionUpsertClaimSearchScopeInput['1'];
+}
+export interface SqlQueryUpsertClaimSearchScopeOutput {
+  id: SqlFunctionUpsertClaimSearchScopeOutput['id'];
+  uuid: SqlFunctionUpsertClaimSearchScopeOutput['uuid'];
+}
+
+// types for query 'upsert_claim_search_scope_region'
+export interface SqlQueryUpsertClaimSearchScopeRegionInput {
+  city: SqlFunctionUpsertClaimSearchScopeRegionInput['0'];
+  province: SqlFunctionUpsertClaimSearchScopeRegionInput['1'];
+  postal: SqlFunctionUpsertClaimSearchScopeRegionInput['2'];
+}
+export interface SqlQueryUpsertClaimSearchScopeRegionOutput {
+  id: SqlFunctionUpsertClaimSearchScopeRegionOutput['id'];
 }
 
 // types for query 'upsert_geocode'

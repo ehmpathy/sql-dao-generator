@@ -1953,4 +1953,463 @@ async (
       expect(code).toMatchSnapshot();
     });
   });
+
+  given('[case2] a domain object whose unique key has nullable fields', () => {
+    // .why = ehmpathy/sql-dao-generator#53: a nullable unique key was typed non-null, and its
+    //        where clause was a plain equality, which `col = NULL` never satisfies
+    /**
+     * .what = defines findByUnique for a literal with one non-null key beside two nullable ones
+     * .why  = the mixed key shows "each nullable key, and only those" in one output
+     */
+    const buildLiteral = () => {
+      const domainObject = new DomainObjectMetadata({
+        name: 'ClaimSearchScopeRegion',
+        extends: DomainObjectVariant.DOMAIN_LITERAL,
+        properties: {
+          city: {
+            name: 'city',
+            type: DomainObjectPropertyType.STRING,
+            nullable: true,
+          },
+          province: {
+            name: 'province',
+            type: DomainObjectPropertyType.STRING,
+            required: true,
+          },
+          postal: {
+            name: 'postal',
+            type: DomainObjectPropertyType.STRING,
+            nullable: true,
+          },
+        },
+        decorations: {
+          origin: null,
+          alias: null,
+          primary: null,
+          unique: null, // a literal is unique on every field, by definition
+          updatable: null,
+        },
+      });
+      const sqlSchemaRelationship = defineSqlSchemaRelationshipForDomainObject({
+        domainObject,
+        allDomainObjects: [domainObject],
+      });
+      return defineDaoFindByMethodCodeForDomainObject({
+        domainObject,
+        sqlSchemaRelationship,
+        allSqlSchemaRelationships: [sqlSchemaRelationship],
+        findByQueryType: FindByQueryType.UNIQUE,
+      });
+    };
+
+    when('[t0] findByUnique is defined for a mixed nullable key', () => {
+      const code = buildLiteral();
+
+      then('each nullable key is typed as nullable', () => {
+        expect(code).toContain('city: string | null;');
+        expect(code).toContain('postal: string | null;');
+      });
+
+      then('a key that is not nullable stays as it was', () => {
+        expect(code).toContain('province: string;');
+        expect(code).toContain(
+          'AND claim_search_scope_region.province = :province',
+        );
+        expect(code).not.toContain('province: string | null');
+        expect(code).not.toContain(':province::text IS null');
+      });
+
+      then('each nullable key matches null to null, as the upsert does', () => {
+        expect(code).toContain(
+          'AND (claim_search_scope_region.city = :city OR (claim_search_scope_region.city IS null AND :city::text IS null))',
+        );
+        expect(code).toContain(
+          'AND (claim_search_scope_region.postal = :postal OR (claim_search_scope_region.postal IS null AND :postal::text IS null))',
+        );
+      });
+
+      then('the snapshot shows the whole file', () => {
+        expect(code).toMatchSnapshot();
+      });
+    });
+
+    when(
+      '[t1] findByUnique is defined for a unique key that is all non-null',
+      () => {
+        const domainObject = new DomainObjectMetadata({
+          name: 'Carriage',
+          extends: DomainObjectVariant.DOMAIN_ENTITY,
+          properties: {
+            id: { name: 'id', type: DomainObjectPropertyType.NUMBER },
+            uuid: { name: 'uuid', type: DomainObjectPropertyType.STRING },
+            cin: {
+              name: 'cin',
+              type: DomainObjectPropertyType.STRING,
+              required: true,
+            },
+            capacity: {
+              name: 'capacity',
+              type: DomainObjectPropertyType.NUMBER,
+              nullable: true,
+            },
+          },
+          decorations: {
+            origin: null,
+            alias: null,
+            primary: null,
+            unique: ['cin'],
+            updatable: ['capacity'],
+          },
+        });
+        const sqlSchemaRelationship =
+          defineSqlSchemaRelationshipForDomainObject({
+            domainObject,
+            allDomainObjects: [domainObject],
+          });
+        const code = defineDaoFindByMethodCodeForDomainObject({
+          domainObject,
+          sqlSchemaRelationship,
+          allSqlSchemaRelationships: [sqlSchemaRelationship],
+          findByQueryType: FindByQueryType.UNIQUE,
+        });
+
+        then('a nullable field outside the key does not touch the key', () => {
+          expect(code).toContain('cin: string;');
+          expect(code).toContain('AND carriage.cin = :cin');
+          expect(code).not.toContain('IS null');
+        });
+      },
+    );
+
+    when(
+      '[t3] findByUnique is defined for a literal whose every key is nullable',
+      () => {
+        const domainObject = new DomainObjectMetadata({
+          name: 'ClaimSearchScopeRegion',
+          extends: DomainObjectVariant.DOMAIN_LITERAL,
+          properties: {
+            city: {
+              name: 'city',
+              type: DomainObjectPropertyType.STRING,
+              nullable: true,
+            },
+            province: {
+              name: 'province',
+              type: DomainObjectPropertyType.STRING,
+              nullable: true,
+            },
+            postal: {
+              name: 'postal',
+              type: DomainObjectPropertyType.STRING,
+              nullable: true,
+            },
+          },
+          decorations: {
+            origin: null,
+            alias: null,
+            primary: null,
+            unique: null,
+            updatable: null,
+          },
+        });
+        const sqlSchemaRelationship =
+          defineSqlSchemaRelationshipForDomainObject({
+            domainObject,
+            allDomainObjects: [domainObject],
+          });
+        const code = defineDaoFindByMethodCodeForDomainObject({
+          domainObject,
+          sqlSchemaRelationship,
+          allSqlSchemaRelationships: [sqlSchemaRelationship],
+          findByQueryType: FindByQueryType.UNIQUE,
+        });
+
+        then('every key is typed as nullable', () => {
+          expect(code).toContain('city: string | null;');
+          expect(code).toContain('province: string | null;');
+          expect(code).toContain('postal: string | null;');
+        });
+
+        then('every key matches null to null', () => {
+          expect(code).toContain(
+            'AND (claim_search_scope_region.city = :city OR (claim_search_scope_region.city IS null AND :city::text IS null))',
+          );
+          expect(code).toContain(
+            'AND (claim_search_scope_region.province = :province OR (claim_search_scope_region.province IS null AND :province::text IS null))',
+          );
+          expect(code).toContain(
+            'AND (claim_search_scope_region.postal = :postal OR (claim_search_scope_region.postal IS null AND :postal::text IS null))',
+          );
+        });
+
+        then('the snapshot shows the whole file', () => {
+          expect(code).toMatchSnapshot();
+        });
+      },
+    );
+
+    when('[t4] findByUnique is defined for a nullable array key (F02)', () => {
+      const geocode = new DomainObjectMetadata({
+        name: 'Geocode',
+        extends: DomainObjectVariant.DOMAIN_LITERAL,
+        properties: {
+          latitude: {
+            name: 'latitude',
+            type: DomainObjectPropertyType.NUMBER,
+          },
+          longitude: {
+            name: 'longitude',
+            type: DomainObjectPropertyType.NUMBER,
+          },
+        },
+        decorations: {
+          origin: null,
+          alias: null,
+          primary: null,
+          unique: null,
+          updatable: null,
+        },
+      });
+      const domainObject = new DomainObjectMetadata({
+        name: 'TrainRoute',
+        extends: DomainObjectVariant.DOMAIN_ENTITY,
+        properties: {
+          id: {
+            name: 'id',
+            type: DomainObjectPropertyType.NUMBER,
+            required: false,
+          },
+          uuid: {
+            name: 'uuid',
+            type: DomainObjectPropertyType.STRING,
+            required: false,
+          },
+          geocodes: {
+            name: 'geocodes',
+            type: DomainObjectPropertyType.ARRAY,
+            of: {
+              type: DomainObjectPropertyType.REFERENCE,
+              of: {
+                name: 'Geocode',
+                extends: DomainObjectVariant.DOMAIN_LITERAL,
+              },
+            },
+            nullable: true,
+          },
+        },
+        decorations: {
+          origin: null,
+          alias: null,
+          primary: null,
+          unique: ['geocodes'],
+          updatable: [],
+        },
+      });
+      const sqlSchemaRelationship = defineSqlSchemaRelationshipForDomainObject({
+        domainObject,
+        allDomainObjects: [domainObject, geocode],
+      });
+      const geocodeSqlSchemaRelationship =
+        defineSqlSchemaRelationshipForDomainObject({
+          domainObject: geocode,
+          allDomainObjects: [domainObject, geocode],
+        });
+      const code = defineDaoFindByMethodCodeForDomainObject({
+        domainObject,
+        sqlSchemaRelationship,
+        allSqlSchemaRelationships: [
+          sqlSchemaRelationship,
+          geocodeSqlSchemaRelationship,
+        ],
+        findByQueryType: FindByQueryType.UNIQUE,
+      });
+
+      then(
+        'the array key stays non-null, since a null reads as an empty array',
+        () => {
+          expect(code).toContain('geocodes: Geocode[];');
+          expect(code).not.toContain('geocodes: Geocode[] | null');
+          expect(code).not.toContain('IS null');
+          expect(code).toMatchSnapshot();
+        },
+      );
+    });
+
+    when(
+      '[t5] findByUnique is defined for a nullable directly declared reference key',
+      () => {
+        const domainObject = new DomainObjectMetadata({
+          name: 'CarriageCargo',
+          extends: DomainObjectVariant.DOMAIN_ENTITY,
+          properties: {
+            id: {
+              name: 'id',
+              type: DomainObjectPropertyType.NUMBER,
+              required: false,
+            },
+            uuid: {
+              name: 'uuid',
+              type: DomainObjectPropertyType.STRING,
+              required: false,
+            },
+            carriageRef: {
+              name: 'carriageRef',
+              type: DomainObjectPropertyType.REFERENCE,
+              nullable: true,
+              of: {
+                name: 'Carriage',
+                extends: DomainObjectVariant.DOMAIN_ENTITY,
+              },
+            },
+          },
+          decorations: {
+            origin: null,
+            alias: null,
+            primary: null,
+            unique: ['carriageRef'],
+            updatable: [],
+          },
+        });
+        const sqlSchemaRelationship =
+          defineSqlSchemaRelationshipForDomainObject({
+            domainObject,
+            allDomainObjects: [domainObject],
+          });
+        const carriageSqlSchemaRelationship =
+          defineSqlSchemaRelationshipForDomainObject({
+            domainObject: new DomainObjectMetadata({
+              name: 'Carriage',
+              extends: DomainObjectVariant.DOMAIN_ENTITY,
+              properties: {
+                uuid: {
+                  name: 'uuid',
+                  type: DomainObjectPropertyType.STRING,
+                },
+              },
+              decorations: {
+                origin: null,
+                alias: null,
+                primary: ['uuid'],
+                unique: ['uuid'],
+                updatable: [],
+              },
+            }),
+            allDomainObjects: [domainObject],
+          });
+        const code = defineDaoFindByMethodCodeForDomainObject({
+          domainObject,
+          sqlSchemaRelationship,
+          allSqlSchemaRelationships: [
+            sqlSchemaRelationship,
+            carriageSqlSchemaRelationship,
+          ],
+          findByQueryType: FindByQueryType.UNIQUE,
+        });
+
+        then('the ref key is typed as nullable', () => {
+          expect(code).toContain('carriageRef: Ref<typeof Carriage> | null');
+        });
+
+        then('the where clause matches a null uuid to null', () => {
+          expect(code).toContain(':carriageUuid::text IS null');
+        });
+
+        then('the snapshot shows the whole file', () => {
+          expect(code).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t2] findByUnique is defined for a nullable nested literal key',
+      () => {
+        const domainObject = new DomainObjectMetadata({
+          name: 'Station',
+          extends: DomainObjectVariant.DOMAIN_ENTITY,
+          properties: {
+            id: { name: 'id', type: DomainObjectPropertyType.NUMBER },
+            uuid: { name: 'uuid', type: DomainObjectPropertyType.STRING },
+            geocode: {
+              name: 'geocode',
+              type: DomainObjectPropertyType.REFERENCE,
+              nullable: true,
+              of: {
+                extends: DomainObjectVariant.DOMAIN_LITERAL,
+                name: 'Geocode',
+              },
+            },
+          },
+          decorations: {
+            origin: null,
+            alias: null,
+            primary: null,
+            unique: ['geocode'],
+            updatable: [],
+          },
+        });
+        const sqlSchemaRelationship =
+          defineSqlSchemaRelationshipForDomainObject({
+            domainObject,
+            allDomainObjects: [domainObject],
+          });
+        const geocodeSqlSchemaRelationship =
+          defineSqlSchemaRelationshipForDomainObject({
+            domainObject: new DomainObjectMetadata({
+              name: 'Geocode',
+              extends: DomainObjectVariant.DOMAIN_LITERAL,
+              properties: {
+                latitude: {
+                  name: 'latitude',
+                  type: DomainObjectPropertyType.NUMBER,
+                },
+                longitude: {
+                  name: 'longitude',
+                  type: DomainObjectPropertyType.NUMBER,
+                },
+              },
+              decorations: {
+                origin: null,
+                alias: null,
+                primary: null,
+                unique: null,
+                updatable: null,
+              },
+            }),
+            allDomainObjects: [domainObject],
+          });
+        const code = defineDaoFindByMethodCodeForDomainObject({
+          domainObject,
+          sqlSchemaRelationship,
+          allSqlSchemaRelationships: [
+            sqlSchemaRelationship,
+            geocodeSqlSchemaRelationship,
+          ],
+          findByQueryType: FindByQueryType.UNIQUE,
+        });
+
+        then('the key is typed as nullable', () => {
+          expect(code).toContain('geocode: Geocode | null;');
+        });
+
+        then('the where clause matches a null geocode_id', () => {
+          expect(code).toContain(
+            'AND (view_station_current.geocode_id = :geocodeId OR (view_station_current.geocode_id IS null AND :geocodeId::text IS null))',
+          );
+        });
+
+        then(
+          'a null geocode is passed on as a null id, never dereferenced',
+          () => {
+            expect(code).toContain(
+              'geocodeId: geocode === null ? null : geocode.id',
+            );
+          },
+        );
+
+        then('the snapshot shows the whole file', () => {
+          expect(code).toMatchSnapshot();
+        });
+      },
+    );
+  });
 });

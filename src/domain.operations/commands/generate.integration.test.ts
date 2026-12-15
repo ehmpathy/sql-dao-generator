@@ -1,11 +1,15 @@
 import pg from 'pg';
 import shell from 'shelljs';
-import { given, then, useBeforeAll, when } from 'test-fns';
+import { getError, given, then, useBeforeAll, when } from 'test-fns';
 import type { HasMetadata } from 'type-fns';
 import type { VisualogicContext } from 'visualogic';
+import { pg as prepare } from 'yesql';
 
 import { uuid } from '@/src/deps';
 import { carriageDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/carriageDao';
+import { claimSearchScopeDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/claimSearchScopeDao';
+import { claimSearchScopeRegionDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/claimSearchScopeRegionDao';
+import { sql as sqlFindClaimSearchScopeRegionByUnique } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/claimSearchScopeRegionDao/findByUnique';
 import { geocodeDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/geocodeDao';
 import { invoiceDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/invoiceDao';
 import { locomotiveDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/locomotiveDao';
@@ -17,6 +21,8 @@ import {
   CarriagePurpose,
   Certificate,
   CertificateType,
+  ClaimSearchScope,
+  ClaimSearchScopeRegion,
   Geocode,
   Invoice,
   InvoiceLineItem,
@@ -756,6 +762,295 @@ describe('generate', () => {
               expect(rowsUnwrapped[0]!.certificates).toEqual(null);
             },
           );
+        });
+      });
+    });
+
+    /**
+     * .what = findByUnique on a unique key whose fields may be null
+     * .why  = ehmpathy/sql-dao-generator#53: the key was typed non-null, and `col = NULL` is never
+     *         true in sql, so a record the upsert had matched by its null key could not be found
+     * .note = each case scopes its records to a fresh province, so reruns and cases never meet
+     */
+    describe('claimSearchScopeRegionDao', () => {
+      given('[case1] a region with a null city and a null postal', () => {
+        const province = `TX-${uuid()}`;
+        const scene = useBeforeAll(async () => {
+          const statewide = await claimSearchScopeRegionDao.upsert(
+            {
+              claimSearchScopeRegion: new ClaimSearchScopeRegion({
+                city: null,
+                province,
+                postal: null,
+              }),
+            },
+            context,
+          );
+          return { statewide };
+        });
+
+        when('[t0] it is found by its null keys', () => {
+          then('findByUnique returns the region upsert stored', async () => {
+            const found = await claimSearchScopeRegionDao.findByUnique(
+              { city: null, province, postal: null },
+              context,
+            );
+            expect(found).toEqual(scene.statewide);
+            expect(found?.city).toEqual(null);
+          });
+        });
+
+        when('[t1] it is found by a city, which it does not have', () => {
+          then(
+            'findByUnique returns null — a value never matches a null',
+            async () => {
+              const found = await claimSearchScopeRegionDao.findByUnique(
+                { city: 'Austin', province, postal: null },
+                context,
+              );
+              expect(found).toEqual(null);
+            },
+          );
+        });
+      });
+
+      given(
+        '[case2] a statewide region and an Austin region side by side',
+        () => {
+          const province = `TX-${uuid()}`;
+          const scene = useBeforeAll(async () => {
+            const statewide = await claimSearchScopeRegionDao.upsert(
+              {
+                claimSearchScopeRegion: new ClaimSearchScopeRegion({
+                  city: null,
+                  province,
+                  postal: null,
+                }),
+              },
+              context,
+            );
+            const austin = await claimSearchScopeRegionDao.upsert(
+              {
+                claimSearchScopeRegion: new ClaimSearchScopeRegion({
+                  city: 'Austin',
+                  province,
+                  postal: '78701',
+                }),
+              },
+              context,
+            );
+            return { statewide, austin };
+          });
+
+          when('[t0] the statewide region is looked up', () => {
+            then('it returns the statewide region, never Austin', async () => {
+              const found = await claimSearchScopeRegionDao.findByUnique(
+                { city: null, province, postal: null },
+                context,
+              );
+              expect(found).toEqual(scene.statewide);
+            });
+          });
+
+          when('[t1] Austin is looked up', () => {
+            then('it returns Austin, never the statewide region', async () => {
+              const found = await claimSearchScopeRegionDao.findByUnique(
+                { city: 'Austin', province, postal: '78701' },
+                context,
+              );
+              expect(found).toEqual(scene.austin);
+            });
+          });
+
+          when('[t2] a city with no region on record is looked up', () => {
+            then('it returns null', async () => {
+              const found = await claimSearchScopeRegionDao.findByUnique(
+                { city: 'Dallas', province, postal: '75201' },
+                context,
+              );
+              expect(found).toEqual(null);
+            });
+          });
+
+          when('[t3] Austin is looked up with a null postal', () => {
+            then(
+              'it returns null — a null never matches the stored 78701',
+              async () => {
+                const found = await claimSearchScopeRegionDao.findByUnique(
+                  { city: 'Austin', province, postal: null },
+                  context,
+                );
+                expect(found).toEqual(null);
+              },
+            );
+          });
+
+          when(
+            '[t4] null is passed for the province, which is not nullable',
+            () => {
+              then(
+                'the compiler refuses it, and the lookup finds no record',
+                async () => {
+                  const found = await claimSearchScopeRegionDao.findByUnique(
+                    {
+                      city: null,
+                      // @ts-expect-error: province is not nullable, so null is a compile error
+                      province: null,
+                      postal: null,
+                    },
+                    context,
+                  );
+                  expect(found).toEqual(null);
+                },
+              );
+            },
+          );
+        },
+      );
+
+      given('[case3] a race has stored the statewide region twice', () => {
+        const province = `TX-${uuid()}`;
+        beforeAll(async () => {
+          await claimSearchScopeRegionDao.upsert(
+            {
+              claimSearchScopeRegion: new ClaimSearchScopeRegion({
+                city: null,
+                province,
+                postal: null,
+              }),
+            },
+            context,
+          );
+
+          // the table's plain UNIQUE treats null keys as distinct, so a second insert is let through
+          await dbConnection.query({
+            sql: 'INSERT INTO claim_search_scope_region (uuid, city, province, postal) VALUES (uuid_generate_v4(), NULL, $1, NULL)',
+            values: [province],
+          });
+        });
+
+        when('[t0] the statewide region is looked up', () => {
+          then('it throws loud, and never picks one twin', async () => {
+            const error = await getError(
+              claimSearchScopeRegionDao.findByUnique(
+                { city: null, province, postal: null },
+                context,
+              ),
+            );
+            expect(error.message).toContain(
+              'expected only one db object for this query',
+            );
+
+            // .note = what a consumer reads when two null-keyed records exist. the table's plain UNIQUE
+            //         lets a null key repeat; the cure is `NULLS NOT DISTINCT` (postgres 15), upstream
+            expect(error.message).toMatchSnapshot();
+          });
+        });
+      });
+
+      given('[case4] the unique index can serve a null-safe key', () => {
+        // .what = the plan of the generated query for a key, with the table scan switched off
+        // .why  = with the scan off, a plan that skips the unique index means the clause cannot
+        //         use it at all; the probe asks "can the index serve this clause", which the planner's
+        //         statistics, the table size, and the other cases' records cannot change
+        const province = `explain-${uuid()}`;
+        const explain = async (input: {
+          city: string | null;
+          postal: string | null;
+        }) => {
+          const { text, values } = prepare(
+            sqlFindClaimSearchScopeRegionByUnique,
+          )({ ...input, province });
+          try {
+            await dbConnection.query({ sql: 'BEGIN' });
+            await dbConnection.query({ sql: 'SET LOCAL enable_seqscan = off' });
+            const { rows } = await dbConnection.query({
+              sql: `EXPLAIN ${text}`,
+              values,
+            });
+            return rows.map((row) => row['QUERY PLAN']).join('\n');
+          } finally {
+            await dbConnection.query({ sql: 'ROLLBACK' });
+          }
+        };
+
+        when('[t0] findByUnique is planned for a key that is all null', () => {
+          then(
+            'the unique index serves it, never a scan of the table',
+            async () => {
+              const plan = await explain({ city: null, postal: null });
+              expect(plan).toContain('claim_search_scope_region_ux1');
+              expect(plan).toMatch(/Index Cond:.*city.*province.*postal/);
+              expect(plan).not.toContain(
+                'Seq Scan on claim_search_scope_region',
+              );
+            },
+          );
+        });
+
+        when(
+          '[t0b] findByUnique is planned for a key that is part null',
+          () => {
+            then(
+              'the unique index serves it, never a scan of the table',
+              async () => {
+                const plan = await explain({ city: null, postal: 'p-100' });
+                expect(plan).toContain('claim_search_scope_region_ux1');
+                expect(plan).toMatch(/Index Cond:.*city.*province.*postal/);
+                expect(plan).not.toContain(
+                  'Seq Scan on claim_search_scope_region',
+                );
+              },
+            );
+          },
+        );
+
+        when(
+          '[t1] findByUnique is planned for a key that is all valued',
+          () => {
+            then(
+              'the unique index serves it, never a scan of the table',
+              async () => {
+                const plan = await explain({ city: 'city-1', postal: 'p-1' });
+                expect(plan).toContain('claim_search_scope_region_ux1');
+                expect(plan).toMatch(/Index Cond:.*city.*province.*postal/);
+                expect(plan).not.toContain(
+                  'Seq Scan on claim_search_scope_region',
+                );
+              },
+            );
+          },
+        );
+      });
+    });
+
+    describe('claimSearchScopeDao', () => {
+      given('[case1] a scope identified by a region with a null city', () => {
+        const province = `TX-${uuid()}`;
+        const region = () =>
+          new ClaimSearchScopeRegion({ city: null, province, postal: null });
+        const scene = useBeforeAll(async () => {
+          const scope = await claimSearchScopeDao.upsert(
+            {
+              claimSearchScope: new ClaimSearchScope({
+                region: region(),
+                label: 'statewide',
+              }),
+            },
+            context,
+          );
+          return { scope };
+        });
+
+        when('[t0] it is found by its region, which has a null field', () => {
+          then('findByUnique returns the scope, and never misses', async () => {
+            const found = await claimSearchScopeDao.findByUnique(
+              { region: region() },
+              context,
+            );
+            expect(found?.label).toEqual('statewide');
+            expect(found?.id).toEqual(scene.scope.id);
+          });
         });
       });
     });

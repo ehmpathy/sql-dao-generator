@@ -14,6 +14,13 @@ import { sql as sqlQueryUpsertCarriageSql } from '../carriageDao/upsert';
 import { sql as sqlQueryFindCertificateByIdSql } from '../certificateDao/findById';
 import { sql as sqlQueryFindCertificateByUniqueSql } from '../certificateDao/findByUnique';
 import { sql as sqlQueryUpsertCertificateSql } from '../certificateDao/upsert';
+import { sql as sqlQueryFindClaimSearchScopeByIdSql } from '../claimSearchScopeDao/findById';
+import { sql as sqlQueryFindClaimSearchScopeByUniqueSql } from '../claimSearchScopeDao/findByUnique';
+import { sql as sqlQueryFindClaimSearchScopeByUuidSql } from '../claimSearchScopeDao/findByUuid';
+import { sql as sqlQueryUpsertClaimSearchScopeSql } from '../claimSearchScopeDao/upsert';
+import { sql as sqlQueryFindClaimSearchScopeRegionByIdSql } from '../claimSearchScopeRegionDao/findById';
+import { sql as sqlQueryFindClaimSearchScopeRegionByUniqueSql } from '../claimSearchScopeRegionDao/findByUnique';
+import { sql as sqlQueryUpsertClaimSearchScopeRegionSql } from '../claimSearchScopeRegionDao/upsert';
 import { sql as sqlQueryFindGeocodeByIdSql } from '../geocodeDao/findById';
 import { sql as sqlQueryFindGeocodeByUniqueSql } from '../geocodeDao/findByUnique';
 import { sql as sqlQueryUpsertGeocodeSql } from '../geocodeDao/upsert';
@@ -66,6 +73,16 @@ import {
   SqlQueryFindCertificateByIdOutput,
   SqlQueryFindCertificateByUniqueInput,
   SqlQueryFindCertificateByUniqueOutput,
+  SqlQueryFindClaimSearchScopeByIdInput,
+  SqlQueryFindClaimSearchScopeByIdOutput,
+  SqlQueryFindClaimSearchScopeByUniqueInput,
+  SqlQueryFindClaimSearchScopeByUniqueOutput,
+  SqlQueryFindClaimSearchScopeByUuidInput,
+  SqlQueryFindClaimSearchScopeByUuidOutput,
+  SqlQueryFindClaimSearchScopeRegionByIdInput,
+  SqlQueryFindClaimSearchScopeRegionByIdOutput,
+  SqlQueryFindClaimSearchScopeRegionByUniqueInput,
+  SqlQueryFindClaimSearchScopeRegionByUniqueOutput,
   SqlQueryFindGeocodeByIdInput,
   SqlQueryFindGeocodeByIdOutput,
   SqlQueryFindGeocodeByUniqueInput,
@@ -116,6 +133,10 @@ import {
   SqlQueryUpsertCarriageOutput,
   SqlQueryUpsertCertificateInput,
   SqlQueryUpsertCertificateOutput,
+  SqlQueryUpsertClaimSearchScopeInput,
+  SqlQueryUpsertClaimSearchScopeOutput,
+  SqlQueryUpsertClaimSearchScopeRegionInput,
+  SqlQueryUpsertClaimSearchScopeRegionOutput,
   SqlQueryUpsertGeocodeInput,
   SqlQueryUpsertGeocodeOutput,
   SqlQueryUpsertInvoiceInput,
@@ -363,6 +384,96 @@ export const sqlQueryFindCertificateByUnique = async ({
     logDebug,
     name: 'sqlQueryFindCertificateByUnique',
     sql: sqlQueryFindCertificateByUniqueSql,
+    input,
+  });
+
+// client method for query 'find_claim_search_scope_by_id'
+export const sqlQueryFindClaimSearchScopeById = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryFindClaimSearchScopeByIdInput;
+}): Promise<SqlQueryFindClaimSearchScopeByIdOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryFindClaimSearchScopeById',
+    sql: sqlQueryFindClaimSearchScopeByIdSql,
+    input,
+  });
+
+// client method for query 'find_claim_search_scope_by_unique'
+export const sqlQueryFindClaimSearchScopeByUnique = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryFindClaimSearchScopeByUniqueInput;
+}): Promise<SqlQueryFindClaimSearchScopeByUniqueOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryFindClaimSearchScopeByUnique',
+    sql: sqlQueryFindClaimSearchScopeByUniqueSql,
+    input,
+  });
+
+// client method for query 'find_claim_search_scope_by_uuid'
+export const sqlQueryFindClaimSearchScopeByUuid = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryFindClaimSearchScopeByUuidInput;
+}): Promise<SqlQueryFindClaimSearchScopeByUuidOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryFindClaimSearchScopeByUuid',
+    sql: sqlQueryFindClaimSearchScopeByUuidSql,
+    input,
+  });
+
+// client method for query 'find_claim_search_scope_region_by_id'
+export const sqlQueryFindClaimSearchScopeRegionById = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryFindClaimSearchScopeRegionByIdInput;
+}): Promise<SqlQueryFindClaimSearchScopeRegionByIdOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryFindClaimSearchScopeRegionById',
+    sql: sqlQueryFindClaimSearchScopeRegionByIdSql,
+    input,
+  });
+
+// client method for query 'find_claim_search_scope_region_by_unique'
+export const sqlQueryFindClaimSearchScopeRegionByUnique = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryFindClaimSearchScopeRegionByUniqueInput;
+}): Promise<SqlQueryFindClaimSearchScopeRegionByUniqueOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryFindClaimSearchScopeRegionByUnique',
+    sql: sqlQueryFindClaimSearchScopeRegionByUniqueSql,
     input,
   });
 
@@ -813,6 +924,42 @@ export const sqlQueryUpsertCertificate = async ({
     logDebug,
     name: 'sqlQueryUpsertCertificate',
     sql: sqlQueryUpsertCertificateSql,
+    input,
+  });
+
+// client method for query 'upsert_claim_search_scope'
+export const sqlQueryUpsertClaimSearchScope = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryUpsertClaimSearchScopeInput;
+}): Promise<SqlQueryUpsertClaimSearchScopeOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryUpsertClaimSearchScope',
+    sql: sqlQueryUpsertClaimSearchScopeSql,
+    input,
+  });
+
+// client method for query 'upsert_claim_search_scope_region'
+export const sqlQueryUpsertClaimSearchScopeRegion = async ({
+  dbExecute,
+  logDebug,
+  input,
+}: {
+  dbExecute: DatabaseExecuteCommand;
+  logDebug: LogMethod;
+  input: SqlQueryUpsertClaimSearchScopeRegionInput;
+}): Promise<SqlQueryUpsertClaimSearchScopeRegionOutput[]> =>
+  executeQueryWithBestPractices({
+    dbExecute,
+    logDebug,
+    name: 'sqlQueryUpsertClaimSearchScopeRegion',
+    sql: sqlQueryUpsertClaimSearchScopeRegionSql,
     input,
   });
 

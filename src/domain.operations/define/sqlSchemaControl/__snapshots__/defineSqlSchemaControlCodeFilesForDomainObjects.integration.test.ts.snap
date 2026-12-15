@@ -32,6 +32,14 @@ GeneratedCodeFile {
 - type: resource
   path: ./functions/upsert_certificate.sql
 
+# claim_search_scope_region
+- type: resource
+  path: ./tables/claim_search_scope_region.sql
+- type: resource
+  path: ./views/view_claim_search_scope_region_hydrated.sql
+- type: resource
+  path: ./functions/upsert_claim_search_scope_region.sql
+
 # geocode
 - type: resource
   path: ./tables/geocode.sql
@@ -93,6 +101,20 @@ GeneratedCodeFile {
   path: ./views/view_train_station_hydrated.sql
 - type: resource
   path: ./functions/upsert_train_station.sql
+
+# claim_search_scope
+- type: resource
+  path: ./tables/claim_search_scope.sql
+- type: resource
+  path: ./tables/claim_search_scope_version.sql
+- type: resource
+  path: ./tables/claim_search_scope_cvp.sql
+- type: resource
+  path: ./views/view_claim_search_scope_current.sql
+- type: resource
+  path: ./views/view_claim_search_scope_hydrated.sql
+- type: resource
+  path: ./functions/upsert_claim_search_scope.sql
 
 # invoice_line_item
 - type: resource

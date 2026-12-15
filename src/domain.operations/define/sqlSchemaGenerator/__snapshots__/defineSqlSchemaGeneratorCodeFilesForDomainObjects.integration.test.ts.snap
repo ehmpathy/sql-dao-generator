@@ -7,6 +7,8 @@ exports[`defineSqlSchemaGeneratorCodeFilesForDomainObjects should work on the ex
 import { carriage } from './carriage.ts';
 import { carriageCargo } from './carriageCargo.ts';
 import { certificate } from './certificate.ts';
+import { claimSearchScope } from './claimSearchScope.ts';
+import { claimSearchScopeRegion } from './claimSearchScopeRegion.ts';
 import { geocode } from './geocode.ts';
 import { invoice } from './invoice.ts';
 import { invoiceLineItem } from './invoiceLineItem.ts';
@@ -25,6 +27,8 @@ export const generateSqlSchemasFor = [
   carriage,
   carriageCargo,
   certificate,
+  claimSearchScopeRegion,
+  claimSearchScope,
   trainEngineer,
   geocode,
   price,
@@ -108,6 +112,40 @@ export const certificate: Literal = new Literal({
   },
 });",
     "relpath": "certificate.ts",
+  },
+  GeneratedCodeFile {
+    "content": "import { Literal, prop } from 'sql-schema-generator';
+
+/**
+ * sql-schema for the domain literal 'ClaimSearchScopeRegion'
+ */
+export const claimSearchScopeRegion: Literal = new Literal({
+  name: 'claim_search_scope_region',
+  properties: {
+    city: { ...prop.VARCHAR(), nullable: true },
+    province: prop.VARCHAR(),
+    postal: { ...prop.VARCHAR(), nullable: true },
+  },
+});",
+    "relpath": "claimSearchScopeRegion.ts",
+  },
+  GeneratedCodeFile {
+    "content": "import { Entity, prop } from 'sql-schema-generator';
+
+import { claimSearchScopeRegion } from './claimSearchScopeRegion.ts';
+
+/**
+ * sql-schema for the domain entity 'ClaimSearchScope'
+ */
+export const claimSearchScope: Entity = new Entity({
+  name: 'claim_search_scope',
+  properties: {
+    region_id: prop.REFERENCES(claimSearchScopeRegion),
+    label: { ...prop.VARCHAR(), updatable: true },
+  },
+  unique: ['region_id'],
+});",
+    "relpath": "claimSearchScope.ts",
   },
   GeneratedCodeFile {
     "content": "import { Entity, prop } from 'sql-schema-generator';
@@ -333,6 +371,34 @@ export const trainLocatedEvent: Event = new Event({
     certificate.industry_id
   FROM certificate;",
     "relpath": "../sql/views/view_certificate_hydrated.sql",
+  },
+  GeneratedCodeFile {
+    "content": "CREATE OR REPLACE VIEW view_claim_search_scope_region_hydrated AS
+  SELECT
+    claim_search_scope_region.id,
+    claim_search_scope_region.city,
+    claim_search_scope_region.province,
+    claim_search_scope_region.postal
+  FROM claim_search_scope_region;",
+    "relpath": "../sql/views/view_claim_search_scope_region_hydrated.sql",
+  },
+  GeneratedCodeFile {
+    "content": "CREATE OR REPLACE VIEW view_claim_search_scope_hydrated AS
+  SELECT
+    claim_search_scope.id,
+    claim_search_scope.uuid,
+    (
+      SELECT json_build_object(
+        'id', claim_search_scope_region.id,
+        'city', claim_search_scope_region.city,
+        'province', claim_search_scope_region.province,
+        'postal', claim_search_scope_region.postal
+      ) AS json_build_object
+      FROM claim_search_scope_region WHERE claim_search_scope_region.id = claim_search_scope.region_id
+    ) AS region,
+    claim_search_scope.label
+  FROM view_claim_search_scope_current claim_search_scope;",
+    "relpath": "../sql/views/view_claim_search_scope_hydrated.sql",
   },
   GeneratedCodeFile {
     "content": "CREATE OR REPLACE VIEW view_train_engineer_hydrated AS

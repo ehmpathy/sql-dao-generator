@@ -22,6 +22,7 @@ import {
 import { defineQueryInputExpressionForSqlSchemaProperty } from './defineQueryInputExpressionForSqlSchemaProperty';
 import { getAllExternalExplicitReferenceDomainObjectNames } from './getAllExternalExplicitReferenceDomainObjectNames';
 import { getOneDbObjectKeyForProperty } from './getOneDbObjectKeyForProperty';
+import { getOneQueryTokenForSoloProperty } from './getOneQueryTokenForSoloProperty';
 import { getReferencedDomainObjectNames } from './getReferencedDomainObjectNames';
 
 export enum FindByQueryType {
@@ -95,6 +96,16 @@ const getTypescriptTypeForDomainObjectProperty = ({
     domainObjectPropertyName: domainObjectProperty.name,
   }); // fail fast
 };
+
+/**
+ * .what = whether a unique key field is declared nullable and is not an array
+ * .why = only such a key accepts null in findByUnique; an array key reads null as an empty array, so it stays non-null
+ */
+const isNullableSoloKey = ({
+  sqlSchemaProperty,
+}: {
+  sqlSchemaProperty: SqlSchemaPropertyMetadata;
+}): boolean => sqlSchemaProperty.isNullable && !sqlSchemaProperty.isArray;
 
 export const defineDaoFindByMethodCodeForDomainObject = ({
   domainObject,
@@ -247,7 +258,8 @@ export const defineDaoFindByMethodCodeForDomainObject = ({
             const sourceTableAlias = isDirectlyNestedDomainLiteral
               ? `view_${sqlSchemaName}_current`
               : sqlSchemaName;
-            return `${sourceTableAlias}.${sqlSchemaPropertyName} = ${defineQueryInputExpressionForSqlSchemaProperty(
+            const column = `${sourceTableAlias}.${sqlSchemaPropertyName}`;
+            const equality = `${column} = ${defineQueryInputExpressionForSqlSchemaProperty(
               {
                 sqlSchemaName,
                 sqlSchemaProperty,
@@ -255,6 +267,15 @@ export const defineDaoFindByMethodCodeForDomainObject = ({
                 allSqlSchemaRelationships,
               },
             )}`;
+
+            // a null key matches a null column, as the upsert does
+            if (!isNullableSoloKey({ sqlSchemaProperty })) return equality;
+            const queryToken = getOneQueryTokenForSoloProperty({
+              domainObjectProperty,
+              sqlSchemaProperty,
+            });
+            // `::text` types the token: pg refuses a bare `:x IS null`; sql-code-generator reads the cast as a null test
+            return `(${equality} OR (${column} IS null AND :${queryToken}::text IS null))`;
           },
         );
       if (!conditions)
@@ -309,7 +330,11 @@ export const defineDaoFindByMethodCodeForDomainObject = ({
               domainObjectName: domainObject.name,
             });
             return {
-              [domainObjectProperty.name]: typeOfProperty,
+              [domainObjectProperty.name]: isNullableSoloKey({
+                sqlSchemaProperty,
+              })
+                ? `${typeOfProperty} | null`
+                : typeOfProperty,
             };
           },
         );
