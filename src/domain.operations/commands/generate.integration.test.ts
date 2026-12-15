@@ -7,11 +7,11 @@ import { pg as prepare } from 'yesql';
 
 import { uuid } from '@/src/deps';
 import { carriageDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/carriageDao';
+import { geocodeDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/geocodeDao';
+import { invoiceDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/invoiceDao';
 import { lessonSearchScopeDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/lessonSearchScopeDao';
 import { lessonSearchScopeRegionDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/lessonSearchScopeRegionDao';
 import { sql as sqlFindLessonSearchScopeRegionByUnique } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/lessonSearchScopeRegionDao/findByUnique';
-import { geocodeDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/geocodeDao';
-import { invoiceDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/invoiceDao';
 import { locomotiveDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/locomotiveDao';
 import { trainDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/trainDao';
 import { trainEngineerDao } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/trainEngineerDao';
@@ -21,12 +21,12 @@ import {
   CarriagePurpose,
   Certificate,
   CertificateType,
-  LessonSearchScope,
-  LessonSearchScopeRegion,
   Geocode,
   Invoice,
   InvoiceLineItem,
   InvoiceStatus,
+  LessonSearchScope,
+  LessonSearchScopeRegion,
   Locomotive,
   LocomotiveFuel,
   Price,
