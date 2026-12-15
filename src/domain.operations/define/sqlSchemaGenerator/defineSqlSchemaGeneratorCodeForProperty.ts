@@ -122,6 +122,20 @@ If you'd like to store this array, try one of these options:
         .map((option) => `'${option}'`)
         .join(', ')}])`;
 
+    // handle a nominal (a glossary type like IsoDateStamp or IsoPriceWords) as the primitive it brands
+    const nominalOf = domainObjectProperty.of;
+    if (
+      domainObjectProperty.type === DomainObjectPropertyType.NOMINAL &&
+      nominalOf &&
+      typeof nominalOf === 'object' &&
+      'primitive' in nominalOf
+    ) {
+      const nominalProp = definePropExpressionForPrimitiveType(
+        nominalOf.primitive,
+      );
+      if (nominalProp) return nominalProp;
+    }
+
     // handle unsupported primitive
     throw new UnexpectedCodePathError(
       'unsupported domain object property type',

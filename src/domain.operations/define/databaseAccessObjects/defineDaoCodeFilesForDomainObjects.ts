@@ -3,6 +3,7 @@ import type { DomainObjectMetadata } from 'domain-objects-metadata';
 import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
 import { UnexpectedCodePathDetectedError } from '@/src/domain.operations/UnexpectedCodePathDetectedError';
 
+import { isAnyIsoTimeStampDeclared } from '../isAnyIsoTimeStampDeclared';
 import { defineDaoCastsCodeFile } from './defineDaoCastsCodeFile';
 import { defineDaoCodeFilesForDomainObject } from './defineDaoCodeFilesForDomainObject';
 
@@ -19,7 +20,9 @@ export const defineDaoCodeFilesForDomainObjects = ({
   sqlSchemaRelationships: SqlSchemaToDomainObjectRelationship[];
 }) => [
   // the shared casts module, defined once and imported by every dao that needs a cast
-  defineDaoCastsCodeFile(),
+  defineDaoCastsCodeFile({
+    withIsoTime: isAnyIsoTimeStampDeclared({ domainObjects }),
+  }),
 
   // then one set of files per domain object
   ...domainObjects.flatMap((domainObject) => {

@@ -37,5 +37,5 @@ export const upsert = async (
     },
   });
   const { id, uuid, created_at: createdAt, effective_at: effectiveAt, updated_at: updatedAt } = results[0]!; // grab the db generated values
-  return new Locomotive({ ...locomotive, id: asFromDatabase.number(id), uuid, createdAt: asFromDatabase.date(createdAt), effectiveAt: asFromDatabase.date(effectiveAt), updatedAt: asFromDatabase.date(updatedAt) }) as HasMetadata<Locomotive>;
+  return new Locomotive({ ...locomotive, id: asFromDatabase.number(id), uuid, createdAt: asFromDatabase.date(createdAt), effectiveAt: asFromDatabase.date(effectiveAt), updatedAt: asFromDatabase.isoTimeStamp(updatedAt) }) as HasMetadata<Locomotive>;
 };

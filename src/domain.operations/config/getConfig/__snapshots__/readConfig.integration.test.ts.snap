@@ -494,8 +494,12 @@ exports[`readConfig given: [case5] the example config provisioned in .test.asset
           "updatedAt": DomainObjectPropertyMetadata {
             "name": "updatedAt",
             "nullable": false,
+            "of": DomainObjectNominalMetadata {
+              "name": "IsoTimeStamp",
+              "primitive": "STRING",
+            },
             "required": false,
-            "type": "DATE",
+            "type": "NOMINAL",
           },
           "uuid": DomainObjectPropertyMetadata {
             "name": "uuid",

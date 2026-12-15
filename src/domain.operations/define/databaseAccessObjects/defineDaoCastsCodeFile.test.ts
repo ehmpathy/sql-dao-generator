@@ -38,7 +38,7 @@ describe('defineDaoCastsCodeFile', () => {
 
   given('[case1] the composed module', () => {
     // .note = the fixture is fresh by construction: `test:unit` regenerates it before jest runs
-    const file = defineDaoCastsCodeFile();
+    const file = defineDaoCastsCodeFile({ withIsoTime: false });
 
     when('[t0] read as an artifact', () => {
       then('it is the ONE file, at the path every dao imports from', () => {

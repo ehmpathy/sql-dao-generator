@@ -1291,8 +1291,12 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
         "domainObject": DomainObjectPropertyMetadata {
           "name": "updatedAt",
           "nullable": false,
+          "of": DomainObjectNominalMetadata {
+            "name": "IsoTimeStamp",
+            "primitive": "STRING",
+          },
           "required": false,
-          "type": "DATE",
+          "type": "NOMINAL",
         },
         "sqlSchema": SqlSchemaPropertyMetadata {
           "isArray": false,

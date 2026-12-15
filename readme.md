@@ -292,7 +292,7 @@ export class AsyncTaskGrantWish extends DomainEntity<AsyncTaskGrantWish> impleme
 
 #### metadata fields typed as `IsoTimeStamp`
 
-`createdAt`, `updatedAt`, and `effectiveAt` are columns the database fills. Declare any of them on your entity as an `IsoTimeStamp` (from [iso-time](https://github.com/ehmpathy/iso-time)) or as a `Date`, and the dao reads it back as that type. A raw read and a nested read (inside another dao's `json_build_object`) land on the same value.
+`createdAt`, `updatedAt`, and `effectiveAt` are columns the database fills. Declare any of them on your entity as an `IsoTimeStamp` (from [iso-time](https://github.com/ehmpathy/iso-time)) or as a `Date`, and the dao reads it back as that type, an `IsoTimeStamp` through iso-time's `asIsoTimeStamp`. A raw read and a nested read (inside another dao's `json_build_object`) land on the same value.
 
 ```ts
 export interface Station {
@@ -316,11 +316,22 @@ import { reportDaily } from './reportDaily.ts';
 export const generateSqlSchemasFor = [...generated, reportDaily];
 ```
 
-Write the imports of your own modules with the `.ts` extension, as the example does: the sql-schema-generator loader resolves no other specifier today, and an extensionless import fails with `ERR_MODULE_NOT_FOUND`. A generated declaration file ends its imports in `.ts` too, which a consumer that compiles with `moduleResolution: bundler` meets as TS5097; set `allowImportingTsExtensions` until the loader accepts another specifier. TypeScript accepts that option only with `noEmit` or `emitDeclarationOnly` (TS5096 otherwise), so a project whose build emits needs a separate `tsconfig` for the type check. A loader that wants another specifier needs the same change in your `index.ts`, so check the loader's release notes on upgrade.
+Write the imports of your own modules with the `.ts` extension, as the example does: the sql-schema-generator loader resolves no other specifier, and an extensionless import fails with `ERR_MODULE_NOT_FOUND`. A generated declaration file ends its imports in `.ts` too, which a consumer that compiles with `moduleResolution: bundler` meets as TS5097; set `allowImportingTsExtensions` for the type check. TypeScript accepts that option only with `noEmit` or `emitDeclarationOnly` (TS5096 otherwise), so a project whose build emits needs a separate `tsconfig` for the type check.
 
-#### metadata columns that are not reserved
+#### iso-time and iso-price fields
 
-Only `createdAt`, `updatedAt`, and `effectiveAt` read back as `IsoTimeStamp`. A column of another name typed as `IsoTimeStamp` still throws at generate. Use `Date`, or rename the column to a reserved one.
+A field typed by an [iso-time](https://github.com/ehmpathy/iso-time) or [iso-price](https://github.com/ehmpathy/iso-price) type is a string on every path, so it is stored as a `varchar` column and read back as stored, with no cast.
+
+```ts
+export interface SurfLesson {
+  uuid?: string;
+  scheduledOn: IsoDateStamp; // stored as varchar
+  price: IsoPriceWords; // stored as varchar
+  spot: string;
+}
+```
+
+The three reserved metadata columns are the one place a cast runs: `createdAt`, `updatedAt`, and `effectiveAt` read back as `IsoTimeStamp` through iso-time's `asIsoTimeStamp`. The generated casts module imports iso-time only when a domain object declares an `IsoTimeStamp`, so a project that declares none needs no iso-time install.
 
 #### one name per file
 

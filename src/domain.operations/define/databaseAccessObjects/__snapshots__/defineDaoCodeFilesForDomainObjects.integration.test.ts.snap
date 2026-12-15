@@ -4,6 +4,7 @@ exports[`defineSqlSchemaControlCodeFilesForDomainObjects should work on the exam
 [
   GeneratedCodeFile {
     "content": "import { ConstraintError } from 'helpful-errors';
+import { asIsoTimeStamp, type IsoTimeStamp } from 'iso-time';
 import pg from 'pg';
 
 /**
@@ -65,12 +66,10 @@ const asDateFromDbValue = (value: Date | string): Date => {
 /**
  * .what = casts a db value to the \`IsoTimeStamp\` its domain object declares
  * .why  = a \`timestamptz\` is a \`Date\` from a raw select and an iso-8601 \`string\` from inside
- *         \`json_build_object\`; an \`IsoTimeStamp\` is the iso-8601 utc string of that instant
- * .note = the type parameter is the brand the call site's declared type names
+ *         \`json_build_object\`; \`asIsoTimeStamp\` of iso-time writes the one canonical string of that instant
  */
-const asIsoTimeStampFromDbValue = <TBrand extends string = string>(
-  value: Date | string,
-): TBrand => asDateFromDbValue(value).toISOString() as TBrand; // note: the brand is the declared type; the string is the instant, in utc
+const asIsoTimeStampFromDbValue = (value: Date | string): IsoTimeStamp =>
+  asIsoTimeStamp(asDateFromDbValue(value));
 
 /**
  * .what = casts a db value to the \`number\` its domain object declares
@@ -2131,7 +2130,7 @@ export const castFromDatabaseObject = (
     uuid: dbObject.uuid,
     createdAt: asFromDatabase.date(dbObject.created_at),
     effectiveAt: asFromDatabase.date(dbObject.effective_at),
-    updatedAt: asFromDatabase.date(dbObject.updated_at),
+    updatedAt: asFromDatabase.isoTimeStamp(dbObject.updated_at),
     ein: dbObject.ein,
     fuel: dbObject.fuel as Locomotive['fuel'],
     capacity: asFromDatabase.number(dbObject.capacity),
@@ -2344,7 +2343,7 @@ export const upsert = async (
     },
   });
   const { id, uuid, created_at: createdAt, effective_at: effectiveAt, updated_at: updatedAt } = results[0]!; // grab the db generated values
-  return new Locomotive({ ...locomotive, id: asFromDatabase.number(id), uuid, createdAt: asFromDatabase.date(createdAt), effectiveAt: asFromDatabase.date(effectiveAt), updatedAt: asFromDatabase.date(updatedAt) }) as HasMetadata<Locomotive>;
+  return new Locomotive({ ...locomotive, id: asFromDatabase.number(id), uuid, createdAt: asFromDatabase.date(createdAt), effectiveAt: asFromDatabase.date(effectiveAt), updatedAt: asFromDatabase.isoTimeStamp(updatedAt) }) as HasMetadata<Locomotive>;
 };",
     "relpath": "locomotiveDao/upsert.ts",
   },

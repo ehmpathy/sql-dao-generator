@@ -880,6 +880,61 @@ describe('generate command via bin/run', () => {
     );
 
     when(
+      '[t17] bin/run generate is executed over a domain object that declares iso-time and iso-price fields',
+      () => {
+        // .why = a surf lesson declares its date as `IsoDateStamp` and its price as `IsoPriceWords`;
+        //        both are strings on every path, so each generates as a plain field with no cast
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-iso-glossary',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const configPath = path.join(testDir, 'codegen.sql.dao.yml');
+        const daoDir = path.join(testDir, 'src/access/daos/surfLessonDao');
+
+        const outcome = useThen('the generate command succeeds', async () => {
+          fs.copyFileSync(
+            path.join(
+              process.cwd(),
+              'src/domain.operations/.test.assets/surfLesson/SurfLesson.ts',
+            ),
+            path.join(testDir, 'src/domain.objects/SurfLesson.ts'),
+          );
+          fs.appendFileSync(
+            path.join(testDir, 'src/domain.objects/index.ts'),
+            "export * from './SurfLesson';\n",
+          );
+          return await execAsync(`./bin/run generate -c ${configPath}`)
+            .then((result) => ({ failed: false, output: result.stdout }))
+            .catch((error) => ({
+              failed: true,
+              output: `${error.stderr ?? ''}\n${error.stdout ?? ''}`.replace(
+                /\s+/g,
+                ' ',
+              ),
+            }));
+        });
+
+        then('it exits zero', () => {
+          expect(outcome.failed ? outcome.output : null).toBeNull();
+        });
+
+        then(
+          'the date and the price read as plain fields, with no cast',
+          () => {
+            const cast = fs.readFileSync(
+              path.join(daoDir, 'castFromDatabaseObject.ts'),
+              'utf8',
+            );
+            expect(cast).toContain('scheduledOn: dbObject.scheduled_on');
+            expect(cast).toContain('price: dbObject.price');
+            expect(cast).not.toContain('asFromDatabase.isoTimeStamp');
+          },
+        );
+      },
+    );
+
+    when(
       '[t16] bin/run generate is executed over a generated index that imports a removed domain object',
       () => {
         // .why = [i001] a consumer who deletes a dobj and regenerates leaves an index with a stale

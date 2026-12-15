@@ -196,7 +196,7 @@ describe('getOneCastNameForProperty', () => {
     // .why = the drift clamp: the template literal and this definer's answer hold one string, and
     //        no compiler relates them
     // .note = the composer is read, since the composed module is what a dao imports from
-    const content = defineDaoCastsCodeFile().content;
+    const content = defineDaoCastsCodeFile({ withIsoTime: true }).content;
 
     /**
      * .what = walks one cast's full chain — call name -> member -> implementation -> declaration
@@ -242,7 +242,7 @@ describe('getOneCastNameForProperty', () => {
           expectCastChain({
             callName: DAO_CAST_NAME_ISO_TIME_STAMP,
             implName: DAO_CAST_IMPL_ISO_TIME_STAMP,
-            declaration: '<TBrand extends string = string>(',
+            declaration: '(value: ',
           });
         },
       );
@@ -255,7 +255,7 @@ describe('getOneCastNameForProperty', () => {
 
       then('that module is the one the generated daos import from', () => {
         // .why = a cast in a module no dao points at is a cast nobody can call
-        expect(defineDaoCastsCodeFile().relpath).toEqual(
+        expect(defineDaoCastsCodeFile({ withIsoTime: false }).relpath).toEqual(
           `${DAO_GENERATED_DIR}/${DAO_CASTS_MODULE_NAME}.ts`,
         );
       });

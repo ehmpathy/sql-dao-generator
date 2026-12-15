@@ -13,8 +13,12 @@ import type { DaoCastsSection } from './defineDaoCastsCodeFile';
  * .note = composed AFTER the casts it names: an object literal evaluates at module init, so a
  *         member above its `const` throws at import (temporal dead zone)
  * .note = members name the target shape; implementations keep full names for stack traces
+ * .note = the `isoTimeStamp` member exists only with its cast, which is included only when a
+ *         domain object declares an `IsoTimeStamp`
  */
-export const defineDaoCastsSectionAsFromDatabase = (): DaoCastsSection => ({
+export const defineDaoCastsSectionAsFromDatabase = (input: {
+  withIsoTime: boolean;
+}): DaoCastsSection => ({
   imports: [],
   content: `
 /**
@@ -24,8 +28,12 @@ export const defineDaoCastsSectionAsFromDatabase = (): DaoCastsSection => ({
  *         this process carries. each cast takes either and returns one
  */
 export const ${DAO_CASTS_NAMESPACE} = {
-  date: ${DAO_CAST_IMPL_DATE},
-  isoTimeStamp: ${DAO_CAST_IMPL_ISO_TIME_STAMP},
+  date: ${DAO_CAST_IMPL_DATE},${
+    input.withIsoTime
+      ? `
+  isoTimeStamp: ${DAO_CAST_IMPL_ISO_TIME_STAMP},`
+      : ''
+  }
   number: ${DAO_CAST_IMPL_NUMBER},
 };
 `.trim(),

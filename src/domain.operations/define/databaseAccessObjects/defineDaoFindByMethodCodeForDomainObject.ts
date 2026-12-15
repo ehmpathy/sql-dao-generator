@@ -46,7 +46,10 @@ const getTypescriptTypeForDomainObjectProperty = ({
     return 'boolean';
   if (domainObjectProperty.type === DomainObjectPropertyType.DATE)
     return 'Date';
-  if (domainObjectProperty.type === DomainObjectPropertyType.ENUM)
+  if (
+    domainObjectProperty.type === DomainObjectPropertyType.ENUM ||
+    domainObjectProperty.type === DomainObjectPropertyType.NOMINAL // a glossary type keeps its brand
+  )
     return `${domainObjectName}['${domainObjectProperty.name}']`;
   if (domainObjectProperty.type === DomainObjectPropertyType.REFERENCE) {
     const referencedDomainObjectName = sqlSchemaProperty.reference!.of.name;

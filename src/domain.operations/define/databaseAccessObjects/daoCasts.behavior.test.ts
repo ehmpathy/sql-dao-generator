@@ -1,3 +1,4 @@
+import type { IsoTimeStamp } from 'iso-time';
 import { getError, given, then, when } from 'test-fns';
 
 import type { AsJsonFromDbObject } from '@/src/domain.operations/.test.assets/exampleProject/src/access/daos/.generated/casts';
@@ -125,9 +126,8 @@ describe('the dao casts this generator defines', () => {
         );
       });
 
-      then('the brand is the one the call site declares', () => {
-        type Brand = string & { _brand: 'test' };
-        const cast: Brand = asFromDatabase.isoTimeStamp(INSTANT_UTC);
+      then('the result is the iso-time IsoTimeStamp', () => {
+        const cast: IsoTimeStamp = asFromDatabase.isoTimeStamp(INSTANT_UTC);
         expect(cast).toEqual(INSTANT_UTC);
       });
     });

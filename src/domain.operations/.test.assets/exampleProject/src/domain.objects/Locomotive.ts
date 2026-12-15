@@ -1,4 +1,5 @@
 import { DomainEntity } from 'domain-objects';
+import type { IsoTimeStamp } from 'iso-time';
 
 export enum LocomotiveFuel {
   STEAM = 'STEAM',
@@ -19,7 +20,7 @@ export interface Locomotive {
   uuid?: string;
   createdAt?: Date;
   effectiveAt?: Date;
-  updatedAt?: Date;
+  updatedAt?: IsoTimeStamp;
   ein: string; // an "engine identification number", like a vin on a car
   fuel: LocomotiveFuel;
   capacity: number; // in tons

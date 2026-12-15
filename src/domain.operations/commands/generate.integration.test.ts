@@ -181,9 +181,9 @@ describe('generate', () => {
           'effectiveAt',
           expect.any(Date),
         );
-        expect(upsertedLocomotive).toHaveProperty(
-          'updatedAt',
-          expect.any(Date),
+        // an IsoTimeStamp, read as the canonical iso string
+        expect(upsertedLocomotive.updatedAt).toMatch(
+          /^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/,
         );
       });
       it('should return the same entity if the unique property is the same', async () => {

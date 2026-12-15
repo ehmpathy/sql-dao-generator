@@ -14,7 +14,7 @@ export const castFromDatabaseObject = (
     uuid: dbObject.uuid,
     createdAt: asFromDatabase.date(dbObject.created_at),
     effectiveAt: asFromDatabase.date(dbObject.effective_at),
-    updatedAt: asFromDatabase.date(dbObject.updated_at),
+    updatedAt: asFromDatabase.isoTimeStamp(dbObject.updated_at),
     ein: dbObject.ein,
     fuel: dbObject.fuel as Locomotive['fuel'],
     capacity: asFromDatabase.number(dbObject.capacity),

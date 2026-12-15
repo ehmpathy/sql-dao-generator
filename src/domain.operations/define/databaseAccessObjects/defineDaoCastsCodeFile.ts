@@ -28,14 +28,18 @@ export interface DaoCastsSection {
  *          (temporal dead zone). `defineDaoCastsCodeFile.test.ts` pins that order
  * .note  = imports follow section order, deduped by exact statement
  */
-export const defineDaoCastsCodeFile = (): GeneratedCodeFile => {
+export const defineDaoCastsCodeFile = (input: {
+  withIsoTime: boolean;
+}): GeneratedCodeFile => {
   const sections: DaoCastsSection[] = [
     defineDaoCastsSectionAsJsonFromDbObject(),
     defineDaoCastsSectionDbValueCastError(),
     defineDaoCastsSectionAsDateFromDbValue(),
-    defineDaoCastsSectionAsIsoTimeStampFromDbValue(),
+    ...(input.withIsoTime
+      ? [defineDaoCastsSectionAsIsoTimeStampFromDbValue()]
+      : []),
     defineDaoCastsSectionAsNumberFromDbValue(),
-    defineDaoCastsSectionAsFromDatabase(),
+    defineDaoCastsSectionAsFromDatabase({ withIsoTime: input.withIsoTime }),
     defineDaoCastsSectionSetDbTypeParsers(),
   ];
 
