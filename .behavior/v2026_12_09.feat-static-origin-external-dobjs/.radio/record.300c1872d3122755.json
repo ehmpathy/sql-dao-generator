@@ -1,0 +1,19 @@
+{
+  "key": "300c1872d3122755",
+  "kind": "create",
+  "repo": {
+    "owner": "ehmpathy",
+    "name": "rhachet-roles-ehmpathy"
+  },
+  "exid": null,
+  "title": "prefer the term pairs explicit/implicit and internal/external in the briefs",
+  "description": "## ask\nprefer two symmetric term pairs in the briefs, in place of asymmetric ones.\n\n## the pairs\n- **explicit / implicit**: how a field names its target. `lessonRef: Ref<typeof SurfLesson>` is explicit; a bare `surfLessonUuid: string` is implicit. avoid `declared` against `implicit`\n- **internal / external**: who owns an object. a `SurfLesson` the lessons team owns is internal; an `Instructor` another team owns is external. avoid `local` against `external`\n\n## why\neach half of a pair reads as the counterpart of the other, by shape, length, and stem. `declared`/`implicit` and `local`/`external` do not, so a reader must stop to see them as a pair. `rule.avoid.asymmetric-term-pairs` and `rule.prefer.symmetric-term-pairs` already name the cure; these two pairs are the worked cases.\n\n## where\n- the symmetric-pair brief in the architect role, as two more cases in its cure line\n- the same brief in the ergonomist and mechanic roles, where each carries a copy\n\n## done when\n- each brief that names asymmetric pairs lists explicit/implicit and internal/external as symmetric cures\n- the examples in the briefs are surf school ones (a SurfLesson, a Surfer, an Instructor, a lesson reservation)\n\n## seen in\na review of ehmpathy/sql-dao-generator#74, where `DECLARED`/`IMPLICIT` became `EXPLICIT`/`IMPLICIT`, and `getAllLocalDomainObjects` became `getAllInternalDomainObjects`.",
+  "status": null,
+  "via": "gh.issues",
+  "auth": "as-human",
+  "idem": "findsert",
+  "heldSeq": 1,
+  "recordStatus": "DELIVERED",
+  "reason": null,
+  "deliveredExid": "1840"
+}

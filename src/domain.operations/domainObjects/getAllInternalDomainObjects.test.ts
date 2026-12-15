@@ -38,12 +38,12 @@ describe('getAllInternalDomainObjects and getAllExternalDomainObjects', () => {
     const externalEntity = gen({
       name: 'Instructor',
       extend: DomainObjectVariant.DOMAIN_ENTITY,
-      origin: 'instructor-roster',
+      origin: 'surfschool/svc-instructor',
     });
     const externalEvent = gen({
       name: 'LessonCompletedEvent',
       extend: DomainObjectVariant.DOMAIN_EVENT,
-      origin: 'instructor-roster',
+      origin: 'surfschool/svc-instructor',
     });
     const domainObjects = [internalEntity, externalEntity, externalEvent];
 

@@ -16,7 +16,7 @@ describe('asExternalDomainObjectReportLine', () => {
         uuid: { name: 'uuid', type: DomainObjectPropertyType.STRING },
       },
       decorations: {
-        origin: 'instructor-roster',
+        origin: 'surfschool/svc-instructor',
         alias: null,
         primary: ['uuid'],
         unique: null,
@@ -30,7 +30,7 @@ describe('asExternalDomainObjectReportLine', () => {
         () => {
           const line = asExternalDomainObjectReportLine({ domainObject });
           expect(line).toContain(
-            '[EXTERNAL] Instructor, owned by instructor-roster; no table, no dao',
+            '[EXTERNAL] Instructor, owned by surfschool/svc-instructor; no table, no dao',
           );
 
           // strip the color escapes, so the snapshot reads clean in a pr, like every acceptance snapshot here

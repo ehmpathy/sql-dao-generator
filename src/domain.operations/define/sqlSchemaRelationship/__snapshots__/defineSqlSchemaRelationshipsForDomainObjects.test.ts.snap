@@ -113,7 +113,7 @@ export const upsert = async (
     logDebug: context.log.debug,
     input: {
       region: lessonSearchScope.region,
-      instructorUuid: lessonSearchScope.instructorRef === null ? null : isRefByPrimary({ of: Instructor })(lessonSearchScope.instructorRef) ? lessonSearchScope.instructorRef.uuid : ConstraintError.throw('a by-unique ref to an external entity can not be persisted. this team has no dao for Instructor to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owner team gave it.', { domainObjectName: 'LessonSearchScope', domainObjectPropertyName: 'instructorRef', origin: 'instructor-roster' }),
+      instructorUuid: lessonSearchScope.instructorRef === null ? null : isRefByPrimary({ of: Instructor })(lessonSearchScope.instructorRef) ? lessonSearchScope.instructorRef.uuid : ConstraintError.throw('a by-unique ref to an external entity can not be persisted. this team has no dao for Instructor to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owner team gave it.', { domainObjectName: 'LessonSearchScope', domainObjectPropertyName: 'instructorRef', origin: 'surfschool/svc-instructor' }),
     },
   });
   const { id, uuid } = results[0]!; // grab the db generated values
@@ -196,7 +196,7 @@ export const findByUnique = async (
     logDebug: context.log.debug,
     input: {
       region,
-      instructorUuid: isRefByPrimary({ of: Instructor })(instructorRef) ? instructorRef.uuid : ConstraintError.throw('a by-unique ref to an external entity can not be persisted. this team has no dao for Instructor to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owner team gave it.', { domainObjectName: 'LessonSearchScope', domainObjectPropertyName: 'instructorRef', origin: 'instructor-roster' }),
+      instructorUuid: isRefByPrimary({ of: Instructor })(instructorRef) ? instructorRef.uuid : ConstraintError.throw('a by-unique ref to an external entity can not be persisted. this team has no dao for Instructor to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owner team gave it.', { domainObjectName: 'LessonSearchScope', domainObjectPropertyName: 'instructorRef', origin: 'surfschool/svc-instructor' }),
     },
   });
   const [dbObject, ...moreDbObjects] = results;
@@ -278,11 +278,11 @@ export const castFromDatabaseObject = (
 `;
 
 exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case4] a domain literal that declares origin when: [t0] relationships are defined then: it is refused, with the fix named 1`] = `
-"✋ ConstraintError: a domain literal can not declare static origin. Price declares origin 'instructor-roster', but a literal is a value with no identity, so each team that nests it persists its own copy. fix: remove \`static origin\` from Price. to point at data another team owns, reference that team's entity via Ref<typeof X>.
+"✋ ConstraintError: a domain literal can not declare static origin. Price declares origin 'surfschool/svc-instructor', but a literal is a value with no identity, so each team that nests it persists its own copy. fix: remove \`static origin\` from Price. to point at data another team owns, reference that team's entity via Ref<typeof X>.
 
 {
   "domainObjectName": "Price",
-  "origin": "instructor-roster"
+  "origin": "surfschool/svc-instructor"
 }"
 `;
 

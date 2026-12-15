@@ -8,7 +8,7 @@ export interface Instructor {
   slug: string;
 }
 export class Instructor extends DomainEntity<Instructor> implements Instructor {
-  public static origin = 'instructor-roster';
+  public static origin = 'surfschool/svc-instructor';
   public static primary = ['uuid'] as const;
   public static unique = ['slug'] as const;
   public static updatable = [];

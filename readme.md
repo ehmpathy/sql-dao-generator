@@ -282,7 +282,7 @@ A domain object that another team owns gets no table and no dao here. Mark it wi
 
 ```ts
 export class Instructor extends DomainEntity<Instructor> implements Instructor {
-  public static origin = 'instructor-roster'; // the team that owns it
+  public static origin = 'surfschool/svc-instructor'; // the team that owns it
   public static primary = ['uuid'] as const;
   public static unique = ['slug'] as const;
 }

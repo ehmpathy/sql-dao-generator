@@ -17,7 +17,7 @@ const instructor = new DomainObjectMetadata({
     slug: { name: 'slug', type: DomainObjectPropertyType.STRING },
   },
   decorations: {
-    origin: 'instructor-roster',
+    origin: 'surfschool/svc-instructor',
     alias: null,
     primary: ['uuid'],
     unique: ['slug'],

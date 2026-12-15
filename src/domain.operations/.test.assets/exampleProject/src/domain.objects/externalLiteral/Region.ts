@@ -9,5 +9,5 @@ export interface Region {
   name: string;
 }
 export class Region extends DomainLiteral<Region> implements Region {
-  public static origin = 'region-registry';
+  public static origin = 'surfschool/svc-region';
 }

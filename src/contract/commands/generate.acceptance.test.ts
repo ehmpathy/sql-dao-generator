@@ -17,6 +17,17 @@ const asPlainText = (input: string): string =>
   input.replace(/\u001B\[[0-9;]*m/g, '');
 
 /**
+ * .what = cuts a failed run's output down to the helpful error message a consumer reads
+ * .why  = the output also carries the oclif warn and the node crash dump, which embed
+ *         absolute paths; the message alone is portable, so it can be snapshotted
+ */
+const asPortableRefusal = (output: string): string =>
+  asPlainText(output)
+    .replace(/^[\s\S]*?(ConstraintError:)/, '$1')
+    .split(/ Code: /)[0]! // the message and its metadata end here; the run banner and the crash dump after it carry absolute paths
+    .trim();
+
+/**
  * .what = acceptance tests for the generate command via built binary
  * .why = verifies the CLI works after build without ts-node at runtime
  */
@@ -382,6 +393,334 @@ describe('generate command via bin/run', () => {
 
         then('the run cast outcomes match snapshot', () => {
           expect(castRun).toMatchSnapshot();
+        });
+      },
+    );    when(
+      '[t7] bin/run generate is executed over an entity another team owns (static origin)',
+      () => {
+        // .why = the wish: no dao and no table for an external entity; a ref to it persists as a plain uuid column
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-external',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const configPath = path.join(testDir, 'codegen.sql.dao.external.yml');
+        const daosOutputDir = path.join(testDir, 'src/access/daos');
+
+        const outcome = useThen('both runs complete', async () => {
+          const first = await execAsync(`./bin/run generate -c ${configPath}`);
+          const second = await execAsync(`./bin/run generate -c ${configPath}`);
+          return { first, second };
+        });
+
+        then('stdout names the external entity and its owner', () => {
+          expect(asPlainText(outcome.first.stdout)).toContain(
+            '[EXTERNAL] Instructor, owned by surfschool/svc-instructor; no table, no dao',
+          );
+        });
+
+        then('stdout matches snapshot', () => {
+          expect(asPlainText(outcome.first.stdout)).toMatchSnapshot();
+        });
+
+        then(
+          'it generates a dao for the internal entity, and none for the external one',
+          () => {
+            const dirs = fs.readdirSync(daosOutputDir).sort();
+            expect(dirs).toContain('lessonSearchDao');
+            expect(dirs).not.toContain('instructorDao');
+          },
+        );
+
+        then(
+          'the ref persists as a plain uuid column, with no foreign key',
+          () => {
+            const upsert = fs.readFileSync(
+              path.join(daosOutputDir, 'lessonSearchScopeDao/upsert.ts'),
+              'utf-8',
+            );
+            expect(upsert).toContain('instructorUuid');
+            expect(upsert).toMatchSnapshot();
+          },
+        );
+
+        then('the cast reads the uuid back as a ref', () => {
+          const cast = fs.readFileSync(
+            path.join(
+              daosOutputDir,
+              'lessonSearchScopeDao/castFromDatabaseObject.ts',
+            ),
+            'utf-8',
+          );
+          expect(cast).toMatchSnapshot();
+        });
+
+        then('stderr matches snapshot', () => {
+          // same cut as [t2]: drop the oclif source warn, which embeds this machine's absolute path
+          const stderrPortable = asPlainText(outcome.first.stderr).replace(
+            /(?: ›\s+)?[W]arning: Could not find source[\s\S]*?compiled source\.\n?/g,
+            '',
+          );
+          expect(stderrPortable).toMatchSnapshot();
+        });
+
+        then('the schema declaration carries a plain uuid column', () => {
+          const declaration = fs.readFileSync(
+            path.join(
+              testDir,
+              'provision/schema/declarations/lessonSearchScope.ts',
+            ),
+            'utf-8',
+          );
+          expect(declaration).toMatchSnapshot();
+        });
+
+        then('the find by unique passes the uuid of a by-primary ref', () => {
+          const findByUnique = fs.readFileSync(
+            path.join(daosOutputDir, 'lessonSearchScopeDao/findByUnique.ts'),
+            'utf-8',
+          );
+          expect(findByUnique).toMatchSnapshot();
+        });
+
+        then('the second run is byte-identical to the first', () => {
+          expect(outcome.second.stdout).toEqual(outcome.first.stdout);
+        });
+
+        then(
+          'the generated dao type-checks beside the external class',
+          async () => {
+            // .why = the wish: `test:types` passes with zero hand-patches
+            // .note = only the generated files of this fixture are checked, so the unrelated fixtures stay out of scope
+            // .note = the fixture classes are exported from the domain index of this temp clone only, as a consumer's are
+            fs.appendFileSync(
+              path.join(testDir, 'src/domain.objects/index.ts'),
+              "\nexport * from './external';\n",
+            );
+            const typecheck = await execAsync(
+              `./node_modules/.bin/tsc --noEmit -p ${path.join(testDir, 'tsconfig.external.json')}`,
+            )
+              .then(() => ({ output: '' }))
+              .catch((error) => ({
+                output: `${error.stdout ?? ''}${error.stderr ?? ''}`,
+              }));
+            expect(typecheck.output).toEqual('');
+          },
+        );
+      },
+    );
+
+    when(
+      '[t8] bin/run generate is executed over a domain literal that declares origin',
+      () => {
+        // a literal is nested, so it has no table to leave out; the consumer meets a ConstraintError with the fix
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-external-literal',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const configPath = path.join(
+          testDir,
+          'codegen.sql.dao.externalLiteral.yml',
+        );
+
+        const outcome = useThen('the generate command fails loud', async () => {
+          return await execAsync(`./bin/run generate -c ${configPath}`)
+            .then(() => ({ failed: false, output: '' }))
+            .catch((error) => ({
+              failed: true,
+              output: `${error.stderr ?? ''}\n${error.stdout ?? ''}\n${
+                error.message ?? ''
+              }`.replace(/\s+/g, ' '),
+            }));
+        });
+
+        then('it fails with a ConstraintError that names the fix', () => {
+          expect(outcome.failed).toBe(true);
+          expect(outcome.output).toContain('ConstraintError');
+          expect(outcome.output).toContain('origin');
+        });
+
+        then('the refusal message matches snapshot', () => {
+          expect(asPortableRefusal(outcome.output)).toMatchSnapshot();
+        });
+
+        then('it writes no dao for the literal', () => {
+          expect(
+            fs.existsSync(path.join(testDir, 'src/access/daos/regionDao')),
+          ).toBe(false);
+        });
+      },
+    );
+
+    when(
+      '[t9] bin/run generate is executed over a ref to an entity that the config excludes',
+      () => {
+        // the generator reads `static origin` from the referenced declaration, so an excluded target is refused with the config key to change
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-external-out-of-set',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const configPath = path.join(
+          testDir,
+          'codegen.sql.dao.externalOutOfSet.yml',
+        );
+
+        const outcome = useThen('the generate command fails loud', async () => {
+          return await execAsync(`./bin/run generate -c ${configPath}`)
+            .then(() => ({ failed: false, output: '' }))
+            .catch((error) => ({
+              failed: true,
+              output: `${error.stderr ?? ''}\n${error.stdout ?? ''}\n${
+                error.message ?? ''
+              }`.replace(/\s+/g, ' '),
+            }));
+        });
+
+        then(
+          'it fails with a ConstraintError that names the config key',
+          () => {
+            expect(outcome.failed).toBe(true);
+            expect(outcome.output).toContain('ConstraintError');
+            expect(outcome.output).toContain('outside the generation set');
+            expect(outcome.output).toContain('for.objects.exclude');
+          },
+        );
+
+        then('the refusal message matches snapshot', () => {
+          expect(asPortableRefusal(outcome.output)).toMatchSnapshot();
+        });
+
+        then('it writes no dao for the internal entity', () => {
+          expect(
+            fs.existsSync(
+              path.join(testDir, 'src/access/daos/lessonSearchScopeDao'),
+            ),
+          ).toBe(false);
+        });
+      },
+    );
+
+    when(
+      '[t10] bin/run generate is executed over an implicit uuid that names an external entity',
+      () => {
+        // .why = an implicit xUuid to an in-set entity becomes an x_id foreign key; to an external entity it stays a plain x_uuid
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-external-implicit',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const configPath = path.join(
+          testDir,
+          'codegen.sql.dao.externalImplicit.yml',
+        );
+        const daosOutputDir = path.join(testDir, 'src/access/daos');
+
+        const outcome = useThen('the generate command completes', async () => {
+          return await execAsync(`./bin/run generate -c ${configPath}`);
+        });
+
+        then('stdout names the external entity and its owner', () => {
+          expect(asPlainText(outcome.stdout)).toContain(
+            '[EXTERNAL] Instructor, owned by surfschool/svc-instructor; no table, no dao',
+          );
+        });
+
+        then('stdout matches snapshot', () => {
+          expect(asPlainText(outcome.stdout)).toMatchSnapshot();
+        });
+
+        then('stderr matches snapshot', () => {
+          // same cut as [t2]: drop the oclif source warn, which embeds this machine's absolute path
+          const stderrPortable = asPlainText(outcome.stderr).replace(
+            /(?: ›\s+)?[W]arning: Could not find source[\s\S]*?compiled source\.\n?/g,
+            '',
+          );
+          expect(stderrPortable).toMatchSnapshot();
+        });
+
+        then('it generates no dao for the external entity', () => {
+          const dirs = fs.readdirSync(daosOutputDir).sort();
+          expect(dirs).toContain('lessonTallyDao');
+          expect(dirs).not.toContain('instructorDao');
+        });
+
+        then(
+          'the schema declaration carries a plain uuid column, with no foreign key',
+          () => {
+            const declaration = fs.readFileSync(
+              path.join(
+                testDir,
+                'provision/schema/declarations/lessonTally.ts',
+              ),
+              'utf-8',
+            );
+            expect(declaration).not.toContain('REFERENCES');
+            expect(declaration).toMatchSnapshot();
+          },
+        );
+
+        then('the cast reads the uuid back as a plain value', () => {
+          const cast = fs.readFileSync(
+            path.join(
+              daosOutputDir,
+              'lessonTallyDao/castFromDatabaseObject.ts',
+            ),
+            'utf-8',
+          );
+          expect(cast).toMatchSnapshot();
+        });
+
+        then('the upsert writes the plain uuid, with no subquery', () => {
+          const upsert = fs.readFileSync(
+            path.join(daosOutputDir, 'lessonTallyDao/upsert.ts'),
+            'utf-8',
+          );
+          expect(upsert).toMatchSnapshot();
+        });
+      },
+    );
+
+    when(
+      '[t11] bin/run generate is executed over a ref to an external entity not keyed by uuid',
+      () => {
+        // a ref to an external entity persists its global uuid alone, so the consumer meets a refusal that names the fix
+        const testDir = genTempDir({
+          slug: 'generate-acceptance-external-slug',
+          clone: './src/domain.operations/.test.assets/exampleProject',
+          symlink: [{ at: 'node_modules', to: 'node_modules' }],
+        });
+        const configPath = path.join(
+          testDir,
+          'codegen.sql.dao.externalSlug.yml',
+        );
+
+        const outcome = useThen('the generate command fails loud', async () => {
+          return await execAsync(`./bin/run generate -c ${configPath}`)
+            .then(() => ({ failed: false, output: '' }))
+            .catch((error) => ({
+              failed: true,
+              output: `${error.stderr ?? ''}\n${error.stdout ?? ''}\n${
+                error.message ?? ''
+              }`.replace(/\s+/g, ' '),
+            }));
+        });
+
+        then('it fails with a ConstraintError that names the fix', () => {
+          expect(outcome.failed).toBe(true);
+          expect(outcome.output).toContain('ConstraintError');
+          expect(outcome.output).toContain('static primary');
+        });
+
+        then('the refusal message matches snapshot', () => {
+          expect(asPortableRefusal(outcome.output)).toMatchSnapshot();
+        });
+
+        then('it writes no dao for the internal entity', () => {
+          expect(
+            fs.existsSync(path.join(testDir, 'src/access/daos/lessonNoteDao')),
+          ).toBe(false);
         });
       },
     );

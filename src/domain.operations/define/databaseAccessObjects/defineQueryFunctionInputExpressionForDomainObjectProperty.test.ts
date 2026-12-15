@@ -56,7 +56,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
             external: {
               method: SqlSchemaExternalMethod.EXPLICIT,
               domainObjectName: 'Instructor',
-              origin: 'instructor-roster',
+              origin: 'surfschool/svc-instructor',
             },
             reference: null,
           },
@@ -74,7 +74,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
       expect(expression).toContain(
         'instructorUuid: isRefByPrimary({ of: Instructor })(lessonSearchScope.instructorRef) ? lessonSearchScope.instructorRef.uuid : ConstraintError.throw(',
       );
-      expect(expression).toContain("origin: 'instructor-roster'");
+      expect(expression).toContain("origin: 'surfschool/svc-instructor'");
       expect(expression).not.toContain('`'); // sql-code-generator scans a generated query file for template literals; a stray backtick breaks its parse
       expect(expression).toMatchSnapshot();
     });
@@ -102,7 +102,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
             external: {
               method: SqlSchemaExternalMethod.EXPLICIT,
               domainObjectName: 'Instructor',
-              origin: 'instructor-roster',
+              origin: 'surfschool/svc-instructor',
             },
             reference: null,
           },

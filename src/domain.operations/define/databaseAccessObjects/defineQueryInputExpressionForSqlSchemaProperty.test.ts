@@ -42,7 +42,7 @@ describe('defineQueryInputExpressionForSqlSchemaProperty', () => {
         external: {
           method: SqlSchemaExternalMethod.EXPLICIT,
           domainObjectName: 'Instructor',
-          origin: 'instructor-roster',
+          origin: 'surfschool/svc-instructor',
         },
         reference: null,
       },

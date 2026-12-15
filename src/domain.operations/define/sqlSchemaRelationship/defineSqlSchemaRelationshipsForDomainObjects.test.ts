@@ -17,7 +17,7 @@ import { defineSqlSchemaGeneratorCodeForDomainObject } from '@/src/domain.operat
 
 import { defineSqlSchemaRelationshipsForDomainObjects } from './defineSqlSchemaRelationshipsForDomainObjects';
 
-const ORIGIN = 'instructor-roster';
+const ORIGIN = 'surfschool/svc-instructor';
 
 const genInstructor = (overrides?: {
   origin?: string | null;
