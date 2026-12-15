@@ -17,4 +17,4 @@ generates:
   control:
     config: provision/schema/control.yml
   code:
-    config: codegen.sql.types.yml
+    config: codegen.sql.types.external.yml

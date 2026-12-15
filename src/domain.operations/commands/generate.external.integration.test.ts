@@ -73,7 +73,8 @@ describe('generate, over an entity another service owns, against a real database
         serviceUuid: string | null;
       }) => {
         const result = await scene.client.query(
-          'SELECT dgv.id, dgv.uuid FROM upsert_claim_search_scope($1, $2) AS dgv;',
+          // schema-qualified and typed: the shared database may carry a same-named function in public
+          `SELECT dgv.id, dgv.uuid FROM ${schemaName}.upsert_claim_search_scope($1::varchar, $2::uuid) AS dgv;`,
           [input.region, input.serviceUuid],
         );
         return result.rows[0] as { id: string; uuid: string };
