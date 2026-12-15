@@ -774,9 +774,11 @@ describe('generate command via bin/run', () => {
           testDir,
           'provision/schema/declarations/index.ts',
         );
-        const indexGenerated = fs.readFileSync(indexPath, 'utf8');
 
         const outcome = useThen('the generate command succeeds', async () => {
+          // the declarations are gitignored, so a fresh checkout has none; a first run writes them
+          await execAsync(`./bin/run generate -c ${configPath}`);
+          const indexGenerated = fs.readFileSync(indexPath, 'utf8');
           fs.writeFileSync(
             indexPath,
             indexGenerated.replace(
@@ -784,7 +786,7 @@ describe('generate command via bin/run', () => {
               "import { carriage } from './carriage.ts';\nimport { ghost } from './ghost.ts';",
             ),
           );
-          return await execAsync(`./bin/run generate -c ${configPath}`)
+          const result = await execAsync(`./bin/run generate -c ${configPath}`)
             .then(() => ({ failed: false, output: '' }))
             .catch((error) => ({
               failed: true,
@@ -793,6 +795,7 @@ describe('generate command via bin/run', () => {
                 ' ',
               ),
             }));
+          return { ...result, indexGenerated };
         });
 
         then('it exits zero', () => {
@@ -802,7 +805,7 @@ describe('generate command via bin/run', () => {
         then('the index is rewritten without the stale import', () => {
           const index = fs.readFileSync(indexPath, 'utf8');
           expect(index).not.toContain('ghost');
-          expect(index).toEqual(indexGenerated);
+          expect(index).toEqual(outcome.indexGenerated);
         });
       },
     );
