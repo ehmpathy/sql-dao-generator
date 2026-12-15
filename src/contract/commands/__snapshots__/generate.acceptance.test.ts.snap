@@ -413,3 +413,91 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
 `;
 
 exports[`generate command via bin/run given: [case1] the project is built when: [t5] bin/run generate is executed against a primitive-array fixture (the wish day-in-the-life) then: the helpful error message matches snapshot 1`] = `"ConstraintError: sql-schema-generator can not yet build a native primitive or enum array column (e.g. text[] / numeric[] / boolean[] / timestamptz[] / enum[]). sql-dao-generator generates prop.ARRAY_OF(prop.<primitive>()) for these, but the installed sql-schema-generator ARRAY_OF accepts only REFERENCEs or UUIDs. fix: upgrade sql-schema-generator to a version that supports native primitive/enum array columns, or model this property as an array of domain-object references (a relation) until then."`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t6] bin/run generate is executed against a fixture that declares a nullable ref (ehmpathy/sql-dao-generator#52) then: stderr matches snapshot, the oclif source warn dropped 1`] = `""`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t6] bin/run generate is executed against a fixture that declares a nullable ref (ehmpathy/sql-dao-generator#52) then: stdout matches snapshot, the empty resource name masked 1`] = `
+"
+🔎 Loading domain objects: using domain-objects-metadata...
+
+🧠 Defining sql relationships: conventions, references, modifiers...
+
+🏗️  Generating the sql schema: using sql-schema-generator...
+
+  ✔ [GENERATED] provision/schema/declarations/index.ts
+  ✔ [GENERATED] provision/schema/declarations/carriage.ts
+  ✔ [GENERATED] provision/schema/declarations/shipment.ts
+  ✔ [GENERATED] provision/schema/sql/views/view_carriage_hydrated.sql
+  ✔ [GENERATED] provision/schema/sql/views/view_shipment_hydrated.sql
+  ✔ [RAN] sql-schema-generator 🏃
+    ✔ [GENERATED] tables, views, and functions for <empty name masked>
+    ✔ [GENERATED] tables, views, and functions for <empty name masked>
+
+🔧 Generating schema-control config: for use with sql-schema-control...
+
+  ✔ [GENERATED] provision/schema/sql/domain.yml
+
+🔨 Generating data-access-objects: methods, casts, tests, and named exports...
+
+  ✔ [GENERATED] src/access/daos/.generated/casts.ts
+  ✔ [GENERATED] src/access/daos/carriageDao/index.ts
+  ✔ [GENERATED] src/access/daos/carriageDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/carriageDao/findById.ts
+  ✔ [GENERATED] src/access/daos/carriageDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/carriageDao/findByUuid.ts
+  ✔ [GENERATED] src/access/daos/carriageDao/findByRef.ts
+  ✔ [GENERATED] src/access/daos/carriageDao/upsert.ts
+  ✔ [GENERATED] src/access/daos/shipmentDao/index.ts
+  ✔ [GENERATED] src/access/daos/shipmentDao/castFromDatabaseObject.ts
+  ✔ [GENERATED] src/access/daos/shipmentDao/findById.ts
+  ✔ [GENERATED] src/access/daos/shipmentDao/findByUnique.ts
+  ✔ [GENERATED] src/access/daos/shipmentDao/findByUuid.ts
+  ✔ [GENERATED] src/access/daos/shipmentDao/findByRef.ts
+  ✔ [GENERATED] src/access/daos/shipmentDao/upsert.ts
+
+🗜️  Generating typescript from sql: types and funcs using sql-code-generator...
+
+  ✔ [RAN] sql-code-generator 🏃
+    ✔ [GENERATED] src/access/daos/.generated/types.ts
+    ✔ [GENERATED] src/access/daos/.generated/queryFunctions.ts
+"
+`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t6] bin/run generate is executed against a fixture that declares a nullable ref (ehmpathy/sql-dao-generator#52) then: the run cast outcomes match snapshot 1`] = `
+{
+  "nullFk": {
+    "carriageRef": null,
+    "exid": "s-exid",
+    "id": 1,
+    "uuid": "s-uuid",
+  },
+  "presentFk": {
+    "carriageRef": {
+      "uuid": "c-uuid",
+    },
+    "exid": "s-exid",
+    "id": 1,
+    "uuid": "s-uuid",
+  },
+}
+`;
+
+exports[`generate command via bin/run given: [case1] the project is built when: [t6] bin/run generate is executed against a fixture that declares a nullable ref (ehmpathy/sql-dao-generator#52) then: the written cast matches snapshot 1`] = `
+"import { HasMetadata } from 'type-fns';
+
+import { Shipment } from '../../../domain';
+import { SqlQueryFindShipmentByIdOutput as SqlQueryFindShipmentByIdOutputStrict } from '../.generated/types';
+import { asFromDatabase } from '../.generated/casts';
+
+export type { SqlQueryFindShipmentByIdOutputStrict };
+
+export const castFromDatabaseObject = (
+  dbObject: SqlQueryFindShipmentByIdOutputStrict,
+): HasMetadata<Shipment> =>
+  new Shipment({
+    id: asFromDatabase.number(dbObject.id),
+    uuid: dbObject.uuid,
+    exid: dbObject.exid,
+    carriageRef: dbObject.carriage_uuid === null ? null : { uuid: dbObject.carriage_uuid },
+  }) as HasMetadata<Shipment>;"
+`;

@@ -1,0 +1,21 @@
+language: postgres
+dialect: 10.7
+# sweeps the nullableRef subfolder (Shipment declares `carriageRef: Ref<typeof Carriage> | null`).
+# used only by the acceptance test that proves `generate` writes a cast which guards on the `_uuid`
+# key its value reads (ehmpathy/sql-dao-generator#52).
+for:
+  objects:
+    search:
+      - 'src/domain.objects/nullableRef/*.ts'
+generates:
+  daos:
+    to: src/access/daos
+    using:
+      log: src/util/log#log
+      DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection
+  schema:
+    config: codegen.sql.schema.yml
+  control:
+    config: provision/schema/control.yml
+  code:
+    config: codegen.sql.types.yml
