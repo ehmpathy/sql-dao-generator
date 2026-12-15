@@ -9,6 +9,7 @@ import {
 import { UnexpectedCodePathError } from 'helpful-errors';
 import { isPresent } from 'type-fns';
 
+import { SqlSchemaExternalMethod } from '@/src/domain.objects/SqlSchemaExternalMetadata';
 import type { SqlSchemaPropertyMetadata } from '@/src/domain.objects/SqlSchemaPropertyMetadata';
 import { isUuidReferenceArrayProperty } from '@/src/domain.operations/define/isUuidReferenceArrayProperty';
 import { UserInputError } from '@/src/domain.operations/UserInputError';
@@ -101,6 +102,10 @@ If you'd like to store this array, try one of these options:
         `.trim(),
       });
     }
+
+    // handle a ref to an external entity: its target has no table here, so persist the uuid alone, with no foreign key
+    if (sqlSchemaProperty.external?.method === SqlSchemaExternalMethod.DECLARED)
+      return 'prop.UUID()';
 
     // handle uuid properties, for added performance
     const endsWithUuidSuffix = new RegExp(/_uuid$/).test(

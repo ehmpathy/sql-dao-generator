@@ -17,6 +17,7 @@ export const defineDatabaseGeneratedSqlSchemaPropertiesForDomainObject = ({
     new SqlSchemaPropertyMetadata({
       name: 'id',
       isDatabaseGenerated: true,
+      external: null,
       isArray: false,
       isNullable: false,
       isUpdatable: false,
@@ -26,6 +27,7 @@ export const defineDatabaseGeneratedSqlSchemaPropertiesForDomainObject = ({
       ? new SqlSchemaPropertyMetadata({
           name: 'uuid',
           isDatabaseGenerated: true,
+          external: null,
           isArray: false,
           isNullable: false,
           isUpdatable: false,
@@ -35,6 +37,7 @@ export const defineDatabaseGeneratedSqlSchemaPropertiesForDomainObject = ({
     new SqlSchemaPropertyMetadata({
       name: 'created_at',
       isDatabaseGenerated: true,
+      external: null,
       isArray: false,
       isNullable: false,
       isUpdatable: false,
@@ -44,6 +47,7 @@ export const defineDatabaseGeneratedSqlSchemaPropertiesForDomainObject = ({
       ? new SqlSchemaPropertyMetadata({
           name: 'effective_at',
           isDatabaseGenerated: true,
+          external: null,
           isArray: false,
           isNullable: false,
           isUpdatable: false,
@@ -54,6 +58,7 @@ export const defineDatabaseGeneratedSqlSchemaPropertiesForDomainObject = ({
       ? new SqlSchemaPropertyMetadata({
           name: 'updated_at',
           isDatabaseGenerated: true,
+          external: null,
           isArray: false,
           isNullable: false,
           isUpdatable: false,

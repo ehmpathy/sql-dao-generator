@@ -4,6 +4,7 @@ import {
   DomainObjectPropertyType,
   DomainObjectVariant,
 } from 'domain-objects-metadata';
+import { ConstraintError } from 'helpful-errors';
 
 import { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
 import { UnexpectedCodePathDetectedError } from '@/src/domain.operations/UnexpectedCodePathDetectedError';
@@ -12,6 +13,7 @@ import { UserInputError } from '@/src/domain.operations/UserInputError';
 import { assertDomainObjectIsSafeToHaveSqlSchema } from './assertDomainObjectIsSafeToHaveSqlSchema';
 import { defineDatabaseGeneratedSqlSchemaPropertiesForDomainObject } from './defineDatabaseGeneratedPropertiesForDomainObject';
 import { defineSqlSchemaPropertyForDomainObjectProperty } from './defineSqlSchemaPropertyForDomainObjectProperty';
+import { getOneExternalColumnCollision } from './getOneExternalColumnCollision';
 import { isNonReferenceArrayColumn } from './isNonReferenceArrayColumn';
 import { isNotADatabaseGeneratedProperty } from './isNotADatabaseGeneratedProperty';
 
@@ -93,6 +95,16 @@ export const defineSqlSchemaRelationshipForDomainObject = ({
         };
       }),
   ];
+
+  // refuse a ref to an external entity whose column another field also claims
+  const collision = getOneExternalColumnCollision({
+    properties: propertiesRelationship,
+  });
+  if (collision)
+    throw new ConstraintError(
+      `${domainObject.name} fields ${JSON.stringify(collision.domainObjectFieldNames)} all name the column '${collision.sqlSchemaName}', one of them a ref to an external entity. fix: rename one of the fields, so each names its own column.`,
+      { domainObjectName: domainObject.name },
+    );
 
   // define the unique keys
   const sqlSchemaUniqueKeys = (() => {

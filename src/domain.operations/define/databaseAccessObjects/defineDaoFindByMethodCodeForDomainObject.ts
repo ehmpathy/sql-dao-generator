@@ -20,6 +20,7 @@ import {
   GetTypescriptCodeForPropertyContext,
 } from './defineQueryFunctionInputExpressionForDomainObjectProperty';
 import { defineQueryInputExpressionForSqlSchemaProperty } from './defineQueryInputExpressionForSqlSchemaProperty';
+import { getAllExternalDeclaredReferenceDomainObjectNames } from './getAllExternalDeclaredReferenceDomainObjectNames';
 import { getOneDbObjectKeyForProperty } from './getOneDbObjectKeyForProperty';
 import { getReferencedDomainObjectNames } from './getReferencedDomainObjectNames';
 
@@ -49,7 +50,17 @@ const getTypescriptTypeForDomainObjectProperty = ({
   if (domainObjectProperty.type === DomainObjectPropertyType.ENUM)
     return `${domainObjectName}['${domainObjectProperty.name}']`;
   if (domainObjectProperty.type === DomainObjectPropertyType.REFERENCE) {
-    const referencedDomainObjectName = sqlSchemaProperty.reference!.of.name;
+    // an external target has no `reference`, but its class is named all the same
+    const referencedDomainObjectName =
+      sqlSchemaProperty.reference?.of.name ??
+      sqlSchemaProperty.external?.domainObjectName;
+    if (!referencedDomainObjectName)
+      throw new UnexpectedCodePathDetectedError({
+        reason:
+          'a ref has neither a reference nor an external target, so its class can not be named',
+        domainObjectName,
+        domainObjectPropertyName: domainObjectProperty.name,
+      });
     // only use Ref<typeof ...> for domain entities; domain literals use the type directly
     if (
       isReferenceProperty(domainObjectProperty) &&
@@ -107,18 +118,32 @@ export const defineDaoFindByMethodCodeForDomainObject = ({
   const dobjInputVarName =
     domainObject.decorations.alias ?? camelCase(domainObject.name);
 
+  // define which external entities this method checks refs against
+  const externalDeclaredReferenceDomainObjectNames =
+    getAllExternalDeclaredReferenceDomainObjectNames({
+      sqlSchemaRelationship,
+      onlyInUniqueKey: true,
+    });
+
   // define which domain objects are referenced in this method
   const referencedDomainObjectNames = [
     ...new Set([
       domainObject.name, // the domain object itself is always referenced
       ...(findByQueryType === FindByQueryType.UNIQUE
-        ? getReferencedDomainObjectNames({ sqlSchemaRelationship })
+        ? [
+            ...getReferencedDomainObjectNames({ sqlSchemaRelationship }),
+            ...externalDeclaredReferenceDomainObjectNames, // imported from the same source as the upsert, so the class the code names is always in scope
+          ]
         : []),
     ]),
   ];
 
   // define the imports
+  const hasSomeExternalDeclaredReference =
+    findByQueryType === FindByQueryType.UNIQUE &&
+    externalDeclaredReferenceDomainObjectNames.length > 0;
   const hasSomeDirectDeclarationReference =
+    hasSomeExternalDeclaredReference ||
     sqlSchemaRelationship.properties.some(
       (property) =>
         property.sqlSchema.reference &&
@@ -150,6 +175,9 @@ export const defineDaoFindByMethodCodeForDomainObject = ({
           : hasDomainEntityReferenceInUniqueKey
             ? `import { Ref } from 'domain-objects';`
             : '',
+      hasSomeExternalDeclaredReference
+        ? `import { ConstraintError } from 'helpful-errors';`
+        : '',
       '', // split module from relative imports
       "import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';",
       `import { ${referencedDomainObjectNames

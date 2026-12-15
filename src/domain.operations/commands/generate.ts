@@ -5,6 +5,9 @@ import { defineDaoCodeFilesForDomainObjects } from '@/src/domain.operations/defi
 import { defineSqlSchemaControlCodeFilesForDomainObjects } from '@/src/domain.operations/define/sqlSchemaControl/defineSqlSchemaControlCodeFilesForDomainObjects';
 import { defineSqlSchemaGeneratorCodeFilesForDomainObjects } from '@/src/domain.operations/define/sqlSchemaGenerator/defineSqlSchemaGeneratorCodeFilesForDomainObjects';
 import { defineSqlSchemaRelationshipsForDomainObjects } from '@/src/domain.operations/define/sqlSchemaRelationship/defineSqlSchemaRelationshipsForDomainObjects';
+import { asExternalDomainObjectReportLine } from '@/src/domain.operations/domainObjects/asExternalDomainObjectReportLine';
+import { getAllExternalDomainObjects } from '@/src/domain.operations/domainObjects/getAllExternalDomainObjects';
+import { getAllLocalDomainObjects } from '@/src/domain.operations/domainObjects/getAllLocalDomainObjects';
 import { runSqlCodeGenerator } from '@/src/domain.operations/run/runSqlCodeGenerator';
 import { runSqlSchemaGenerator } from '@/src/domain.operations/run/runSqlSchemaGenerator';
 import { saveGeneratedDatabaseAccessObjectCodeFiles } from '@/src/domain.operations/save/saveGeneratedDatabaseAccessObjectCodeFiles';
@@ -19,7 +22,19 @@ export const generate = async ({ configPath }: { configPath: string }) => {
     )} using domain-objects-metadata...`,
   ); // tslint:disable-line no-console
   const config = await readConfig({ configPath });
-  const domainObjects = config.for.objects;
+  const allDomainObjects = config.for.objects;
+
+  // report each domain object that another service owns, under the load header; it gets no table and no dao here
+  getAllExternalDomainObjects({ domainObjects: allDomainObjects }).forEach(
+    (domainObject) => {
+      console.log(asExternalDomainObjectReportLine({ domainObject })); // tslint:disable-line no-console
+    },
+  );
+
+  // only the objects this service owns are generated; an external one is read for its owner alone
+  const domainObjects = getAllLocalDomainObjects({
+    domainObjects: allDomainObjects,
+  });
 
   // derive sql schema relationships from the domain objects
   console.log(
@@ -28,7 +43,7 @@ export const generate = async ({ configPath }: { configPath: string }) => {
     )} conventions, references, modifiers...`,
   ); // tslint:disable-line no-console
   const sqlSchemaRelationships = defineSqlSchemaRelationshipsForDomainObjects({
-    domainObjects,
+    domainObjects: allDomainObjects,
   });
 
   // output the sql-schema-generator entities

@@ -9,6 +9,7 @@ import {
   isReferenceArrayProperty,
   isReferenceProperty,
 } from 'domain-objects-metadata';
+import { ConstraintError } from 'helpful-errors';
 import omit from 'lodash.omit';
 
 import {
@@ -182,6 +183,20 @@ export const defineSqlSchemaReferenceForDomainObjectProperty = ({
         property,
         referencedDomainObject,
       });
+
+    // the generator reads `static origin` off the referenced declaration, so the declaration must be in the generation set
+    const isReferencedDomainObjectInSet = allDomainObjects.some(
+      ({ name }) => name === referencedDomainObject.name,
+    );
+    if (!isReferencedDomainObjectInSet)
+      throw new ConstraintError(
+        `${domainObject.name}.${property.name} references ${referencedDomainObject.name}, which is outside the generation set. the generator reads \`static origin\` from the referenced declaration, so the declaration must be in the set. fix: remove ${referencedDomainObject.name} from \`for.objects.exclude\` in your codegen config (or add it to \`include\`, or to a \`search\` glob), and mark it \`static origin = '<org>/<service>'\` if another service owns it.`,
+        {
+          domainObjectName: domainObject.name,
+          domainObjectPropertyName: property.name,
+          referencedDomainObjectName: referencedDomainObject.name,
+        },
+      );
     return new SqlSchemaReferenceMetadata({
       method: SqlSchemaReferenceMethod.DIRECT_BY_DECLARATION,
       of: new DomainObjectReferenceMetadata(referencedDomainObject),

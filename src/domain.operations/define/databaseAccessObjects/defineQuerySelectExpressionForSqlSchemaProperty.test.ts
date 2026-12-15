@@ -18,6 +18,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
         isNullable: false,
         isUpdatable: false,
         isDatabaseGenerated: false,
+        external: null,
         reference: null,
       },
       domainObjectProperty: {
@@ -38,6 +39,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: {
             method: SqlSchemaReferenceMethod.IMPLICIT_BY_UUID,
             of: {
@@ -84,6 +86,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: {
             method: SqlSchemaReferenceMethod.IMPLICIT_BY_UUID,
             of: {
@@ -146,6 +149,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: {
             method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
             of: {
@@ -177,6 +181,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -191,6 +196,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -222,6 +228,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: {
             method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
             of: {
@@ -256,6 +263,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -270,6 +278,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -304,6 +313,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: {
             method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
             of: {
@@ -338,6 +348,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -356,6 +367,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: {
                     method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
                     of: {
@@ -376,6 +388,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -402,6 +415,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -417,6 +431,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -450,6 +465,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: {
             method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
             of: {
@@ -484,6 +500,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -505,6 +522,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: {
                     method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
                     of: {
@@ -525,6 +543,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -551,6 +570,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -566,6 +586,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -598,6 +619,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: {
             method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
             of: {
@@ -632,6 +654,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -649,6 +672,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: {
                     method: SqlSchemaReferenceMethod.IMPLICIT_BY_UUID,
                     of: {
@@ -684,6 +708,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -698,6 +723,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -712,6 +738,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -751,6 +778,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: {
             method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
             of: {
@@ -788,6 +816,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -806,6 +835,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: {
                     method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
                     of: {
@@ -826,6 +856,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -852,6 +883,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -867,6 +899,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
                   isNullable: false,
                   isUpdatable: false,
                   isDatabaseGenerated: false,
+                  external: null,
                   reference: null,
                 },
               },
@@ -906,6 +939,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
               isNullable: false,
               isUpdatable: false,
               isDatabaseGenerated: false,
+              external: null,
               reference: {
                 method: SqlSchemaReferenceMethod.DIRECT_BY_DECLARATION,
                 of: {
@@ -926,6 +960,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
               isNullable: false,
               isUpdatable: false,
               isDatabaseGenerated: false,
+              external: null,
               reference: {
                 method: SqlSchemaReferenceMethod.IMPLICIT_BY_UUID,
                 of: {
@@ -958,6 +993,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
             isNullable: false,
             isUpdatable: false,
             isDatabaseGenerated: false,
+            external: null,
             reference: {
               method: SqlSchemaReferenceMethod.DIRECT_BY_NESTING,
               of: { name: 'Seat', extends: DomainObjectVariant.DOMAIN_LITERAL },
@@ -1001,6 +1037,7 @@ describe('defineQuerySelectExpressionForSqlSchemaProperty', () => {
           isNullable: false,
           isUpdatable: false,
           isDatabaseGenerated: false,
+          external: null,
           reference: {
             method: SqlSchemaReferenceMethod.DIRECT_BY_DECLARATION,
             of: {

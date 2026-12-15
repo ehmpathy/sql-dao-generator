@@ -1,0 +1,3 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`asExternalDomainObjectReportLine given: an entity another service owns when: the report line is cast then: it names the object and its owner, and says no table, no dao 1`] = `"  ✔ [EXTERNAL] Service, owned by ehmpathy/svc-service; no table, no dao"`;
