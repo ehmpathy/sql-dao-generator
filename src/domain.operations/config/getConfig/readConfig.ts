@@ -198,22 +198,22 @@ export const readConfig = async ({
     });
 
   // refuse a key that is set and is no path, so a blank key never reads as an unset one
-  const domainObjectsKey: unknown = contents.generates.daos.using.domainObjects;
-  if (domainObjectsKey !== undefined && typeof domainObjectsKey !== 'string')
+  const barrelKey: unknown = contents.generates.daos.using.barrel;
+  if (barrelKey !== undefined && typeof barrelKey !== 'string')
     throw new UserInputError({
       reason:
-        'config.generates.daos.using.domainObjects must be a path to the dir or file that exports your domain objects',
+        'config.generates.daos.using.barrel must be a path to the dir or file that exports your domain objects',
       potentialSolution: [
         'set it to that path, or remove the key to detect it.',
         '',
-        '  domainObjects: src/domain.objects',
+        '  barrel: src/domain.objects',
       ].join('\n'),
     });
 
   // pick the barrel the daos import domain objects from, and refuse one that would ship broken imports
   const barrel = getDomainObjectsBarrel({
     configDir,
-    configured: typeof domainObjectsKey === 'string' ? domainObjectsKey : null,
+    configured: typeof barrelKey === 'string' ? barrelKey : null,
     domainObjectNames: getAllNamesOfDomainObjectMetadatas({
       metadatas: domainObjectMetadatas,
     }),

@@ -197,9 +197,7 @@ describe('getDomainObjectsBarrel', () => {
         expect(outcome.error.message).toContain(
           'src/domain.ts, src/domain/index.ts, src/domain.objects.ts, src/domain.objects/index.ts',
         );
-        expect(outcome.error.message).toContain(
-          'generates.daos.using.domainObjects',
-        );
+        expect(outcome.error.message).toContain('generates.daos.using.barrel');
       });
 
       then('the message matches snapshot', () => {
@@ -253,9 +251,7 @@ describe('getDomainObjectsBarrel', () => {
       });
 
       then('the fix names the key that settles it', () => {
-        expect(outcome.error.message).toContain(
-          'domainObjects: src/domain.objects',
-        );
+        expect(outcome.error.message).toContain('barrel: src/domain.objects');
       });
 
       then('the message matches snapshot', () => {

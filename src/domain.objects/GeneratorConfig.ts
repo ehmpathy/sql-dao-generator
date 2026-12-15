@@ -67,7 +67,7 @@ export interface GeneratorConfig {
         DatabaseConnection: string;
         barrel: {
           path: string; // the barrel the daos import domain objects from
-          mech: DomainObjectsBarrelMech; // implicit when found, explicit when set by the `domainObjects` key
+          mech: DomainObjectsBarrelMech; // implicit when found, explicit when set by the `barrel` key
         };
       };
     };

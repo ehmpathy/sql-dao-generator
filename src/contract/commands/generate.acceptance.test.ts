@@ -285,7 +285,7 @@ describe('generate command via bin/run', () => {
             .readFileSync(configPath, 'utf-8')
             .replace(
               'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection',
-              'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection\n      domainObjects: src/domain.object',
+              'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection\n      barrel: src/domain.object',
             ),
         );
 
@@ -352,7 +352,7 @@ describe('generate command via bin/run', () => {
             .readFileSync(configPath, 'utf-8')
             .replace(
               'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection',
-              'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection\n      domainObjects: src/util/database/getDbConnection',
+              'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection\n      barrel: src/util/database/getDbConnection',
             ),
         );
 
@@ -393,7 +393,7 @@ describe('generate command via bin/run', () => {
             .readFileSync(configPath, 'utf-8')
             .replace(
               'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection',
-              'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection\n      domainObjects: src/domain.objects',
+              'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection\n      barrel: src/domain.objects',
             ),
         );
 

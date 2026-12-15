@@ -237,7 +237,7 @@ describe('readConfig', () => {
   });
 
   given(
-    '[case6] the example project, with a domainObjects key that points at no file',
+    '[case6] the example project, with a barrel key that points at no file',
     () => {
       // .why = the lookup has its own suite; this clamps that the config read reaches it, so a
       //        refusal lands at config read, before any write
@@ -250,7 +250,7 @@ describe('readConfig', () => {
         configPath,
         readFileSync(configPath, 'utf-8').replace(
           'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection',
-          'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection\n      domainObjects: src/domain.object',
+          'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection\n      barrel: src/domain.object',
         ),
       );
 
@@ -264,7 +264,7 @@ describe('readConfig', () => {
           () => {
             expect(outcome.error).toBeInstanceOf(UserInputError);
             expect(outcome.error.message).toContain(
-              'config.generates.daos.using.domainObjects points at no file',
+              'config.generates.daos.using.barrel points at no file',
             );
             expect(outcome.error.message).toContain('src/domain.object.ts');
           },
@@ -305,7 +305,7 @@ describe('readConfig', () => {
   );
 
   given(
-    '[case8] the example project, with a domainObjects key that names a barrel',
+    '[case8] the example project, with a barrel key that names a barrel',
     () => {
       // .why = the key is the one route for a layout that detection does not know
       const projectDir = genTempDir({ slug: 'read-config-barrel-key-set' });
@@ -317,7 +317,7 @@ describe('readConfig', () => {
         configPath,
         readFileSync(configPath, 'utf-8').replace(
           'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection',
-          'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection\n      domainObjects: src/domain.objects/',
+          'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection\n      barrel: src/domain.objects/',
         ),
       );
 
@@ -337,7 +337,7 @@ describe('readConfig', () => {
   );
 
   given(
-    '[case9] the example project, with a domainObjects key that has no value',
+    '[case9] the example project, with a barrel key that has no value',
     () => {
       // .why = a key written and left blank is a key set wrong; it must refuse, never detect
       const projectDir = genTempDir({ slug: 'read-config-barrel-key-blank' });
@@ -349,7 +349,7 @@ describe('readConfig', () => {
         configPath,
         readFileSync(configPath, 'utf-8').replace(
           'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection',
-          'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection\n      domainObjects:',
+          'DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection\n      barrel:',
         ),
       );
 
@@ -361,7 +361,7 @@ describe('readConfig', () => {
         then('it refuses, and names the key', () => {
           expect(outcome.error).toBeInstanceOf(UserInputError);
           expect(outcome.error.message).toContain(
-            'config.generates.daos.using.domainObjects must be a path',
+            'config.generates.daos.using.barrel must be a path',
           );
         });
 

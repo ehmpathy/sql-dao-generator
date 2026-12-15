@@ -12,7 +12,7 @@ generates:
     using:
       log: src/util/log#log
       DatabaseConnection: src/util/database/getDbConnection#DatabaseConnection
-      domainObjects: src/domain.objects/externalImplicit # these objects are exported by their own barrel, not src/domain
+      barrel: src/domain.objects/externalImplicit # these objects are exported by their own barrel, not src/domain
   schema:
     config: codegen.sql.schema.yml
   control:

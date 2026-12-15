@@ -834,14 +834,14 @@ export const lessonSearchScope: Literal = new Literal({
 `;
 
 exports[`generate command via bin/run given: [case1] the project is built when: [t7] bin/run generate is executed with a key that points at no file then: the refusal as the cli renders it matches snapshot 1`] = `
-"Error: User input error. config.generates.daos.using.domainObjects points 
-    at no file; tried src/domain.object.ts, src/domain.object/index.ts. Please
-     correct this and try again.
+"Error: User input error. config.generates.daos.using.barrel points at no 
+    file; tried src/domain.object.ts, src/domain.object/index.ts. Please 
+    correct this and try again.
 
     set it to the dir or file that exports your domain objects, with no .ts 
     and no #export.
 
-      domainObjects: src/domain.objects"
+      barrel: src/domain.objects"
 `;
 
 exports[`generate command via bin/run given: [case1] the project is built when: [t8] bin/run generate is executed over a domain literal that declares origin then: the refusal message matches snapshot 1`] = `"ConstraintError: a domain literal can not declare static origin. Region declares origin 'surfschool/svc-region', but a literal is a value with no identity, so each team that nests it persists its own copy. fix: remove \`static origin\` from Region. to point at data another team owns, reference that team's entity via Ref<typeof X>. { "domainObjectName": "Region", "origin": "surfschool/svc-region" }"`;
@@ -859,13 +859,13 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
     src/domain.ts, src/domain/index.ts, src/domain.objects.ts, 
     src/domain.objects/index.ts. Please correct this and try again.
 
-    set generates.daos.using.domainObjects to the path your domain objects are
-     exported from, or create a barrel that exports them if there is none.
+    set generates.daos.using.barrel to the path your domain objects are 
+    exported from, or create a barrel that exports them if there is none.
 
       generates:
         daos:
           using:
-            domainObjects: src/entities"
+            barrel: src/entities"
 `;
 
 exports[`generate command via bin/run given: [case1] the project is built when: [t10] bin/run generate is executed over a repo whose barrel is short a domain object then: the refusal as the cli renders it matches snapshot 1`] = `
@@ -881,7 +881,7 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
       generates:
         daos:
           using:
-            domainObjects: src/domain.objects"
+            barrel: src/domain.objects"
 `;
 
 exports[`generate command via bin/run given: [case1] the project is built when: [t10] bin/run generate is executed over an implicit uuid that names an external entity then: stderr matches snapshot 1`] = `""`;
@@ -1020,5 +1020,5 @@ exports[`generate command via bin/run given: [case1] the project is built when: 
     Please correct this and try again.
 
     export them from src/util/database/getDbConnection, or set 
-    generates.daos.using.domainObjects to a barrel that does."
+    generates.daos.using.barrel to a barrel that does."
 `;

@@ -8,7 +8,7 @@ import { UserInputError } from '@/src/domain.operations/UserInputError';
 import { getAllNamesOfDomainObjectMetadatas } from './getAllNamesOfDomainObjectMetadatas';
 
 /**
- * .what = the barrel candidates detected when the config sets no `domainObjects` key, in order
+ * .what = the barrel candidates detected when the config sets no `barrel` key, in order
  * .why  = `src/domain` first keeps the import byte-identical for every repo whose daos compile;
  *         `src/domain.objects` is the declapract best-practice layout
  */
@@ -154,8 +154,8 @@ const isBarrelChainAliased = (input: {
  */
 const asReasonOfKeyAbsent = (input: { path: string }): string =>
   input.path === ''
-    ? 'config.generates.daos.using.domainObjects is empty'
-    : `config.generates.daos.using.domainObjects points at no file; tried ${asFilesTriedList({ paths: [input.path] })}`;
+    ? 'config.generates.daos.using.barrel is empty'
+    : `config.generates.daos.using.barrel points at no file; tried ${asFilesTriedList({ paths: [input.path] })}`;
 
 /**
  * .what = the refusal reason when a barrel does not export names the daos import
@@ -195,14 +195,14 @@ const asFixOfNamesAbsent = (input: {
   mech: DomainObjectsBarrelMech;
 }): string =>
   input.mech === DomainObjectsBarrelMech.EXPLICIT
-    ? `export them from ${input.path}, or set generates.daos.using.domainObjects to a barrel that does.`
+    ? `export them from ${input.path}, or set generates.daos.using.barrel to a barrel that does.`
     : [
         `export them from ${input.path}, or point the generator at the barrel that does.`,
         '',
         '  generates:',
         '    daos:',
         '      using:',
-        `        domainObjects: ${asBarrelKeyExample({ configDir: input.configDir, path: input.path })}`,
+        `        barrel: ${asBarrelKeyExample({ configDir: input.configDir, path: input.path })}`,
       ].join('\n');
 
 /**
@@ -235,7 +235,7 @@ const getOneBarrelPicked = (input: {
         potentialSolution: [
           'set it to the dir or file that exports your domain objects, with no .ts and no #export.',
           '',
-          '  domainObjects: src/domain.objects',
+          '  barrel: src/domain.objects',
         ].join('\n'),
       });
     return { path, file, mech: DomainObjectsBarrelMech.EXPLICIT };
@@ -249,12 +249,12 @@ const getOneBarrelPicked = (input: {
   throw new UserInputError({
     reason: `no domain objects barrel was found; tried ${asFilesTriedList({ paths: BARREL_CANDIDATES })}`,
     potentialSolution: [
-      'set generates.daos.using.domainObjects to the path your domain objects are exported from, or create a barrel that exports them if there is none.',
+      'set generates.daos.using.barrel to the path your domain objects are exported from, or create a barrel that exports them if there is none.',
       '',
       '  generates:',
       '    daos:',
       '      using:',
-      '        domainObjects: src/entities',
+      '        barrel: src/entities',
     ].join('\n'),
   });
 };

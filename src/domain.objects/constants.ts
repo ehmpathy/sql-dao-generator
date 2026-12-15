@@ -9,5 +9,5 @@ export enum DatabaseLanguage {
  */
 export enum DomainObjectsBarrelMech {
   IMPLICIT = 'IMPLICIT', // found among the candidates, since the config set no key
-  EXPLICIT = 'EXPLICIT', // named by `generates.daos.using.domainObjects`
+  EXPLICIT = 'EXPLICIT', // named by `generates.daos.using.barrel`
 }
