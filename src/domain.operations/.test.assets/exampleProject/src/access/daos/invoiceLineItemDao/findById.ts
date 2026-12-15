@@ -2,7 +2,7 @@ import { HasMetadata } from 'type-fns';
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '../../../util/database/getDbConnection';
-import { InvoiceLineItem } from '../../../domain.objects/InvoiceLineItem';
+import { InvoiceLineItem } from '../../../domain';
 import { sqlQueryFindInvoiceLineItemById } from '../.generated/queryFunctions';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 

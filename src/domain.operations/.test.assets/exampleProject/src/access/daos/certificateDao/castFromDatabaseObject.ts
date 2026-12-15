@@ -1,6 +1,6 @@
 import { HasMetadata } from 'type-fns';
 
-import { Certificate } from '../../../domain.objects/Certificate';
+import { Certificate } from '../../../domain';
 import { SqlQueryFindCertificateByIdOutput as SqlQueryFindCertificateByIdOutputStrict } from '../.generated/types';
 import type { AsJsonFromDbObject } from '../.generated/casts';
 import { asFromDatabase } from '../.generated/casts';

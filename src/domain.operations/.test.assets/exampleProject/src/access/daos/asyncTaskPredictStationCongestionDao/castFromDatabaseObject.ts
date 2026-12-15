@@ -1,6 +1,6 @@
 import { HasMetadata } from 'type-fns';
 
-import { AsyncTaskPredictStationCongestion } from '../../../domain.objects/AsyncTaskPredictStationCongestion';
+import { AsyncTaskPredictStationCongestion } from '../../../domain';
 import { SqlQueryFindAsyncTaskPredictStationCongestionByIdOutput as SqlQueryFindAsyncTaskPredictStationCongestionByIdOutputStrict } from '../.generated/types';
 import { asFromDatabase } from '../.generated/casts';
 

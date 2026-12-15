@@ -2,7 +2,7 @@ import { HasMetadata } from 'type-fns';
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '../../../util/database/getDbConnection';
-import { AsyncTaskPredictStationCongestion } from '../../../domain.objects/AsyncTaskPredictStationCongestion';
+import { AsyncTaskPredictStationCongestion } from '../../../domain';
 import { sqlQueryFindAsyncTaskPredictStationCongestionByUuid } from '../.generated/queryFunctions';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 

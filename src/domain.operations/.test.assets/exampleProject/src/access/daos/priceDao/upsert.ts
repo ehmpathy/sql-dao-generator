@@ -2,7 +2,7 @@ import { VisualogicContext } from 'visualogic';
 import { HasMetadata } from 'type-fns';
 
 import { DatabaseConnection } from '../../../util/database/getDbConnection';
-import { Price } from '../../../domain.objects/Price';
+import { Price } from '../../../domain';
 import { sqlQueryUpsertPrice } from '../.generated/queryFunctions';
 import { asFromDatabase } from '../.generated/casts';
 

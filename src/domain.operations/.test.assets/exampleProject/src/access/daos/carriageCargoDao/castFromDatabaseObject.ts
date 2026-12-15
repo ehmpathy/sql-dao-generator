@@ -1,6 +1,6 @@
 import { HasMetadata } from 'type-fns';
 
-import { CarriageCargo } from '../../../domain.objects/CarriageCargo';
+import { CarriageCargo } from '../../../domain';
 import { SqlQueryFindCarriageCargoByIdOutput as SqlQueryFindCarriageCargoByIdOutputStrict } from '../.generated/types';
 import { asFromDatabase } from '../.generated/casts';
 

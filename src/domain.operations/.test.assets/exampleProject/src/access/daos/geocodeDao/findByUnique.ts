@@ -2,7 +2,7 @@ import { HasMetadata } from 'type-fns';
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '../../../util/database/getDbConnection';
-import { Geocode } from '../../../domain.objects/Geocode';
+import { Geocode } from '../../../domain';
 import { sqlQueryFindGeocodeByUnique } from '../.generated/queryFunctions';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 

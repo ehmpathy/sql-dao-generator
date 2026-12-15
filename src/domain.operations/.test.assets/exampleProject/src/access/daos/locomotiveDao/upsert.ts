@@ -2,7 +2,7 @@ import { VisualogicContext } from 'visualogic';
 import { HasMetadata } from 'type-fns';
 
 import { DatabaseConnection } from '../../../util/database/getDbConnection';
-import { Locomotive } from '../../../domain.objects/Locomotive';
+import { Locomotive } from '../../../domain';
 import { sqlQueryUpsertLocomotive } from '../.generated/queryFunctions';
 import { asFromDatabase } from '../.generated/casts';
 

@@ -2,7 +2,7 @@ import { HasMetadata } from 'type-fns';
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '../../../util/database/getDbConnection';
-import { Certificate } from '../../../domain.objects/Certificate';
+import { Certificate } from '../../../domain';
 import { sqlQueryFindCertificateById } from '../.generated/queryFunctions';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 

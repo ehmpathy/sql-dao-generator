@@ -2,8 +2,7 @@ import { VisualogicContext } from 'visualogic';
 import { HasMetadata } from 'type-fns';
 
 import { DatabaseConnection } from '../../../util/database/getDbConnection';
-import { Geocode } from '../../../domain.objects/Geocode';
-import { TrainStation } from '../../../domain.objects/Station';
+import { TrainStation, Geocode } from '../../../domain';
 import { sqlQueryUpsertTrainStation } from '../.generated/queryFunctions';
 import { asFromDatabase } from '../.generated/casts';
 import { geocodeDao } from '../geocodeDao';

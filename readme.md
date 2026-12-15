@@ -320,10 +320,6 @@ An `index.ts` that still opens with the generated header is rewritten each run, 
 
 Write the imports of your own modules with the `.ts` extension, as the example does: the sql-schema-generator loader resolves no other specifier today, and an extensionless import fails with `ERR_MODULE_NOT_FOUND`. A generated declaration file ends its imports in `.ts` too, which a consumer that compiles with `moduleResolution: bundler` meets as TS5097; set `allowImportingTsExtensions` until the loader accepts another specifier. TypeScript accepts that option only with `noEmit` or `emitDeclarationOnly` (TS5096 otherwise), so a project whose build emits needs a separate `tsconfig` for the type check. A loader that wants another specifier needs the same change in your `index.ts`, so check the loader's release notes on upgrade.
 
-#### upgrade note: dao imports
-
-A dao now imports each domain object from the file that declares it, and a dobj its unique key references is imported too, even when the config excludes it from generation. After an upgrade, regenerate and review the diff of the `import` lines in your daos. A dobj name that two files declare stops the run with the two files named; narrow `for.objects.search` so it finds one.
-
 #### metadata columns that are not reserved
 
 Only `createdAt`, `updatedAt`, and `effectiveAt` read back as `IsoTimeStamp`. A column of another name typed as `IsoTimeStamp` still throws at generate. Use `Date`, or rename the column to a reserved one.

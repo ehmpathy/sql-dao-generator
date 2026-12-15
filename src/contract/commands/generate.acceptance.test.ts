@@ -884,6 +884,11 @@ describe('generate command via bin/run', () => {
             path.join(testDir, 'src/domain.objects/Beacon.ts'),
             beaconSource,
           );
+          // the daos import each dobj from the barrel, so the barrel must export it
+          fs.appendFileSync(
+            path.join(testDir, 'src/domain.objects/index.ts'),
+            "export * from './Beacon';\n",
+          );
           return await execAsync(`./bin/run generate -c ${configPath}`)
             .then((result) => ({ failed: false, output: result.stdout }))
             .catch((error) => ({

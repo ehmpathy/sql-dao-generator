@@ -2,7 +2,7 @@ import { HasMetadata } from 'type-fns';
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '../../../util/database/getDbConnection';
-import { TrainEngineer } from '../../../domain.objects/Engineer';
+import { TrainEngineer } from '../../../domain';
 import { sqlQueryFindTrainEngineerById } from '../.generated/queryFunctions';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 

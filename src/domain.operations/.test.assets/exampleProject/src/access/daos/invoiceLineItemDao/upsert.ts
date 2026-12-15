@@ -2,8 +2,7 @@ import { VisualogicContext } from 'visualogic';
 import { HasMetadata } from 'type-fns';
 
 import { DatabaseConnection } from '../../../util/database/getDbConnection';
-import { InvoiceLineItem } from '../../../domain.objects/InvoiceLineItem';
-import { Price } from '../../../domain.objects/Price';
+import { InvoiceLineItem, Price } from '../../../domain';
 import { sqlQueryUpsertInvoiceLineItem } from '../.generated/queryFunctions';
 import { asFromDatabase } from '../.generated/casts';
 import { priceDao } from '../priceDao';
