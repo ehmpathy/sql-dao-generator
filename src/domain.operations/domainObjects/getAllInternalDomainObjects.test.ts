@@ -6,7 +6,7 @@ import {
 import { given, then, when } from 'test-fns';
 
 import { getAllExternalDomainObjects } from './getAllExternalDomainObjects';
-import { getAllLocalDomainObjects } from './getAllLocalDomainObjects';
+import { getAllInternalDomainObjects } from './getAllInternalDomainObjects';
 
 const gen = (input: {
   name: string;
@@ -28,28 +28,30 @@ const gen = (input: {
     },
   });
 
-describe('getAllLocalDomainObjects and getAllExternalDomainObjects', () => {
-  given('an entity, an event, and an entity another service owns', () => {
-    const local = gen({
+describe('getAllInternalDomainObjects and getAllExternalDomainObjects', () => {
+  given('an entity, an event, and an entity another team owns', () => {
+    const internalEntity = gen({
       name: 'Lesson',
       extend: DomainObjectVariant.DOMAIN_ENTITY,
       origin: null,
     });
     const externalEntity = gen({
-      name: 'Service',
+      name: 'Instructor',
       extend: DomainObjectVariant.DOMAIN_ENTITY,
-      origin: 'ehmpathy/svc-service',
+      origin: 'instructor-roster',
     });
     const externalEvent = gen({
-      name: 'ServiceDeployedEvent',
+      name: 'LessonCompletedEvent',
       extend: DomainObjectVariant.DOMAIN_EVENT,
-      origin: 'ehmpathy/svc-service',
+      origin: 'instructor-roster',
     });
-    const domainObjects = [local, externalEntity, externalEvent];
+    const domainObjects = [internalEntity, externalEntity, externalEvent];
 
     when('split by owner', () => {
-      then('the local list has only the object without an origin', () => {
-        expect(getAllLocalDomainObjects({ domainObjects })).toEqual([local]);
+      then('the internal list has only the object without an origin', () => {
+        expect(getAllInternalDomainObjects({ domainObjects })).toEqual([
+          internalEntity,
+        ]);
       });
 
       then('the external list has the entity and the event', () => {

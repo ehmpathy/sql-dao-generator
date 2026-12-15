@@ -17,14 +17,14 @@ import { defineSqlSchemaGeneratorCodeForDomainObject } from '@/src/domain.operat
 
 import { defineSqlSchemaRelationshipsForDomainObjects } from './defineSqlSchemaRelationshipsForDomainObjects';
 
-const ORIGIN = 'ehmpathy/svc-service';
+const ORIGIN = 'instructor-roster';
 
-const genService = (overrides?: {
+const genInstructor = (overrides?: {
   origin?: string | null;
   primary?: string[] | null;
 }) =>
   new DomainObjectMetadata({
-    name: 'Service',
+    name: 'Instructor',
     extends: DomainObjectVariant.DOMAIN_ENTITY,
     properties: {
       uuid: { name: 'uuid', type: DomainObjectPropertyType.STRING },
@@ -39,7 +39,7 @@ const genService = (overrides?: {
     },
   });
 
-const genScope = (input: { refKind: 'DECLARED' | 'IMPLICIT' }) =>
+const genScope = (input: { refKind: 'EXPLICIT' | 'IMPLICIT' }) =>
   new DomainObjectMetadata({
     name: 'LessonSearchScope',
     extends: DomainObjectVariant.DOMAIN_ENTITY,
@@ -47,21 +47,21 @@ const genScope = (input: { refKind: 'DECLARED' | 'IMPLICIT' }) =>
       id: { name: 'id', type: DomainObjectPropertyType.NUMBER },
       uuid: { name: 'uuid', type: DomainObjectPropertyType.STRING },
       region: { name: 'region', type: DomainObjectPropertyType.STRING },
-      ...(input.refKind === 'DECLARED'
+      ...(input.refKind === 'EXPLICIT'
         ? {
-            serviceRef: {
-              name: 'serviceRef',
+            instructorRef: {
+              name: 'instructorRef',
               type: DomainObjectPropertyType.REFERENCE,
               nullable: true,
               of: {
-                name: 'Service',
+                name: 'Instructor',
                 extends: DomainObjectVariant.DOMAIN_ENTITY,
               },
             },
           }
         : {
-            serviceUuid: {
-              name: 'serviceUuid',
+            instructorUuid: {
+              name: 'instructorUuid',
               type: DomainObjectPropertyType.STRING,
               nullable: true,
             },
@@ -77,8 +77,8 @@ const genScope = (input: { refKind: 'DECLARED' | 'IMPLICIT' }) =>
   });
 
 describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
-  given('[case1] a set with an entity another service owns', () => {
-    const domainObjects = [genService(), genScope({ refKind: 'DECLARED' })];
+  given('[case1] a set with an entity another team owns', () => {
+    const domainObjects = [genInstructor(), genScope({ refKind: 'EXPLICIT' })];
 
     when('[t0] relationships are defined', () => {
       const relationships = defineSqlSchemaRelationshipsForDomainObjects({
@@ -95,14 +95,14 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
       );
 
       then('the declared ref is a plain uuid column, with no reference', () => {
-        const serviceField = relationships[0]!.properties.find(
-          (p) => p.domainObject?.name === 'serviceRef',
+        const instructorField = relationships[0]!.properties.find(
+          (p) => p.domainObject?.name === 'instructorRef',
         )!;
-        expect(serviceField.sqlSchema.name).toEqual('service_uuid');
-        expect(serviceField.sqlSchema.reference).toEqual(null);
-        expect(serviceField.sqlSchema.external).toEqual({
-          method: SqlSchemaExternalMethod.DECLARED,
-          domainObjectName: 'Service',
+        expect(instructorField.sqlSchema.name).toEqual('instructor_uuid');
+        expect(instructorField.sqlSchema.reference).toEqual(null);
+        expect(instructorField.sqlSchema.external).toEqual({
+          method: SqlSchemaExternalMethod.EXPLICIT,
+          domainObjectName: 'Instructor',
           origin: ORIGIN,
         });
       });
@@ -113,9 +113,9 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
           sqlSchemaRelationship: relationships[0]!,
         });
         expect(code).toContain(
-          'service_uuid: { ...prop.UUID(), nullable: true }',
+          'instructor_uuid: { ...prop.UUID(), nullable: true }',
         );
-        expect(code).not.toContain('prop.REFERENCES(service)');
+        expect(code).not.toContain('prop.REFERENCES(instructor)');
         expect(code).toMatchSnapshot();
       });
 
@@ -125,10 +125,10 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
           sqlSchemaRelationship: relationships[0]!,
           allSqlSchemaRelationships: relationships,
         });
-        expect(code).toContain(':serviceUuid');
-        expect(code).toContain('isRefByPrimary({ of: Service })');
+        expect(code).toContain(':instructorUuid');
+        expect(code).toContain('isRefByPrimary({ of: Instructor })');
         expect(code).toContain('ConstraintError.throw(');
-        expect(code).not.toContain('serviceDao');
+        expect(code).not.toContain('instructorDao');
         expect(code).toMatchSnapshot();
       });
 
@@ -138,7 +138,7 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
           sqlSchemaRelationship: relationships[0]!,
         });
         expect(code).toContain(
-          'serviceRef: dbObject.service_uuid === null ? null : { uuid: dbObject.service_uuid }',
+          'instructorRef: dbObject.instructor_uuid === null ? null : { uuid: dbObject.instructor_uuid }',
         );
         expect(code).toMatchSnapshot();
       });
@@ -150,8 +150,8 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
           allSqlSchemaRelationships: relationships,
           findByQueryType: FindByQueryType.UNIQUE,
         });
-        expect(code).toContain('lesson_search_scope.service_uuid');
-        expect(code).not.toContain('serviceDao');
+        expect(code).toContain('lesson_search_scope.instructor_uuid');
+        expect(code).not.toContain('instructorDao');
         expect(code).toMatchSnapshot();
       });
     });
@@ -171,18 +171,21 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
 
   given('[case1b] a required declared ref to an external entity', () => {
     const scopeRequired = new DomainObjectMetadata({
-      ...genScope({ refKind: 'DECLARED' }),
+      ...genScope({ refKind: 'EXPLICIT' }),
       properties: {
-        ...genScope({ refKind: 'DECLARED' }).properties,
-        serviceRef: {
-          name: 'serviceRef',
+        ...genScope({ refKind: 'EXPLICIT' }).properties,
+        instructorRef: {
+          name: 'instructorRef',
           type: DomainObjectPropertyType.REFERENCE,
           required: true,
-          of: { name: 'Service', extends: DomainObjectVariant.DOMAIN_ENTITY },
+          of: {
+            name: 'Instructor',
+            extends: DomainObjectVariant.DOMAIN_ENTITY,
+          },
         },
       },
     });
-    const domainObjects = [genService(), scopeRequired];
+    const domainObjects = [genInstructor(), scopeRequired];
 
     when('[t0] relationships are defined', () => {
       const relationships = defineSqlSchemaRelationshipsForDomainObjects({
@@ -196,15 +199,15 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
             domainObject: scopeRequired,
             sqlSchemaRelationship: relationships[0]!,
           });
-          expect(schemaCode).toContain('service_uuid: prop.UUID(),');
+          expect(schemaCode).toContain('instructor_uuid: prop.UUID(),');
           const castCode = defineDaoUtilCastMethodCodeForDomainObject({
             domainObject: scopeRequired,
             sqlSchemaRelationship: relationships[0]!,
           });
           expect(castCode).toContain(
-            'serviceRef: { uuid: dbObject.service_uuid }',
+            'instructorRef: { uuid: dbObject.instructor_uuid }',
           );
-          expect(castCode).not.toContain('dbObject.service_uuid === null');
+          expect(castCode).not.toContain('dbObject.instructor_uuid === null');
           expect(schemaCode).toMatchSnapshot();
           expect(castCode).toMatchSnapshot();
         },
@@ -214,25 +217,28 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
 
   given('[case1c] a ref to an external entity, in the unique key', () => {
     const scopeUniqueOnRef = new DomainObjectMetadata({
-      ...genScope({ refKind: 'DECLARED' }),
+      ...genScope({ refKind: 'EXPLICIT' }),
       properties: {
-        ...genScope({ refKind: 'DECLARED' }).properties,
-        serviceRef: {
-          name: 'serviceRef',
+        ...genScope({ refKind: 'EXPLICIT' }).properties,
+        instructorRef: {
+          name: 'instructorRef',
           type: DomainObjectPropertyType.REFERENCE,
           required: true,
-          of: { name: 'Service', extends: DomainObjectVariant.DOMAIN_ENTITY },
+          of: {
+            name: 'Instructor',
+            extends: DomainObjectVariant.DOMAIN_ENTITY,
+          },
         },
       },
       decorations: {
         origin: null,
         alias: null,
         primary: null,
-        unique: ['region', 'serviceRef'],
+        unique: ['region', 'instructorRef'],
         updatable: [],
       },
     });
-    const domainObjects = [genService(), scopeUniqueOnRef];
+    const domainObjects = [genInstructor(), scopeUniqueOnRef];
 
     when('[t0] the find-by-unique dao is defined', () => {
       const relationships = defineSqlSchemaRelationshipsForDomainObjects({
@@ -248,9 +254,9 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
       then(
         'the query input passes the uuid of a by-primary ref, with no external dao lookup',
         () => {
-          expect(code).toContain('isRefByPrimary({ of: Service })');
+          expect(code).toContain('isRefByPrimary({ of: Instructor })');
           expect(code).toContain('ConstraintError.throw(');
-          expect(code).not.toContain('serviceDao');
+          expect(code).not.toContain('instructorDao');
           expect(code).toMatchSnapshot();
         },
       );
@@ -265,11 +271,14 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
         extends: DomainObjectVariant.DOMAIN_LITERAL,
         properties: {
           region: { name: 'region', type: DomainObjectPropertyType.STRING },
-          serviceRef: {
-            name: 'serviceRef',
+          instructorRef: {
+            name: 'instructorRef',
             type: DomainObjectPropertyType.REFERENCE,
             nullable: true,
-            of: { name: 'Service', extends: DomainObjectVariant.DOMAIN_ENTITY },
+            of: {
+              name: 'Instructor',
+              extends: DomainObjectVariant.DOMAIN_ENTITY,
+            },
           },
         },
         decorations: {
@@ -303,7 +312,7 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
           updatable: [],
         },
       });
-      const domainObjects = [genService(), scopeLiteral, lessonSearch];
+      const domainObjects = [genInstructor(), scopeLiteral, lessonSearch];
 
       when('[t0] the parent find and the nested cast are defined', () => {
         const relationships = defineSqlSchemaRelationshipsForDomainObjects({
@@ -329,9 +338,9 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
               allSqlSchemaRelationships: relationships,
             });
             expect(code).toContain(
-              "'service_uuid', lesson_search_scope.service_uuid",
+              "'instructor_uuid', lesson_search_scope.instructor_uuid",
             );
-            expect(code).not.toContain('FROM service');
+            expect(code).not.toContain('FROM instructor');
             expect(code).toMatchSnapshot();
           },
         );
@@ -342,7 +351,7 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
             sqlSchemaRelationship: literalRelationship,
           });
           expect(code).toContain(
-            'serviceRef: dbObject.service_uuid === null ? null : { uuid: dbObject.service_uuid }',
+            'instructorRef: dbObject.instructor_uuid === null ? null : { uuid: dbObject.instructor_uuid }',
           );
           expect(code).toMatchSnapshot();
         });
@@ -351,7 +360,7 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
   );
 
   given('[case2] an implicit uuid that points at an external entity', () => {
-    const domainObjects = [genService(), genScope({ refKind: 'IMPLICIT' })];
+    const domainObjects = [genInstructor(), genScope({ refKind: 'IMPLICIT' })];
 
     when('[t0] relationships are defined', () => {
       const relationships = defineSqlSchemaRelationshipsForDomainObjects({
@@ -360,11 +369,13 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
 
       then('the column keeps its name, as a plain uuid with no fk', () => {
         const field = relationships[0]!.properties.find(
-          (p) => p.domainObject?.name === 'serviceUuid',
+          (p) => p.domainObject?.name === 'instructorUuid',
         )!;
-        expect(field.sqlSchema.name).toEqual('service_uuid');
+        expect(field.sqlSchema.name).toEqual('instructor_uuid');
         expect(field.sqlSchema.reference).toEqual(null);
-        expect(field.sqlSchema.external?.domainObjectName).toEqual('Service');
+        expect(field.sqlSchema.external?.domainObjectName).toEqual(
+          'Instructor',
+        );
       });
 
       then('the schema code and the cast treat it as a plain uuid', () => {
@@ -377,7 +388,7 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
           domainObject: scope,
           sqlSchemaRelationship: relationships[0]!,
         });
-        expect(schemaCode).not.toContain('prop.REFERENCES(service)');
+        expect(schemaCode).not.toContain('prop.REFERENCES(instructor)');
         expect(schemaCode).toMatchSnapshot();
         expect(castCode).toMatchSnapshot();
       });
@@ -393,8 +404,8 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
         properties: {
           id: { name: 'id', type: DomainObjectPropertyType.NUMBER },
           uuid: { name: 'uuid', type: DomainObjectPropertyType.STRING },
-          serviceUuids: {
-            name: 'serviceUuids',
+          instructorUuids: {
+            name: 'instructorUuids',
             type: DomainObjectPropertyType.ARRAY,
             of: { type: DomainObjectPropertyType.STRING },
           },
@@ -410,14 +421,14 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
 
       when('[t0] relationships are defined', () => {
         const relationships = defineSqlSchemaRelationshipsForDomainObjects({
-          domainObjects: [genService(), scopeWithUuidArray],
+          domainObjects: [genInstructor(), scopeWithUuidArray],
         });
 
         then(
           'the column is a plain array, with no fk and no join table',
           () => {
             const field = relationships[0]!.properties.find(
-              (p) => p.domainObject?.name === 'serviceUuids',
+              (p) => p.domainObject?.name === 'instructorUuids',
             )!;
             expect(field.sqlSchema.isArray).toEqual(true);
             expect(field.sqlSchema.reference).toEqual(null);
@@ -429,7 +440,7 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
 
   given('[case2b] an external event', () => {
     const externalEvent = new DomainObjectMetadata({
-      name: 'ServiceDeployedEvent',
+      name: 'InstructorDeployedEvent',
       extends: DomainObjectVariant.DOMAIN_EVENT,
       properties: {
         uuid: { name: 'uuid', type: DomainObjectPropertyType.STRING },
@@ -454,11 +465,11 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
     });
   });
 
-  given('[case3] an external entity that no local entity references', () => {
+  given('[case3] an external entity that no internal entity references', () => {
     when('[t0] relationships are defined', () => {
       then('it is skipped and the set defines without error', () => {
         const relationships = defineSqlSchemaRelationshipsForDomainObjects({
-          domainObjects: [genService()],
+          domainObjects: [genInstructor()],
         });
         expect(relationships).toEqual([]);
       });
@@ -503,7 +514,7 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
       then('it is refused, with the fix named', async () => {
         const error = await getError(async () =>
           defineSqlSchemaRelationshipsForDomainObjects({
-            domainObjects: [genScope({ refKind: 'DECLARED' })],
+            domainObjects: [genScope({ refKind: 'EXPLICIT' })],
           }),
         );
         expect(error.message).toContain('outside the generation set');
@@ -518,7 +529,7 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
       {
         label: 'a non-uuid primary',
         primary: ['slug'],
-        plainAttributeFix: '`serviceSlug: string`',
+        plainAttributeFix: '`instructorSlug: string`',
       },
       {
         label: 'an absent primary',
@@ -529,13 +540,13 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
     cases.forEach(({ label, primary, plainAttributeFix }) => {
       when(`[t0] it declares ${label}`, () => {
         then(
-          'a declared ref to it is refused, with the fix named',
+          'an explicit ref to it is refused, with the fix named',
           async () => {
             const error = await getError(async () =>
               defineSqlSchemaRelationshipsForDomainObjects({
                 domainObjects: [
-                  genService({ primary }),
-                  genScope({ refKind: 'DECLARED' }),
+                  genInstructor({ primary }),
+                  genScope({ refKind: 'EXPLICIT' }),
                 ],
               }),
             );
@@ -549,20 +560,20 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
     });
   });
 
-  given('[case8] an array of declared refs to an external entity', () => {
+  given('[case8] an array of explicit refs to an external entity', () => {
     const scopeWithRefArray = new DomainObjectMetadata({
       name: 'LessonSearchScope',
       extends: DomainObjectVariant.DOMAIN_ENTITY,
       properties: {
         id: { name: 'id', type: DomainObjectPropertyType.NUMBER },
         uuid: { name: 'uuid', type: DomainObjectPropertyType.STRING },
-        serviceRefs: {
-          name: 'serviceRefs',
+        instructorRefs: {
+          name: 'instructorRefs',
           type: DomainObjectPropertyType.ARRAY,
           of: {
             type: DomainObjectPropertyType.REFERENCE,
             of: {
-              name: 'Service',
+              name: 'Instructor',
               extends: DomainObjectVariant.DOMAIN_ENTITY,
             },
           },
@@ -581,7 +592,7 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
       then('it is refused by the extant array-of-entity check', async () => {
         const error = await getError(async () =>
           defineSqlSchemaRelationshipsForDomainObjects({
-            domainObjects: [genService(), scopeWithRefArray],
+            domainObjects: [genInstructor(), scopeWithRefArray],
           }),
         );
         expect(error.message).toContain('found directly nested');
@@ -591,7 +602,7 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
   });
 
   given(
-    '[case6b] a declared ref and an implicit uuid that name one column',
+    '[case6b] an explicit ref and an implicit uuid that name one column',
     () => {
       const scopeWithBoth = new DomainObjectMetadata({
         name: 'LessonSearchScope',
@@ -599,16 +610,16 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
         properties: {
           id: { name: 'id', type: DomainObjectPropertyType.NUMBER },
           uuid: { name: 'uuid', type: DomainObjectPropertyType.STRING },
-          serviceRef: {
-            name: 'serviceRef',
+          instructorRef: {
+            name: 'instructorRef',
             type: DomainObjectPropertyType.REFERENCE,
             of: {
-              name: 'Service',
+              name: 'Instructor',
               extends: DomainObjectVariant.DOMAIN_ENTITY,
             },
           },
-          serviceUuid: {
-            name: 'serviceUuid',
+          instructorUuid: {
+            name: 'instructorUuid',
             type: DomainObjectPropertyType.STRING,
           },
         },
@@ -625,35 +636,35 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
         then('it is refused, and names both fields', async () => {
           const error = await getError(async () =>
             defineSqlSchemaRelationshipsForDomainObjects({
-              domainObjects: [genService(), scopeWithBoth],
+              domainObjects: [genInstructor(), scopeWithBoth],
             }),
           );
-          expect(error.message).toContain('service_uuid');
-          expect(error.message).toContain('serviceRef');
-          expect(error.message).toContain('serviceUuid');
+          expect(error.message).toContain('instructor_uuid');
+          expect(error.message).toContain('instructorRef');
+          expect(error.message).toContain('instructorUuid');
           expect(error.message).toMatchSnapshot();
         });
       });
     },
   );
 
-  given('[case7] a local entity, not external', () => {
-    when('[t0] a declared ref targets it', () => {
+  given('[case7] an internal entity, not external', () => {
+    when('[t0] an explicit ref targets it', () => {
       then('the ref stays a foreign key, as before', () => {
         const relationships = defineSqlSchemaRelationshipsForDomainObjects({
           domainObjects: [
-            genService({ origin: null }),
-            genScope({ refKind: 'DECLARED' }),
+            genInstructor({ origin: null }),
+            genScope({ refKind: 'EXPLICIT' }),
           ],
         });
         const scope = relationships.find(
           (r) => r.name.domainObject === 'LessonSearchScope',
         )!;
         const field = scope.properties.find(
-          (p) => p.domainObject?.name === 'serviceRef',
+          (p) => p.domainObject?.name === 'instructorRef',
         )!;
-        expect(field.sqlSchema.name).toEqual('service_id');
-        expect(field.sqlSchema.reference?.of.name).toEqual('Service');
+        expect(field.sqlSchema.name).toEqual('instructor_id');
+        expect(field.sqlSchema.reference?.of.name).toEqual('Instructor');
         expect(field.sqlSchema.external).toEqual(null);
       });
     });

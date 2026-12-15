@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
-exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1] a set with an entity another service owns when: [t0] relationships are defined then: the cast reads the uuid back into a by-primary ref 1`] = `
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1] a set with an entity another team owns when: [t0] relationships are defined then: the cast reads the uuid back into a by-primary ref 1`] = `
 "import { HasMetadata } from 'type-fns';
 
 import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
@@ -16,11 +16,11 @@ export const castFromDatabaseObject = (
     id: asFromDatabase.number(dbObject.id),
     uuid: dbObject.uuid,
     region: dbObject.region,
-    serviceRef: dbObject.service_uuid === null ? null : { uuid: dbObject.service_uuid },
+    instructorRef: dbObject.instructor_uuid === null ? null : { uuid: dbObject.instructor_uuid },
   }) as HasMetadata<LessonSearchScope>;"
 `;
 
-exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1] a set with an entity another service owns when: [t0] relationships are defined then: the find selects the uuid column, with no subquery 1`] = `
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1] a set with an entity another team owns when: [t0] relationships are defined then: the find selects the uuid column, with no subquery 1`] = `
 "import { HasMetadata } from 'type-fns';
 import { VisualogicContext } from 'visualogic';
 
@@ -35,7 +35,7 @@ export const sql = \`
     lesson_search_scope.id,
     lesson_search_scope.uuid,
     lesson_search_scope.region,
-    lesson_search_scope.service_uuid
+    lesson_search_scope.instructor_uuid
   FROM view_lesson_search_scope_hydrated AS lesson_search_scope
   WHERE 1=1
     AND lesson_search_scope.region = :region;
@@ -63,7 +63,7 @@ export const findByUnique = async (
 };"
 `;
 
-exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1] a set with an entity another service owns when: [t0] relationships are defined then: the schema code declares a uuid column with no fk 1`] = `
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1] a set with an entity another team owns when: [t0] relationships are defined then: the schema code declares a uuid column with no fk 1`] = `
 "import { Entity, prop } from 'sql-schema-generator';
 
 /**
@@ -73,20 +73,20 @@ export const lessonSearchScope: Entity = new Entity({
   name: 'lesson_search_scope',
   properties: {
     region: prop.VARCHAR(),
-    service_uuid: { ...prop.UUID(), nullable: true },
+    instructor_uuid: { ...prop.UUID(), nullable: true },
   },
   unique: ['region'],
 });"
 `;
 
-exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1] a set with an entity another service owns when: [t0] relationships are defined then: the upsert passes the uuid, and refuses a by-unique ref 1`] = `
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1] a set with an entity another team owns when: [t0] relationships are defined then: the upsert passes the uuid, and refuses a by-unique ref 1`] = `
 "import { VisualogicContext } from 'visualogic';
 import { HasMetadata } from 'type-fns';
 import { isRefByPrimary } from 'domain-objects';
 import { ConstraintError } from 'helpful-errors';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { LessonSearchScope, Service } from '$PATH_TO_DOMAIN_OBJECT';
+import { LessonSearchScope, Instructor } from '$PATH_TO_DOMAIN_OBJECT';
 import { sqlQueryUpsertLessonSearchScope } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { asFromDatabase } from '../.generated/casts';
 
@@ -96,7 +96,7 @@ export const sql = \`
     dgv.id, dgv.uuid
   FROM upsert_lesson_search_scope(
     :region,
-    :serviceUuid
+    :instructorUuid
   ) as dgv;
 \`;
 
@@ -113,7 +113,7 @@ export const upsert = async (
     logDebug: context.log.debug,
     input: {
       region: lessonSearchScope.region,
-      serviceUuid: lessonSearchScope.serviceRef === null ? null : isRefByPrimary({ of: Service })(lessonSearchScope.serviceRef) ? lessonSearchScope.serviceRef.uuid : ConstraintError.throw('a by-unique ref to an external entity can not be persisted. this service has no dao for Service to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owner service gave it.', { domainObjectName: 'LessonSearchScope', domainObjectPropertyName: 'serviceRef', origin: 'ehmpathy/svc-service' }),
+      instructorUuid: lessonSearchScope.instructorRef === null ? null : isRefByPrimary({ of: Instructor })(lessonSearchScope.instructorRef) ? lessonSearchScope.instructorRef.uuid : ConstraintError.throw('a by-unique ref to an external entity can not be persisted. this team has no dao for Instructor to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owning team gave it.', { domainObjectName: 'LessonSearchScope', domainObjectPropertyName: 'instructorRef', origin: 'instructor-roster' }),
     },
   });
   const { id, uuid } = results[0]!; // grab the db generated values
@@ -131,7 +131,7 @@ export const lessonSearchScope: Entity = new Entity({
   name: 'lesson_search_scope',
   properties: {
     region: prop.VARCHAR(),
-    service_uuid: prop.UUID(),
+    instructor_uuid: prop.UUID(),
   },
   unique: ['region'],
 });"
@@ -153,7 +153,7 @@ export const castFromDatabaseObject = (
     id: asFromDatabase.number(dbObject.id),
     uuid: dbObject.uuid,
     region: dbObject.region,
-    serviceRef: { uuid: dbObject.service_uuid },
+    instructorRef: { uuid: dbObject.instructor_uuid },
   }) as HasMetadata<LessonSearchScope>;"
 `;
 
@@ -164,7 +164,7 @@ import { Ref, isRefByPrimary } from 'domain-objects';
 import { ConstraintError } from 'helpful-errors';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { LessonSearchScope, Service } from '$PATH_TO_DOMAIN_OBJECT';
+import { Instructor, LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
 import { sqlQueryFindLessonSearchScopeByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 
@@ -174,20 +174,20 @@ export const sql = \`
     lesson_search_scope.id,
     lesson_search_scope.uuid,
     lesson_search_scope.region,
-    lesson_search_scope.service_uuid
+    lesson_search_scope.instructor_uuid
   FROM view_lesson_search_scope_hydrated AS lesson_search_scope
   WHERE 1=1
     AND lesson_search_scope.region = :region
-    AND lesson_search_scope.service_uuid = :serviceUuid;
+    AND lesson_search_scope.instructor_uuid = :instructorUuid;
 \`;
 
 export const findByUnique = async (
   {
     region,
-    serviceRef,
+    instructorRef,
   }: {
     region: string;
-    serviceRef: Ref<typeof Service>;
+    instructorRef: Ref<typeof Instructor>;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
 ): Promise<HasMetadata<LessonSearchScope> | null> => {
@@ -196,7 +196,7 @@ export const findByUnique = async (
     logDebug: context.log.debug,
     input: {
       region,
-      serviceUuid: isRefByPrimary({ of: Service })(serviceRef) ? serviceRef.uuid : ConstraintError.throw('a by-unique ref to an external entity can not be persisted. this service has no dao for Service to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owner service gave it.', { domainObjectName: 'LessonSearchScope', domainObjectPropertyName: 'serviceRef', origin: 'ehmpathy/svc-service' }),
+      instructorUuid: isRefByPrimary({ of: Instructor })(instructorRef) ? instructorRef.uuid : ConstraintError.throw('a by-unique ref to an external entity can not be persisted. this team has no dao for Instructor to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owning team gave it.', { domainObjectName: 'LessonSearchScope', domainObjectPropertyName: 'instructorRef', origin: 'instructor-roster' }),
     },
   });
   const [dbObject, ...moreDbObjects] = results;
@@ -227,7 +227,7 @@ export const castFromDatabaseObject = (
 ): HasMetadata<LessonSearchScope> =>
   new LessonSearchScope({
     region: dbObject.region,
-    serviceRef: dbObject.service_uuid === null ? null : { uuid: dbObject.service_uuid },
+    instructorRef: dbObject.instructor_uuid === null ? null : { uuid: dbObject.instructor_uuid },
   }) as HasMetadata<LessonSearchScope>;"
 `;
 
@@ -235,7 +235,7 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1d] a parent e
 "(
       SELECT json_build_object(
         'region', lesson_search_scope.region,
-        'service_uuid', lesson_search_scope.service_uuid
+        'instructor_uuid', lesson_search_scope.instructor_uuid
       ) AS json_build_object
       FROM lesson_search_scope WHERE lesson_search_scope.id = lesson_search.scope_id
     ) AS scope"
@@ -251,7 +251,7 @@ export const lessonSearchScope: Entity = new Entity({
   name: 'lesson_search_scope',
   properties: {
     region: prop.VARCHAR(),
-    service_uuid: { ...prop.UUID(), nullable: true },
+    instructor_uuid: { ...prop.UUID(), nullable: true },
   },
   unique: ['region'],
 });"
@@ -273,63 +273,63 @@ export const castFromDatabaseObject = (
     id: asFromDatabase.number(dbObject.id),
     uuid: dbObject.uuid,
     region: dbObject.region,
-    serviceUuid: dbObject.service_uuid,
+    instructorUuid: dbObject.instructor_uuid,
   }) as HasMetadata<LessonSearchScope>;"
 `;
 
 exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case4] a domain literal that declares origin when: [t0] relationships are defined then: it is refused, with the fix named 1`] = `
-"✋ ConstraintError: a domain literal can not declare static origin. Price declares origin 'ehmpathy/svc-service', but a literal is a value with no identity, so each service that nests it persists its own copy. fix: remove \`static origin\` from Price. to point at data another service owns, reference that service's entity via Ref<typeof X>.
+"✋ ConstraintError: a domain literal can not declare static origin. Price declares origin 'instructor-roster', but a literal is a value with no identity, so each team that nests it persists its own copy. fix: remove \`static origin\` from Price. to point at data another team owns, reference that team's entity via Ref<typeof X>.
 
 {
   "domainObjectName": "Price",
-  "origin": "ehmpathy/svc-service"
+  "origin": "instructor-roster"
 }"
 `;
 
 exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case5] a ref to an entity outside the generation set when: [t0] relationships are defined then: it is refused, with the fix named 1`] = `
-"✋ ConstraintError: LessonSearchScope.serviceRef references Service, which is outside the generation set. the generator reads \`static origin\` from the referenced declaration, so the declaration must be in the set. fix: remove Service from \`for.objects.exclude\` in your codegen config (or add it to \`include\`, or to a \`search\` glob), and mark it \`static origin = '<org>/<service>'\` if another service owns it.
+"✋ ConstraintError: LessonSearchScope.instructorRef references Instructor, which is outside the generation set. the generator reads \`static origin\` from the referenced declaration, so the declaration must be in the set. fix: remove Instructor from \`for.objects.exclude\` in your codegen config (or add it to \`include\`, or to a \`search\` glob), and mark it \`static origin = '<owner>'\` if another team owns it.
 
 {
   "domainObjectName": "LessonSearchScope",
-  "domainObjectPropertyName": "serviceRef",
-  "referencedDomainObjectName": "Service"
+  "domainObjectPropertyName": "instructorRef",
+  "referencedDomainObjectName": "Instructor"
 }"
 `;
 
-exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case6] an external entity that is not keyed by uuid when: [t0] it declares a non-uuid primary then: a declared ref to it is refused, with the fix named 1`] = `
-"✋ ConstraintError: LessonSearchScope.serviceRef references Service, an external entity whose primary key is ["slug"], not ['uuid']. a ref to an external entity is persisted by its global uuid alone, so the target must be keyed by uuid. fix: declare \`static primary = ['uuid'] as const\` on Service if its owner keys it by uuid, or persist the slug in a plain attribute, \`serviceSlug: string\`, in place of the ref.
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case6] an external entity that is not keyed by uuid when: [t0] it declares a non-uuid primary then: an explicit ref to it is refused, with the fix named 1`] = `
+"✋ ConstraintError: LessonSearchScope.instructorRef references Instructor, an external entity whose primary key is ["slug"], not ['uuid']. a ref to an external entity is persisted by its global uuid alone, so the target must be keyed by uuid. fix: declare \`static primary = ['uuid'] as const\` on Instructor if its owner keys it by uuid, or persist the slug in a plain attribute, \`instructorSlug: string\`, in place of the ref.
 
 {
   "domainObjectName": "LessonSearchScope",
-  "domainObjectPropertyName": "serviceRef",
-  "referencedDomainObjectName": "Service",
+  "domainObjectPropertyName": "instructorRef",
+  "referencedDomainObjectName": "Instructor",
   "primary": [
     "slug"
   ]
 }"
 `;
 
-exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case6] an external entity that is not keyed by uuid when: [t0] it declares an absent primary then: a declared ref to it is refused, with the fix named 1`] = `
-"✋ ConstraintError: LessonSearchScope.serviceRef references Service, an external entity whose primary key is null, not ['uuid']. a ref to an external entity is persisted by its global uuid alone, so the target must be keyed by uuid. fix: declare \`static primary = ['uuid'] as const\` on Service if its owner keys it by uuid, or persist the key in a plain attribute in place of the ref.
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case6] an external entity that is not keyed by uuid when: [t0] it declares an absent primary then: an explicit ref to it is refused, with the fix named 1`] = `
+"✋ ConstraintError: LessonSearchScope.instructorRef references Instructor, an external entity whose primary key is null, not ['uuid']. a ref to an external entity is persisted by its global uuid alone, so the target must be keyed by uuid. fix: declare \`static primary = ['uuid'] as const\` on Instructor if its owner keys it by uuid, or persist the key in a plain attribute in place of the ref.
 
 {
   "domainObjectName": "LessonSearchScope",
-  "domainObjectPropertyName": "serviceRef",
-  "referencedDomainObjectName": "Service",
+  "domainObjectPropertyName": "instructorRef",
+  "referencedDomainObjectName": "Instructor",
   "primary": null
 }"
 `;
 
-exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case6b] a declared ref and an implicit uuid that name one column when: [t0] relationships are defined then: it is refused, and names both fields 1`] = `
-"✋ ConstraintError: LessonSearchScope fields ["serviceRef","serviceUuid"] all name the column 'service_uuid', one of them a ref to an external entity. fix: rename one of the fields, so each names its own column.
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case6b] an explicit ref and an implicit uuid that name one column when: [t0] relationships are defined then: it is refused, and names both fields 1`] = `
+"✋ ConstraintError: LessonSearchScope fields ["instructorRef","instructorUuid"] all name the column 'instructor_uuid', one of them a ref to an external entity. fix: rename one of the fields, so each names its own column.
 
 {
   "domainObjectName": "LessonSearchScope"
 }"
 `;
 
-exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case8] an array of declared refs to an external entity when: [t0] relationships are defined then: it is refused by the extant array-of-entity check 1`] = `
-"DomainEntity found directly nested inside of another domain object. 'LessonSearchScope.serviceRefs' reference 'Service'
+exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case8] an array of explicit refs to an external entity when: [t0] relationships are defined then: it is refused by the extant array-of-entity check 1`] = `
+"DomainEntity found directly nested inside of another domain object. 'LessonSearchScope.instructorRefs' reference 'Instructor'
 
 This is not allowed, as this is bad practice when persisting domain-objects due to maintainability problems with this pattern. See the readme for more details.
 

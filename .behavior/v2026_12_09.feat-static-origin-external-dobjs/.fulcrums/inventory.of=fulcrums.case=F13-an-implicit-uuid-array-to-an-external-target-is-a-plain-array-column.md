@@ -1,7 +1,7 @@
 # F13 — an implicit uuid array to an external target is a plain array column
 
 ## .the fork
-an implicit `serviceUuids: string[]` whose name points at an external entity gets `external` (IMPLICIT) and `reference: null`. the l3 arch reviewer asks for a refusal or a pinned case, since the vision has no array case.
+an implicit `instructorUuids: string[]` whose name points at an external entity gets `external` (IMPLICIT) and `reference: null`. the l3 arch reviewer asks for a refusal or a pinned case, since the vision has no array case.
 
 options:
 - (a) leave it as the plain uuid array column the generator already makes for a `_uuids` field with no local target; itemize it

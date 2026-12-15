@@ -10,7 +10,7 @@ export const asExternalMethodFromReferenceMethod = (input: {
   method: SqlSchemaReferenceMethod;
 }): SqlSchemaExternalMethod => {
   if (input.method === SqlSchemaReferenceMethod.DIRECT_BY_DECLARATION)
-    return SqlSchemaExternalMethod.DECLARED;
+    return SqlSchemaExternalMethod.EXPLICIT;
   if (input.method === SqlSchemaReferenceMethod.IMPLICIT_BY_UUID)
     return SqlSchemaExternalMethod.IMPLICIT;
   throw new UnexpectedCodePathDetectedError({

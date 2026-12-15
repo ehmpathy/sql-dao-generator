@@ -7,7 +7,7 @@ import { defineSqlSchemaGeneratorCodeFilesForDomainObjects } from '@/src/domain.
 import { defineSqlSchemaRelationshipsForDomainObjects } from '@/src/domain.operations/define/sqlSchemaRelationship/defineSqlSchemaRelationshipsForDomainObjects';
 import { asExternalDomainObjectReportLine } from '@/src/domain.operations/domainObjects/asExternalDomainObjectReportLine';
 import { getAllExternalDomainObjects } from '@/src/domain.operations/domainObjects/getAllExternalDomainObjects';
-import { getAllLocalDomainObjects } from '@/src/domain.operations/domainObjects/getAllLocalDomainObjects';
+import { getAllInternalDomainObjects } from '@/src/domain.operations/domainObjects/getAllInternalDomainObjects';
 import { runSqlCodeGenerator } from '@/src/domain.operations/run/runSqlCodeGenerator';
 import { runSqlSchemaGenerator } from '@/src/domain.operations/run/runSqlSchemaGenerator';
 import { saveGeneratedDatabaseAccessObjectCodeFiles } from '@/src/domain.operations/save/saveGeneratedDatabaseAccessObjectCodeFiles';
@@ -24,15 +24,15 @@ export const generate = async ({ configPath }: { configPath: string }) => {
   const config = await readConfig({ configPath });
   const allDomainObjects = config.for.objects;
 
-  // report each domain object that another service owns, under the load header; it gets no table and no dao here
+  // report each domain object that another team owns, under the load header; it gets no table and no dao here
   getAllExternalDomainObjects({ domainObjects: allDomainObjects }).forEach(
     (domainObject) => {
       console.log(asExternalDomainObjectReportLine({ domainObject })); // tslint:disable-line no-console
     },
   );
 
-  // only the objects this service owns are generated; an external one is read for its owner alone
-  const domainObjects = getAllLocalDomainObjects({
+  // only the objects this team owns are generated; an external one is read for its owner alone
+  const domainObjects = getAllInternalDomainObjects({
     domainObjects: allDomainObjects,
   });
 

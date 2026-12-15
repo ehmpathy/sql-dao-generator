@@ -2,7 +2,7 @@ import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/S
 
 /**
  * .what = finds one column name that a ref to an external entity shares with another field
- * .why  = a declared `serviceRef` and an implicit `serviceUuid` both name the column `service_uuid`; the schema would carry two columns of one name
+ * .why  = an explicit `instructorRef` and an implicit `instructorUuid` both name the column `instructor_uuid`; the schema would carry two columns of one name
  * .note = yields null when no external column collides
  */
 export const getOneExternalColumnCollision = (input: {

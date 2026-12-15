@@ -1,15 +1,15 @@
 import { DomainLiteral, type Ref } from 'domain-objects';
 
-import type { Service } from './Service';
+import type { Instructor } from './Instructor';
 
 /**
- * .what = the region, and optionally the service, a lesson search is scoped to
+ * .what = the region, and optionally the instructor, a lesson search is scoped to
  */
 export interface LessonSearchScope {
   id?: number;
   uuid?: string;
   region: string;
-  serviceRef: Ref<typeof Service> | null;
+  instructorRef: Ref<typeof Instructor> | null;
 }
 export class LessonSearchScope
   extends DomainLiteral<LessonSearchScope>

@@ -48,23 +48,23 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
           domainObjectName: 'LessonSearchScope',
           dobjInputVarName: 'lessonSearchScope',
           sqlSchemaProperty: {
-            name: 'service_uuid',
+            name: 'instructor_uuid',
             isArray: false,
             isNullable: false,
             isUpdatable: false,
             isDatabaseGenerated: false,
             external: {
-              method: SqlSchemaExternalMethod.DECLARED,
-              domainObjectName: 'Service',
-              origin: 'ehmpathy/svc-service',
+              method: SqlSchemaExternalMethod.EXPLICIT,
+              domainObjectName: 'Instructor',
+              origin: 'instructor-roster',
             },
             reference: null,
           },
           domainObjectProperty: {
-            name: 'serviceRef',
+            name: 'instructorRef',
             type: DomainObjectPropertyType.REFERENCE,
             of: {
-              name: 'Service',
+              name: 'Instructor',
               extends: DomainObjectVariant.DOMAIN_ENTITY,
             },
           },
@@ -72,19 +72,19 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
           context: GetTypescriptCodeForPropertyContext.FOR_UPSERT_QUERY,
         });
       expect(expression).toContain(
-        'serviceUuid: isRefByPrimary({ of: Service })(lessonSearchScope.serviceRef) ? lessonSearchScope.serviceRef.uuid : ConstraintError.throw(',
+        'instructorUuid: isRefByPrimary({ of: Instructor })(lessonSearchScope.instructorRef) ? lessonSearchScope.instructorRef.uuid : ConstraintError.throw(',
       );
-      expect(expression).toContain("origin: 'ehmpathy/svc-service'");
+      expect(expression).toContain("origin: 'instructor-roster'");
       expect(expression).not.toContain('`'); // sql-code-generator scans a generated query file for template literals; a stray backtick breaks its parse
       expect(expression).toMatchSnapshot();
     });
     it('should run the generated expression: persist the uuid of a by-primary ref, refuse a by-unique ref', async () => {
       // .why = proves the guard behaves at run time, with the real isRefByPrimary and ConstraintError, no fake
-      interface Service {
+      interface Instructor {
         uuid?: string;
         slug: string;
       }
-      class Service extends DomainEntity<Service> implements Service {
+      class Instructor extends DomainEntity<Instructor> implements Instructor {
         public static primary = ['uuid'] as const;
         public static unique = ['slug'] as const;
         public static updatable = [];
@@ -94,23 +94,23 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
           domainObjectName: 'LessonSearchScope',
           dobjInputVarName: 'lessonSearchScope',
           sqlSchemaProperty: {
-            name: 'service_uuid',
+            name: 'instructor_uuid',
             isArray: false,
             isNullable: false,
             isUpdatable: false,
             isDatabaseGenerated: false,
             external: {
-              method: SqlSchemaExternalMethod.DECLARED,
-              domainObjectName: 'Service',
-              origin: 'ehmpathy/svc-service',
+              method: SqlSchemaExternalMethod.EXPLICIT,
+              domainObjectName: 'Instructor',
+              origin: 'instructor-roster',
             },
             reference: null,
           },
           domainObjectProperty: {
-            name: 'serviceRef',
+            name: 'instructorRef',
             type: DomainObjectPropertyType.REFERENCE,
             of: {
-              name: 'Service',
+              name: 'Instructor',
               extends: DomainObjectVariant.DOMAIN_ENTITY,
             },
           },
@@ -120,21 +120,21 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
       const run = new Function(
         'isRefByPrimary',
         'ConstraintError',
-        'Service',
+        'Instructor',
         'lessonSearchScope',
         `return { ${expression} };`,
-      ) as (...args: unknown[]) => { serviceUuid: string };
+      ) as (...args: unknown[]) => { instructorUuid: string };
 
       // a by-primary ref persists its uuid
-      const persisted = run(isRefByPrimary, ConstraintError, Service, {
-        serviceRef: { uuid: 'a-uuid-from-the-owner' },
+      const persisted = run(isRefByPrimary, ConstraintError, Instructor, {
+        instructorRef: { uuid: 'a-uuid-from-the-owner' },
       });
-      expect(persisted.serviceUuid).toEqual('a-uuid-from-the-owner');
+      expect(persisted.instructorUuid).toEqual('a-uuid-from-the-owner');
 
       // a by-unique ref is refused, before any query, with the fix
       const error = await getError(async () =>
-        run(isRefByPrimary, ConstraintError, Service, {
-          serviceRef: { slug: 'some-slug' },
+        run(isRefByPrimary, ConstraintError, Instructor, {
+          instructorRef: { slug: 'some-slug' },
         }),
       );
       expect(error).toBeInstanceOf(ConstraintError);
@@ -147,23 +147,23 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
           domainObjectName: 'LessonSearchScope',
           dobjInputVarName: 'lessonSearchScope',
           sqlSchemaProperty: {
-            name: 'service_uuid',
+            name: 'instructor_uuid',
             isArray: false,
             isNullable: false,
             isUpdatable: false,
             isDatabaseGenerated: false,
             external: {
-              method: SqlSchemaExternalMethod.DECLARED,
-              domainObjectName: 'Service',
+              method: SqlSchemaExternalMethod.EXPLICIT,
+              domainObjectName: 'Instructor',
               origin: "org/it's",
             },
             reference: null,
           },
           domainObjectProperty: {
-            name: 'serviceRef',
+            name: 'instructorRef',
             type: DomainObjectPropertyType.REFERENCE,
             of: {
-              name: 'Service',
+              name: 'Instructor',
               extends: DomainObjectVariant.DOMAIN_ENTITY,
             },
           },

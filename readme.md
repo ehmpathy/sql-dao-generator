@@ -276,13 +276,13 @@ export class AsyncTaskPredictStationCongestion
 
 The generator will produce DAOs with the standard `AsyncTask` lifecycle queries.
 
-### Domain objects another service owns (`static origin`)
+### Domain objects another team owns (`static origin`)
 
-A domain object that another service owns gets no table and no dao here. Mark it with `static origin`, and keep it in the generation set (do not list it under `exclude`):
+A domain object that another team owns gets no table and no dao here. Mark it with `static origin`, and keep it in the generation set (do not list it under `exclude`):
 
 ```ts
-export class Service extends DomainEntity<Service> implements Service {
-  public static origin = 'ehmpathy/svc-service'; // the service that owns it
+export class Instructor extends DomainEntity<Instructor> implements Instructor {
+  public static origin = 'instructor-roster'; // the team that owns it
   public static primary = ['uuid'] as const;
   public static unique = ['slug'] as const;
 }
@@ -290,17 +290,17 @@ export class Service extends DomainEntity<Service> implements Service {
 
 The generator prints an `[EXTERNAL]` line for it, then writes no file for it. A ref to it persists as a plain `<name>_uuid uuid` column, with no foreign key:
 
-- a declared ref (`serviceRef: Ref<typeof Service>`) is stored in `service_uuid`
-- an implicit uuid (`serviceUuid: string`) is stored in `service_uuid`, as it was before
+- an explicit ref (`instructorRef: Ref<typeof Instructor>`) is stored in `instructor_uuid`
+- an implicit uuid (`instructorUuid: string`) is stored in `instructor_uuid`, as it was before
 - the external entity must declare `primary = ['uuid']`
-- a by-unique ref can not be persisted, since this service has no dao to look up the uuid; pass `{ uuid }`. the generated dao throws a `ConstraintError` that says so. write the field as `Ref<typeof X>`, since `RefByPrimary` is not readable by the generator yet
+- a by-unique ref can not be persisted, since this team has no dao to look up the uuid; pass `{ uuid }`. the generated dao throws a `ConstraintError` that says so. write the field as `Ref<typeof X>`, since `RefByPrimary` is not readable by the generator yet
 - an array of external refs is not supported yet
 - a domain literal may not declare `origin`
-- a declared ref and an implicit uuid that name one column (`serviceRef` beside `serviceUuid`) are refused
+- an explicit ref and an implicit uuid that name one column (`instructorRef` beside `instructorUuid`) are refused
 
 Migration notes:
 
-- a ref to an object that gains `origin` flips the referrer's column from `service_id bigint` with a foreign key to `service_uuid uuid` with none. migrate a deployed table before you regenerate
+- a ref to an object that gains `origin` flips the referrer's column from `instructor_id bigint` with a foreign key to `instructor_uuid uuid` with none. migrate a deployed table before you regenerate
 - the generator never deletes. dao files from a prior run for an object that gains `origin` stay on disk; delete them by hand
 
 ### Guard Rails

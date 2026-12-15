@@ -30,7 +30,7 @@ export const defineQueryFunctionInputExpressionForDomainObjectProperty = ({
   context: GetTypescriptCodeForPropertyContext;
 }): string => {
   // a ref to an external entity persists the uuid alone; the owner's dao is not here, so a by-unique value can not be resolved to one
-  if (sqlSchemaProperty.external?.method === SqlSchemaExternalMethod.DECLARED) {
+  if (sqlSchemaProperty.external?.method === SqlSchemaExternalMethod.EXPLICIT) {
     const { domainObjectName: externalDomainObjectName, origin } =
       sqlSchemaProperty.external;
     const domainObjectPropertyVariableName =
@@ -42,7 +42,7 @@ export const defineQueryFunctionInputExpressionForDomainObjectProperty = ({
       : '';
     const originInSingleQuotes = origin.replace(/[\\']/g, '\\$&'); // an apostrophe in the origin must not break the generated string
     // note: no backtick in the refusal, since sql-code-generator scans a generated query file for template literals and a stray one breaks its parse
-    const refusal = `a by-unique ref to an external entity can not be persisted. this service has no dao for ${externalDomainObjectName} to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owner service gave it.`;
+    const refusal = `a by-unique ref to an external entity can not be persisted. this team has no dao for ${externalDomainObjectName} to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owning team gave it.`;
     return `${camelCase(
       sqlSchemaProperty.name,
     )}: ${nullabilityPrefix}isRefByPrimary({ of: ${externalDomainObjectName} })(${domainObjectPropertyVariableName}) ? ${domainObjectPropertyVariableName}.uuid : ConstraintError.throw('${refusal}', { domainObjectName: '${domainObjectName}', domainObjectPropertyName: '${domainObjectProperty.name}', origin: '${originInSingleQuotes}' })`;

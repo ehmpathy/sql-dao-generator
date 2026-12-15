@@ -34,7 +34,7 @@ describe('getAllExternalDomainLiterals', () => {
       const literalWithOrigin = gen({
         name: 'Geocode',
         extend: DomainObjectVariant.DOMAIN_LITERAL,
-        origin: 'ehmpathy/svc-geo',
+        origin: 'geo-registry',
       });
       const literalWithout = gen({
         name: 'Price',
@@ -42,9 +42,9 @@ describe('getAllExternalDomainLiterals', () => {
         origin: null,
       });
       const externalEntity = gen({
-        name: 'Service',
+        name: 'Instructor',
         extend: DomainObjectVariant.DOMAIN_ENTITY,
-        origin: 'ehmpathy/svc-service',
+        origin: 'instructor-roster',
       });
 
       when('the literals that declare an origin are listed', () => {

@@ -8,15 +8,15 @@ import { given, then, when } from 'test-fns';
 import { asExternalDomainObjectReportLine } from './asExternalDomainObjectReportLine';
 
 describe('asExternalDomainObjectReportLine', () => {
-  given('an entity another service owns', () => {
+  given('an entity another team owns', () => {
     const domainObject = new DomainObjectMetadata({
-      name: 'Service',
+      name: 'Instructor',
       extends: DomainObjectVariant.DOMAIN_ENTITY,
       properties: {
         uuid: { name: 'uuid', type: DomainObjectPropertyType.STRING },
       },
       decorations: {
-        origin: 'ehmpathy/svc-service',
+        origin: 'instructor-roster',
         alias: null,
         primary: ['uuid'],
         unique: null,
@@ -30,7 +30,7 @@ describe('asExternalDomainObjectReportLine', () => {
         () => {
           const line = asExternalDomainObjectReportLine({ domainObject });
           expect(line).toContain(
-            '[EXTERNAL] Service, owned by ehmpathy/svc-service; no table, no dao',
+            '[EXTERNAL] Instructor, owned by instructor-roster; no table, no dao',
           );
 
           // strip the color escapes, so the snapshot reads clean in a pr, like every acceptance snapshot here

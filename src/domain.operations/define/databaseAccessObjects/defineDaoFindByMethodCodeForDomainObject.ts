@@ -20,7 +20,7 @@ import {
   GetTypescriptCodeForPropertyContext,
 } from './defineQueryFunctionInputExpressionForDomainObjectProperty';
 import { defineQueryInputExpressionForSqlSchemaProperty } from './defineQueryInputExpressionForSqlSchemaProperty';
-import { getAllExternalDeclaredReferenceDomainObjectNames } from './getAllExternalDeclaredReferenceDomainObjectNames';
+import { getAllExternalExplicitReferenceDomainObjectNames } from './getAllExternalExplicitReferenceDomainObjectNames';
 import { getOneDbObjectKeyForProperty } from './getOneDbObjectKeyForProperty';
 import { getReferencedDomainObjectNames } from './getReferencedDomainObjectNames';
 
@@ -120,7 +120,7 @@ export const defineDaoFindByMethodCodeForDomainObject = ({
 
   // define which external entities this method checks refs against
   const externalDeclaredReferenceDomainObjectNames =
-    getAllExternalDeclaredReferenceDomainObjectNames({
+    getAllExternalExplicitReferenceDomainObjectNames({
       sqlSchemaRelationship,
       onlyInUniqueKey: true,
     });
@@ -139,11 +139,11 @@ export const defineDaoFindByMethodCodeForDomainObject = ({
   ];
 
   // define the imports
-  const hasSomeExternalDeclaredReference =
+  const hasSomeExternalExplicitReference =
     findByQueryType === FindByQueryType.UNIQUE &&
     externalDeclaredReferenceDomainObjectNames.length > 0;
   const hasSomeDirectDeclarationReference =
-    hasSomeExternalDeclaredReference ||
+    hasSomeExternalExplicitReference ||
     sqlSchemaRelationship.properties.some(
       (property) =>
         property.sqlSchema.reference &&
@@ -175,7 +175,7 @@ export const defineDaoFindByMethodCodeForDomainObject = ({
           : hasDomainEntityReferenceInUniqueKey
             ? `import { Ref } from 'domain-objects';`
             : '',
-      hasSomeExternalDeclaredReference
+      hasSomeExternalExplicitReference
         ? `import { ConstraintError } from 'helpful-errors';`
         : '',
       '', // split module from relative imports

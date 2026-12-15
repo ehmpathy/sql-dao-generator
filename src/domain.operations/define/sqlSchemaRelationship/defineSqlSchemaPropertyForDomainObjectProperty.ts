@@ -61,7 +61,7 @@ export const defineSqlSchemaPropertyForDomainObjectProperty = ({
     allDomainObjects,
   });
 
-  // determine whether the target is owned by another service; if so, there is no table to reference
+  // determine whether the target is owned by another team; if so, there is no table to reference
   const referencedExternalDomainObject =
     allDomainObjects.find(
       (candidate) =>
@@ -81,7 +81,7 @@ export const defineSqlSchemaPropertyForDomainObjectProperty = ({
         }
       : null;
 
-  // a declared ref to an external entity persists the target's uuid alone, so the target must be keyed by it
+  // an explicit ref to an external entity persists the target's uuid alone, so the target must be keyed by it
   const isDeclaredReference =
     referenceOfAny?.method === SqlSchemaReferenceMethod.DIRECT_BY_DECLARATION;
   const externalPrimary =

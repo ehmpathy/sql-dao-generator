@@ -9,15 +9,15 @@ jest.setTimeout(180 * 1000);
 
 /**
  * .what = the sql that `generate` emits for a ref to an external entity, run against a real postgres
- * .why  = the wish: a ref to an entity another service owns persists as a plain `_uuid` column, with no
+ * .why  = the wish: a ref to an entity another team owns persists as a plain `_uuid` column, with no
  *         foreign key. only a live server proves the column accepts a uuid no table here owns, reads
  *         it back, and keeps one record when the same null ref is upserted twice
  * .note = the schema lands in its own postgres schema, so this suite leaves the shared example tables alone
  * .note = `generate` moves the process into the project it writes, so the caller's cwd is restored
  */
-describe('generate, over an entity another service owns, against a real database', () => {
+describe('generate, over an entity another team owns, against a real database', () => {
   given(
-    '[case1] the sql generated for LessonSearchScope, which refs Service',
+    '[case1] the sql generated for LessonSearchScope, which refs Instructor',
     () => {
       const cwdBefore = process.cwd();
       const schemaName = `external_intg_${Date.now()}`;
@@ -72,27 +72,27 @@ describe('generate, over an entity another service owns, against a real database
 
       const upsertScope = async (input: {
         region: string;
-        serviceUuid: string | null;
+        instructorUuid: string | null;
       }) => {
         const result = await scene.client.query(
           // schema-qualified and typed: the shared database may carry a same-named function in public
           `SELECT dgv.id, dgv.uuid FROM ${schemaName}.upsert_lesson_search_scope($1::varchar, $2::uuid) AS dgv;`,
-          [input.region, input.serviceUuid],
+          [input.region, input.instructorUuid],
         );
         return result.rows[0] as { id: string; uuid: string };
       };
-      const readServiceUuid = async (input: { id: string }) => {
+      const readInstructorUuid = async (input: { id: string }) => {
         const result = await scene.client.query(
-          'SELECT service_uuid FROM view_lesson_search_scope_hydrated WHERE id = $1;',
+          'SELECT instructor_uuid FROM view_lesson_search_scope_hydrated WHERE id = $1;',
           [input.id],
         );
-        return result.rows[0].service_uuid as string | null;
+        return result.rows[0].instructor_uuid as string | null;
       };
 
       when('[t0] the schema is generated', () => {
         then('no table exists for the external entity', () => {
           expect(scene.tablesGenerated).toContain('lesson_search_scope.sql');
-          expect(scene.tablesGenerated).not.toContain('service.sql');
+          expect(scene.tablesGenerated).not.toContain('instructor.sql');
         });
       });
 
@@ -100,11 +100,14 @@ describe('generate, over an entity another service owns, against a real database
         then(
           'the write succeeds, so the column has no foreign key, and the uuid reads back',
           async () => {
-            const serviceUuid = '5b1bd6a7-6a11-4d10-9a3c-7a8f0e2f6d11';
-            const upserted = await upsertScope({ region: 'tx', serviceUuid });
+            const instructorUuid = '5b1bd6a7-6a11-4d10-9a3c-7a8f0e2f6d11';
+            const upserted = await upsertScope({
+              region: 'tx',
+              instructorUuid,
+            });
             expect(upserted.uuid).toEqual(expect.any(String));
-            expect(await readServiceUuid({ id: upserted.id })).toEqual(
-              serviceUuid,
+            expect(await readInstructorUuid({ id: upserted.id })).toEqual(
+              instructorUuid,
             );
           },
         );
@@ -116,14 +119,14 @@ describe('generate, over an entity another service owns, against a real database
           async () => {
             const first = await upsertScope({
               region: 'ca',
-              serviceUuid: null,
+              instructorUuid: null,
             });
             const second = await upsertScope({
               region: 'ca',
-              serviceUuid: null,
+              instructorUuid: null,
             });
             expect(second.id).toEqual(first.id);
-            expect(await readServiceUuid({ id: first.id })).toEqual(null);
+            expect(await readInstructorUuid({ id: first.id })).toEqual(null);
           },
         );
       });

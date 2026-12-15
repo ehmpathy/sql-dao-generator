@@ -1,13 +1,13 @@
 import { DomainEntity } from 'domain-objects';
 
 /**
- * .what = a tally of lessons, which names its service by an implicit uuid
+ * .what = a tally of lessons, which names its instructor by an implicit uuid
  */
 export interface LessonTally {
   id?: number;
   uuid?: string;
   region: string;
-  serviceUuid: string;
+  instructorUuid: string;
 }
 export class LessonTally
   extends DomainEntity<LessonTally>

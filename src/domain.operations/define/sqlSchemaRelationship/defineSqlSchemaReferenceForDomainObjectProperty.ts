@@ -190,7 +190,7 @@ export const defineSqlSchemaReferenceForDomainObjectProperty = ({
     );
     if (!isReferencedDomainObjectInSet)
       throw new ConstraintError(
-        `${domainObject.name}.${property.name} references ${referencedDomainObject.name}, which is outside the generation set. the generator reads \`static origin\` from the referenced declaration, so the declaration must be in the set. fix: remove ${referencedDomainObject.name} from \`for.objects.exclude\` in your codegen config (or add it to \`include\`, or to a \`search\` glob), and mark it \`static origin = '<org>/<service>'\` if another service owns it.`,
+        `${domainObject.name}.${property.name} references ${referencedDomainObject.name}, which is outside the generation set. the generator reads \`static origin\` from the referenced declaration, so the declaration must be in the set. fix: remove ${referencedDomainObject.name} from \`for.objects.exclude\` in your codegen config (or add it to \`include\`, or to a \`search\` glob), and mark it \`static origin = '<owner>'\` if another team owns it.`,
         {
           domainObjectName: domainObject.name,
           domainObjectPropertyName: property.name,

@@ -104,7 +104,7 @@ If you'd like to store this array, try one of these options:
     }
 
     // handle a ref to an external entity: its target has no table here, so persist the uuid alone, with no foreign key
-    if (sqlSchemaProperty.external?.method === SqlSchemaExternalMethod.DECLARED)
+    if (sqlSchemaProperty.external?.method === SqlSchemaExternalMethod.EXPLICIT)
       return 'prop.UUID()';
 
     // handle uuid properties, for added performance

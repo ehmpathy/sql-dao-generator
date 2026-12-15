@@ -15,7 +15,7 @@ import {
 } from './defineQueryFunctionInputExpressionForDomainObjectProperty';
 import { defineQueryInputExpressionForSqlSchemaProperty } from './defineQueryInputExpressionForSqlSchemaProperty';
 import { getAllDbGeneratedPropertiesForUpsert } from './getAllDbGeneratedPropertiesForUpsert';
-import { getAllExternalDeclaredReferenceDomainObjectNames } from './getAllExternalDeclaredReferenceDomainObjectNames';
+import { getAllExternalExplicitReferenceDomainObjectNames } from './getAllExternalExplicitReferenceDomainObjectNames';
 import { getReferencedDomainObjectNames } from './getReferencedDomainObjectNames';
 
 export const defineDaoUpsertMethodCodeForDomainObject = ({
@@ -46,14 +46,14 @@ export const defineDaoUpsertMethodCodeForDomainObject = ({
 
   // define the imports
   const externalDeclaredReferenceDomainObjectNames =
-    getAllExternalDeclaredReferenceDomainObjectNames({
+    getAllExternalExplicitReferenceDomainObjectNames({
       sqlSchemaRelationship,
       onlyInUniqueKey: false,
     });
-  const hasSomeExternalDeclaredReference =
+  const hasSomeExternalExplicitReference =
     externalDeclaredReferenceDomainObjectNames.length > 0;
   const hasSomeDirectDeclarationReference =
-    hasSomeExternalDeclaredReference ||
+    hasSomeExternalExplicitReference ||
     sqlSchemaRelationship.properties.some(
       (property) =>
         property.sqlSchema.reference &&
@@ -71,7 +71,7 @@ export const defineDaoUpsertMethodCodeForDomainObject = ({
       hasSomeDirectDeclarationReference
         ? `import { isRefByPrimary } from 'domain-objects';`
         : '',
-      hasSomeExternalDeclaredReference
+      hasSomeExternalExplicitReference
         ? `import { ConstraintError } from 'helpful-errors';`
         : '',
       '', // split module from relative imports

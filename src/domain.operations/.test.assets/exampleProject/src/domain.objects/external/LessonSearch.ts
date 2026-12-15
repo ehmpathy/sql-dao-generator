@@ -3,7 +3,7 @@ import { DomainEntity } from 'domain-objects';
 import { LessonSearchScope } from './LessonSearchScope';
 
 /**
- * .what = a search over lessons, scoped to a region and optionally a service
+ * .what = a search over lessons, scoped to a region and optionally an instructor
  */
 export interface LessonSearch {
   id?: number;

@@ -7,17 +7,17 @@ import { given, then, when } from 'test-fns';
 
 import { defineSqlSchemaRelationshipsForDomainObjects } from '@/src/domain.operations/define/sqlSchemaRelationship/defineSqlSchemaRelationshipsForDomainObjects';
 
-import { getAllExternalDeclaredReferenceDomainObjectNames } from './getAllExternalDeclaredReferenceDomainObjectNames';
+import { getAllExternalExplicitReferenceDomainObjectNames } from './getAllExternalExplicitReferenceDomainObjectNames';
 
-const service = new DomainObjectMetadata({
-  name: 'Service',
+const instructor = new DomainObjectMetadata({
+  name: 'Instructor',
   extends: DomainObjectVariant.DOMAIN_ENTITY,
   properties: {
     uuid: { name: 'uuid', type: DomainObjectPropertyType.STRING },
     slug: { name: 'slug', type: DomainObjectPropertyType.STRING },
   },
   decorations: {
-    origin: 'ehmpathy/svc-service',
+    origin: 'instructor-roster',
     alias: null,
     primary: ['uuid'],
     unique: ['slug'],
@@ -33,11 +33,11 @@ const genScope = (input: { uniqueKey: string }) =>
       id: { name: 'id', type: DomainObjectPropertyType.NUMBER },
       uuid: { name: 'uuid', type: DomainObjectPropertyType.STRING },
       region: { name: 'region', type: DomainObjectPropertyType.STRING },
-      serviceRef: {
-        name: 'serviceRef',
+      instructorRef: {
+        name: 'instructorRef',
         type: DomainObjectPropertyType.REFERENCE,
         nullable: true,
-        of: { name: 'Service', extends: DomainObjectVariant.DOMAIN_ENTITY },
+        of: { name: 'Instructor', extends: DomainObjectVariant.DOMAIN_ENTITY },
       },
     },
     decorations: {
@@ -49,25 +49,25 @@ const genScope = (input: { uniqueKey: string }) =>
     },
   });
 
-describe('getAllExternalDeclaredReferenceDomainObjectNames', () => {
+describe('getAllExternalExplicitReferenceDomainObjectNames', () => {
   given('an entity with a declared ref to an external entity', () => {
     when('the ref is not in the unique key', () => {
       const [relationship] = defineSqlSchemaRelationshipsForDomainObjects({
-        domainObjects: [service, genScope({ uniqueKey: 'region' })],
+        domainObjects: [instructor, genScope({ uniqueKey: 'region' })],
       });
 
       then('every-ref mode names the external target', () => {
         expect(
-          getAllExternalDeclaredReferenceDomainObjectNames({
+          getAllExternalExplicitReferenceDomainObjectNames({
             sqlSchemaRelationship: relationship!,
             onlyInUniqueKey: false,
           }),
-        ).toEqual(['Service']);
+        ).toEqual(['Instructor']);
       });
 
       then('unique-key mode names none', () => {
         expect(
-          getAllExternalDeclaredReferenceDomainObjectNames({
+          getAllExternalExplicitReferenceDomainObjectNames({
             sqlSchemaRelationship: relationship!,
             onlyInUniqueKey: true,
           }),
@@ -77,16 +77,16 @@ describe('getAllExternalDeclaredReferenceDomainObjectNames', () => {
 
     when('the ref is in the unique key', () => {
       const [relationship] = defineSqlSchemaRelationshipsForDomainObjects({
-        domainObjects: [service, genScope({ uniqueKey: 'serviceRef' })],
+        domainObjects: [instructor, genScope({ uniqueKey: 'instructorRef' })],
       });
 
       then('unique-key mode names the external target', () => {
         expect(
-          getAllExternalDeclaredReferenceDomainObjectNames({
+          getAllExternalExplicitReferenceDomainObjectNames({
             sqlSchemaRelationship: relationship!,
             onlyInUniqueKey: true,
           }),
-        ).toEqual(['Service']);
+        ).toEqual(['Instructor']);
       });
     });
   });

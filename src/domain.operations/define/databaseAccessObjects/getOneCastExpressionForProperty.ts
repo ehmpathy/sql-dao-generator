@@ -50,7 +50,7 @@ export const getOneCastExpressionForProperty = ({
   if (!domainObjectProperty) return null;
 
   // a ref to an external entity is read back from its plain uuid column, as the ref a by-primary value was
-  if (sqlSchemaProperty.external?.method === SqlSchemaExternalMethod.DECLARED)
+  if (sqlSchemaProperty.external?.method === SqlSchemaExternalMethod.EXPLICIT)
     return `${domainObjectProperty.name}: ${asNullGuardedExpression({
       dbObjectKey: sqlSchemaProperty.name,
       isNullable: sqlSchemaProperty.isNullable,

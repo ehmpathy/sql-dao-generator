@@ -35,7 +35,7 @@ the synonym column quotes each cluster's `term.synonyms.forbidden` list; those w
 
 | term | kind | sense | forbidden synonyms |
 |---|---|---|---|
-| `external` (`term=domainObject.external`) | adj, of a domain object | owned by another service (`static origin`); gets no table and no dao, and a pointer at it is a plain `_uuid` column with no fk | foreign, remote, imported, third-party, borrowed |
+| `external` (`term=domainObject.external`) | adj, of a domain object | owned by another team (`static origin`); gets no table and no dao, and a pointer at it is a plain `_uuid` column with no fk | foreign, remote, imported, third-party, borrowed |
 
 ## .census
 

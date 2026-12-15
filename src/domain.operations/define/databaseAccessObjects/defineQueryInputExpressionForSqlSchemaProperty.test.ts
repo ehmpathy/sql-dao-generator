@@ -34,26 +34,26 @@ describe('defineQueryInputExpressionForSqlSchemaProperty', () => {
     const expression = defineQueryInputExpressionForSqlSchemaProperty({
       sqlSchemaName: 'lesson_search_scope',
       sqlSchemaProperty: {
-        name: 'service_uuid',
+        name: 'instructor_uuid',
         isArray: false,
         isNullable: false,
         isUpdatable: false,
         isDatabaseGenerated: false,
         external: {
-          method: SqlSchemaExternalMethod.DECLARED,
-          domainObjectName: 'Service',
-          origin: 'ehmpathy/svc-service',
+          method: SqlSchemaExternalMethod.EXPLICIT,
+          domainObjectName: 'Instructor',
+          origin: 'instructor-roster',
         },
         reference: null,
       },
       domainObjectProperty: {
-        name: 'serviceRef',
+        name: 'instructorRef',
         type: DomainObjectPropertyType.REFERENCE,
-        of: { name: 'Service', extends: DomainObjectVariant.DOMAIN_ENTITY },
+        of: { name: 'Instructor', extends: DomainObjectVariant.DOMAIN_ENTITY },
       },
       allSqlSchemaRelationships: [], // an external entity has no relationship
     });
-    expect(expression).toEqual(':serviceUuid');
+    expect(expression).toEqual(':instructorUuid');
   });
   it('should define the input expression correctly for a solo IMPLICIT_BY_UUID reference', () => {
     const expression = defineQueryInputExpressionForSqlSchemaProperty({

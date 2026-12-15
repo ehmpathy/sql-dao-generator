@@ -26,7 +26,7 @@ export const defineQueryInputExpressionForSqlSchemaProperty = ({
     }); // fail fast if our expectation is not met though
 
   // a ref to an external entity is written to its uuid column, under the key the query function takes
-  if (sqlSchemaProperty.external?.method === SqlSchemaExternalMethod.DECLARED)
+  if (sqlSchemaProperty.external?.method === SqlSchemaExternalMethod.EXPLICIT)
     return `:${camelCase(sqlSchemaProperty.name)}`; // yesql notation
 
   // simple case: non references
