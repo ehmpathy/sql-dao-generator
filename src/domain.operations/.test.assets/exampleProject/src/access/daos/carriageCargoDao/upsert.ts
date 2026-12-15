@@ -3,7 +3,8 @@ import { HasMetadata } from 'type-fns';
 import { isRefByPrimary } from 'domain-objects';
 
 import { DatabaseConnection } from '../../../util/database/getDbConnection';
-import { CarriageCargo, Carriage } from '../../../domain';
+import { Carriage } from '../../../domain.objects/Carriage';
+import { CarriageCargo } from '../../../domain.objects/CarriageCargo';
 import { sqlQueryUpsertCarriageCargo } from '../.generated/queryFunctions';
 import { asFromDatabase } from '../.generated/casts';
 import { carriageDao } from '../carriageDao';

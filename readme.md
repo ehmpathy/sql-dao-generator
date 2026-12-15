@@ -271,6 +271,64 @@ export class AsyncTaskPredictStationCongestion
 
 The generator will produce DAOs with the standard `AsyncTask` lifecycle queries.
 
+### Declare it on the domain object; the dao follows
+
+A generated dao is a pure function of your domain objects. Never edit one by hand; declare what you need on the domain object, and regenerate.
+
+#### a key alias for the upsert
+
+An entity may name the key its `upsert` takes with `static alias`:
+
+```ts
+export class AsyncTaskGrantWish extends DomainEntity<AsyncTaskGrantWish> implements AsyncTaskGrantWish {
+  public static unique = ['exid'] as const;
+  public static updatable = [] as const;
+  public static alias = 'task'; // the dao's upsert reads `upsert({ task })`, not `upsert({ asyncTaskGrantWish })`
+}
+```
+
+#### metadata fields typed as `IsoTimeStamp`
+
+`createdAt`, `updatedAt`, and `effectiveAt` are columns the database fills. Declare any of them on your entity as an `IsoTimeStamp` (from [iso-time](https://github.com/ehmpathy/iso-time)) or as a `Date`, and the dao reads it back as that type. A raw read and a nested read (inside another dao's `json_build_object`) land on the same value.
+
+```ts
+export interface Station {
+  uuid?: string;
+  createdAt?: IsoTimeStamp; // a `Date` works too
+  name: string;
+}
+```
+
+#### a curated declarations index
+
+Every run writes the full list of schemas to `provision/schema/declarations/index.generated.ts`, and writes `index.ts` with the same list under a header. To add a hand-written schema beside the generated ones, replace the header's three lines with the marker, then compose from the generated list:
+
+```ts
+// @sql-dao-generator curated
+import { generateSqlSchemasFor as generated } from './index.generated.ts';
+import { reportDaily } from './reportDaily.ts';
+
+export const generateSqlSchemasFor = [...generated, reportDaily];
+```
+
+A later run refreshes `index.generated.ts` and leaves a marked `index.ts` alone (`[KEPT]` in the output). An `index.ts` with no marker and no generated header that imports a module no domain object generates stops the run before any file is written, and the error names the fix.
+
+An `index.ts` that still opens with the generated header is rewritten each run, even if you added an import below it. The header says so, and a stale import of a removed domain object looks the same as a hand-added one, so a rewrite is the safe call for a file that is still ours. To keep a hand-added schema, replace the header with the marker.
+
+Write the imports of your own modules with the `.ts` extension, as the example does: the sql-schema-generator loader resolves no other specifier today, and an extensionless import fails with `ERR_MODULE_NOT_FOUND`. A generated declaration file ends its imports in `.ts` too, which a consumer that compiles with `moduleResolution: bundler` meets as TS5097; set `allowImportingTsExtensions` until the loader accepts another specifier. TypeScript accepts that option only with `noEmit` or `emitDeclarationOnly` (TS5096 otherwise), so a project whose build emits needs a separate `tsconfig` for the type check. A loader that wants another specifier needs the same change in your `index.ts`, so check the loader's release notes on upgrade.
+
+#### upgrade note: dao imports
+
+A dao now imports each domain object from the file that declares it, and a dobj its unique key references is imported too, even when the config excludes it from generation. After an upgrade, regenerate and review the diff of the `import` lines in your daos. A dobj name that two files declare stops the run with the two files named; narrow `for.objects.search` so it finds one.
+
+#### metadata columns that are not reserved
+
+Only `createdAt`, `updatedAt`, and `effectiveAt` read back as `IsoTimeStamp`. A column of another name typed as `IsoTimeStamp` still throws at generate. Use `Date`, or rename the column to a reserved one.
+
+#### one name per file
+
+Before each write, the generator looks in the same dir for a file whose name differs from the one about to be written only by letter case (`Locomotive.ts` beside `locomotive.ts`). It renames that file to the canonical name (`[RENAMED]` in the output), then writes the new content. A rename never deletes, and a dir with no such file is left as found, so a second run changes naught. On a case-insensitive filesystem (macOS, Windows), a rename shows in git as a path change: check `git status`, and use `git mv` if git keeps the old case.
+
 ### Guard Rails
 
 The sql-dao-generator has many guardrails in place to make sure that you're following best practices and avoiding potential maintainability problems.

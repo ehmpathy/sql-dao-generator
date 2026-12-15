@@ -1,6 +1,6 @@
 import { HasMetadata } from 'type-fns';
 
-import { Geocode } from '../../../domain';
+import { Geocode } from '../../../domain.objects/Geocode';
 import { SqlQueryFindGeocodeByIdOutput as SqlQueryFindGeocodeByIdOutputStrict } from '../.generated/types';
 import type { AsJsonFromDbObject } from '../.generated/casts';
 import { asFromDatabase } from '../.generated/casts';

@@ -1,6 +1,6 @@
 import { HasMetadata } from 'type-fns';
 
-import { Carriage } from '../../../domain';
+import { Carriage } from '../../../domain.objects/Carriage';
 import { SqlQueryFindCarriageByIdOutput as SqlQueryFindCarriageByIdOutputStrict } from '../.generated/types';
 import { asFromDatabase } from '../.generated/casts';
 

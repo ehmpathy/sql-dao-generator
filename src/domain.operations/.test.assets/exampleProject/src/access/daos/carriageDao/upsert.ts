@@ -2,7 +2,7 @@ import { VisualogicContext } from 'visualogic';
 import { HasMetadata } from 'type-fns';
 
 import { DatabaseConnection } from '../../../util/database/getDbConnection';
-import { Carriage } from '../../../domain';
+import { Carriage } from '../../../domain.objects/Carriage';
 import { sqlQueryUpsertCarriage } from '../.generated/queryFunctions';
 import { asFromDatabase } from '../.generated/casts';
 

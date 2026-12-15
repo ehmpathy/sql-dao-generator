@@ -42,6 +42,7 @@ const schema = z.object({
   }),
   for: z.object({
     objects: z.array(z.any() as z.ZodType<DomainObjectMetadata>),
+    sourcePathByName: z.record(z.string(), z.string()), // absolute path of the file that declares each domain object, found in the search paths
   }),
 });
 
@@ -51,6 +52,7 @@ export interface GeneratorConfig {
   dialect: string;
   for: {
     objects: DomainObjectMetadata[];
+    sourcePathByName: Record<string, string>;
   };
   generates: {
     daos: {

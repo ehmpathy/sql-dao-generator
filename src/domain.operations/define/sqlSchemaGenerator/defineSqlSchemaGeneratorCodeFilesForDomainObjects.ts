@@ -3,13 +3,20 @@ import type { DomainObjectMetadata } from 'domain-objects-metadata';
 
 import { GeneratedCodeFile } from '@/src/domain.objects/GeneratedCodeFile';
 import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
+import {
+  DECLARATIONS_INDEX_GENERATED_RELPATH,
+  DECLARATIONS_INDEX_HEADER,
+  DECLARATIONS_INDEX_RELPATH,
+} from '@/src/domain.operations/sqlSchemaGenerator/constants';
 import { UnexpectedCodePathDetectedError } from '@/src/domain.operations/UnexpectedCodePathDetectedError';
 
 import { defineSqlSchemaGeneratorCodeForDomainObject } from './defineSqlSchemaGeneratorCodeForDomainObject';
 import { defineSqlSchemaViewDomainObjectHydrated } from './defineSqlSchemaViewDomainObjectHydrated';
 
 /**
- * returns GeneratedCode[] of definitions for sql-schema-control, per domain object
+ * .what = defines the sql-schema-generator declaration files, per domain object, with their index
+ * .why  = sql-schema-generator reads these files to build the schema; the full list is always
+ *         written to `index.generated.ts`, so a consumer who curates `index.ts` can compose it
  */
 export const defineSqlSchemaGeneratorCodeFilesForDomainObjects = ({
   domainObjects,
@@ -80,11 +87,23 @@ export const generateSqlSchemasFor = [
   ${domainObjects.map(({ name }) => `${camelCase(name)}`).join(',\n  ')},
 ];
   `.trim();
-  const indexCodeFile = new GeneratedCodeFile({
+  // the full list is always written to `index.generated.ts`, so a curated `index.ts` can compose it
+  const indexGeneratedCodeFile = new GeneratedCodeFile({
     content: indexContent,
-    relpath: 'index.ts',
+    relpath: DECLARATIONS_INDEX_GENERATED_RELPATH,
+  });
+
+  // `index.ts` carries the same list, under a header that says how to curate it
+  const indexCodeFile = new GeneratedCodeFile({
+    content: `${DECLARATIONS_INDEX_HEADER}\n${indexContent}`,
+    relpath: DECLARATIONS_INDEX_RELPATH,
   });
 
   // return all of the files
-  return [indexCodeFile, ...objectsCodeFiles, ...objectsHydratedViewFiles];
+  return [
+    indexGeneratedCodeFile,
+    indexCodeFile,
+    ...objectsCodeFiles,
+    ...objectsHydratedViewFiles,
+  ];
 };

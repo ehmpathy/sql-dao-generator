@@ -3,7 +3,7 @@ import { VisualogicContext } from 'visualogic';
 import { isRefByPrimary } from 'domain-objects';
 
 import { DatabaseConnection } from '../../../util/database/getDbConnection';
-import { CarriageCargo } from '../../../domain';
+import { CarriageCargo } from '../../../domain.objects/CarriageCargo';
 import { sqlQueryFindCarriageCargoByUuid } from '../.generated/queryFunctions';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 

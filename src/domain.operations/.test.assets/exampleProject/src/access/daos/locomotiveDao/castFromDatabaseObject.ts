@@ -1,6 +1,6 @@
 import { HasMetadata } from 'type-fns';
 
-import { Locomotive } from '../../../domain';
+import { Locomotive } from '../../../domain.objects/Locomotive';
 import { SqlQueryFindLocomotiveByIdOutput as SqlQueryFindLocomotiveByIdOutputStrict } from '../.generated/types';
 import { asFromDatabase } from '../.generated/casts';
 

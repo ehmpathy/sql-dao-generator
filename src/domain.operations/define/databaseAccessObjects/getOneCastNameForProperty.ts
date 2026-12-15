@@ -5,7 +5,12 @@ import {
 
 import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
 
-import { DAO_CAST_NAME_DATE, DAO_CAST_NAME_NUMBER } from './constants';
+import { isIsoTimeStampProperty } from '../isIsoTimeStampProperty';
+import {
+  DAO_CAST_NAME_DATE,
+  DAO_CAST_NAME_ISO_TIME_STAMP,
+  DAO_CAST_NAME_NUMBER,
+} from './constants';
 
 /**
  * .what = the cast operation each divergence-prone property type needs at the persistence boundary
@@ -43,6 +48,10 @@ export const getOneCastNameForProperty = ({
   // a primitive array carries the same divergence its element type does
   if (isPrimitiveArrayProperty(domainObjectProperty))
     return castNameByPropertyType[domainObjectProperty.of.type] ?? null;
+
+  // an `IsoTimeStamp` is a nominal over a string, so it diverges like a date does: a `Date` raw, an iso string in json
+  if (isIsoTimeStampProperty(domainObjectProperty))
+    return DAO_CAST_NAME_ISO_TIME_STAMP;
 
   return castNameByPropertyType[domainObjectProperty.type] ?? null;
 };

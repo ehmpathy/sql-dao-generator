@@ -45,6 +45,24 @@ add a \`generates\` key that says where each artifact belongs.
 see "Define a config yml" in the sql-dao-generator readme for a complete example."
 `;
 
+exports[`readConfig given: [case5] the example config provisioned in .test.assets when: [t0] the config is read then: it finds the file that declares each domain object 1`] = `
+{
+  "AsyncTaskPredictStationCongestion": "src/domain.objects/AsyncTaskPredictStationCongestion.ts",
+  "Carriage": "src/domain.objects/Carriage.ts",
+  "CarriageCargo": "src/domain.objects/CarriageCargo.ts",
+  "Certificate": "src/domain.objects/Certificate.ts",
+  "Geocode": "src/domain.objects/Geocode.ts",
+  "Invoice": "src/domain.objects/Invoice.ts",
+  "InvoiceLineItem": "src/domain.objects/InvoiceLineItem.ts",
+  "Locomotive": "src/domain.objects/Locomotive.ts",
+  "Price": "src/domain.objects/Price.ts",
+  "Train": "src/domain.objects/Train.ts",
+  "TrainEngineer": "src/domain.objects/Engineer.ts",
+  "TrainLocatedEvent": "src/domain.objects/TrainLocatedEvent.ts",
+  "TrainStation": "src/domain.objects/Station.ts",
+}
+`;
+
 exports[`readConfig given: [case5] the example config provisioned in .test.assets when: [t0] the config is read then: the hydrated config matches snapshot 1`] = `
 {
   "dialect": "10.7",
@@ -755,6 +773,7 @@ exports[`readConfig given: [case5] the example config provisioned in .test.asset
         },
       },
     ],
+    "sourcePathByName": Anything,
   },
   "generates": {
     "code": {

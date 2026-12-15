@@ -3,7 +3,7 @@ import { VisualogicContext } from 'visualogic';
 import { Ref, isRefByPrimary, isRefByUnique } from 'domain-objects';
 import { HasMetadata } from 'type-fns';
 
-import { Carriage } from '../../../domain';
+import { Carriage } from '../../../domain.objects/Carriage';
 import { DatabaseConnection } from '../../../util/database/getDbConnection';
 import { findByUnique } from './findByUnique';
 import { findByUuid } from './findByUuid';

@@ -1,5 +1,5 @@
 import { writeFileSync } from 'fs';
-import { join } from 'path';
+import { join, relative } from 'path';
 import { genTempDir, getError, given, then, useThen, when } from 'test-fns';
 
 import { GeneratorConfig } from '@/src/domain.objects';
@@ -219,9 +219,27 @@ describe('readConfig', () => {
         expect(outcome.config.for.objects.length).toEqual(12);
       });
 
+      then('it finds the file that declares each domain object', () => {
+        // .why = a dao imports each dobj from the file that declares it,
+        //        which is not always the file its name suggests: `TrainEngineer` lives in `Engineer.ts`
+        const relativeSourcePathByName = Object.fromEntries(
+          Object.entries(outcome.config.for.sourcePathByName).flatMap(
+            ([name, path]) => [[name, relative(outcome.config.rootDir, path)]],
+          ),
+        );
+        expect(relativeSourcePathByName).toMatchSnapshot();
+        expect(relativeSourcePathByName.TrainEngineer).toEqual(
+          'src/domain.objects/Engineer.ts',
+        );
+      });
+
       then('the hydrated config matches snapshot', () => {
-        // .note = the rootDir is machine-specific, so it is masked
-        expect(outcome.config).toMatchSnapshot({ rootDir: expect.anything() });
+        // .note = the rootDir and the source paths are machine-specific, so they are masked; the
+        //         source paths are snapshot on their own, relative to the rootDir, just above
+        expect(outcome.config).toMatchSnapshot({
+          rootDir: expect.anything(),
+          for: { sourcePathByName: expect.anything() },
+        });
       });
     });
   });

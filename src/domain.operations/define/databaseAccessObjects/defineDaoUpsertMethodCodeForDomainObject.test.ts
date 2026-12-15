@@ -167,6 +167,11 @@ async (
       `.trim(),
     ); // defines inputs correctly
 
+    // clamp: a nullable field is passed straight through. the sql input type already admits
+    // null, so a hand-added `as` on it is never owed
+    expect(code).not.toMatch(/capacity: carriage\.capacity as /);
+    expect(code).not.toMatch(/input: \{[^}]*\bas\b[^}]*\}/);
+
     // `id` (bigserial) needs the number cast; `uuid` (varchar) stays a direct read. no DATE, so
     // the date member is never called — the negative checks the call, since the import is one symbol
     expect(code).toContain(
@@ -343,6 +348,67 @@ async (
     );
     // .note = ONE statement, both casts — they share one module now, so a second statement from
     //         the same specifier would be the defect rather than the expectation
+    expect(code).toContain(
+      "import { asFromDatabase } from '../.generated/casts';",
+    );
+    expect(code).toMatchSnapshot();
+  });
+  it('should return a db-generated IsoTimeStamp metadata field through the isoTimeStamp cast', () => {
+    // .why = the critipath of case=3: the upsert return reads each db-generated value off its own
+    //        select, and an `IsoTimeStamp` field is declared a string, so a bare `Date` there is a defect
+    const domainObject = new DomainObjectMetadata({
+      name: 'Station',
+      extends: DomainObjectVariant.DOMAIN_ENTITY,
+      properties: {
+        id: {
+          name: 'id',
+          type: DomainObjectPropertyType.NUMBER,
+          required: false,
+        },
+        uuid: {
+          name: 'uuid',
+          type: DomainObjectPropertyType.STRING,
+          required: false,
+        },
+        createdAt: {
+          name: 'createdAt',
+          type: DomainObjectPropertyType.NOMINAL,
+          of: {
+            name: 'IsoTimeStamp',
+            primitive: DomainObjectPropertyType.STRING,
+          },
+          required: false,
+        },
+        callSign: {
+          name: 'callSign',
+          type: DomainObjectPropertyType.STRING,
+          required: true,
+        },
+      },
+      decorations: {
+        origin: null,
+        alias: null,
+        primary: null,
+        unique: ['callSign'],
+        updatable: [],
+      },
+    });
+    const sqlSchemaRelationship = defineSqlSchemaRelationshipForDomainObject({
+      domainObject,
+      allDomainObjects: [domainObject],
+    });
+
+    // run it
+    const code = defineDaoUpsertMethodCodeForDomainObject({
+      domainObject,
+      sqlSchemaRelationship,
+      allSqlSchemaRelationships: [sqlSchemaRelationship],
+    });
+
+    // the instant goes through the cast; `uuid` (varchar) stays a direct read
+    expect(code).toContain(
+      'return new Station({ ...station, id: asFromDatabase.number(id), uuid, createdAt: asFromDatabase.isoTimeStamp(createdAt) })',
+    );
     expect(code).toContain(
       "import { asFromDatabase } from '../.generated/casts';",
     );
