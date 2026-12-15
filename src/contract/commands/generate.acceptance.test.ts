@@ -642,76 +642,12 @@ describe('generate command via bin/run', () => {
     );
 
     when(
-      '[t13] bin/run generate is executed over an unmarked, hand-edited declarations index',
+      '[t13] [i001] bin/run generate is executed over an index a consumer hand-edited',
       () => {
-        // .why = a consumer who added a schema to `index.ts` before the marker
-        //        existed must meet a refusal that names the fix, in place of a silent overwrite
+        // .why = the generator owns the full declaration set of its target dir; a consumer who wants a
+        //        different blend names a different target dir, so the run rewrites this index
         const testDir = genTempDir({
-          slug: 'generate-acceptance-hand-edited-index',
-          clone: './src/domain.operations/.test.assets/exampleProject',
-          symlink: [{ at: 'node_modules', to: 'node_modules' }],
-        });
-        const configPath = path.join(testDir, 'codegen.sql.dao.yml');
-        const declarationsDir = path.join(
-          testDir,
-          'provision/schema/declarations',
-        );
-        const indexPath = path.join(declarationsDir, 'index.ts');
-        const indexHandEdited = [
-          "import { locomotive } from './locomotive';",
-          "import { reportDaily } from './reportDaily';",
-          'export const generateSqlSchemasFor = [locomotive, reportDaily];',
-          '',
-        ].join('\n');
-
-        const outcome = useThen('the generate command fails loud', async () => {
-          // the clone carries a generated declarations dir; start from only the hand-edited index
-          fs.rmSync(declarationsDir, { recursive: true, force: true });
-          fs.mkdirSync(declarationsDir, { recursive: true });
-          fs.writeFileSync(indexPath, indexHandEdited);
-          return await execAsync(`./bin/run generate -c ${configPath}`)
-            .then(() => ({ failed: false, code: 0, output: '' }))
-            .catch((error) => ({
-              failed: true,
-              code: error.code as number,
-              // collapse whitespace: the cli word-wraps the error across lines, so a phrase reassembles here
-              output: `${error.stderr ?? ''}\n${error.stdout ?? ''}\n${
-                error.message ?? ''
-              }`.replace(/\s+/g, ' '),
-            }));
-        });
-
-        then('it exits non-zero', () => {
-          // the oclif entrypoint exits 1 on an error; ci reads non-zero
-          expect(outcome.failed).toBe(true);
-          expect(outcome.code).toBeGreaterThan(0);
-        });
-
-        then('it names the foreign import and prints the marker', () => {
-          expect(outcome.output).toContain("imports './reportDaily'");
-          expect(outcome.output).toContain('// @sql-dao-generator curated');
-        });
-
-        then('the refusal message matches snapshot', () => {
-          expect(asRefusalPortable(outcome.output)).toMatchSnapshot();
-        });
-
-        then('the index is byte-identical, and no file was written', () => {
-          expect(fs.readFileSync(indexPath, 'utf8')).toEqual(indexHandEdited);
-          expect(fs.readdirSync(declarationsDir)).toEqual(['index.ts']);
-        });
-      },
-    );
-
-    when(
-      '[t14] bin/run generate is executed over a curated declarations index',
-      () => {
-        // .why = the curated example in the readme composes the generated twin and a hand-written
-        //        neighbor schema, each imported with its `.ts` extension; the real loader of
-        //        sql-schema-generator must load both, or the documented way to add a
-        //        hand-written schema fails at the first run
-        const testDir = genTempDir({
-          slug: 'generate-acceptance-curated-index',
+          slug: 'generate-acceptance-owns-full-set',
           clone: './src/domain.operations/.test.assets/exampleProject',
           symlink: [{ at: 'node_modules', to: 'node_modules' }],
         });
@@ -720,79 +656,71 @@ describe('generate command via bin/run', () => {
           testDir,
           'provision/schema/declarations/index.ts',
         );
-        const neighborPath = path.join(
-          testDir,
-          'provision/schema/declarations/reportDaily.ts',
+
+        const outcome = useThen(
+          'the generate command succeeds twice',
+          async () => {
+            const runGenerate = async () =>
+              await execAsync(`./bin/run generate -c ${configPath}`)
+                .then(() => ({ failed: false, output: '' }))
+                .catch((error) => ({
+                  failed: true,
+                  output:
+                    `${error.stderr ?? ''}\n${error.stdout ?? ''}`.replace(
+                      /\s+/g,
+                      ' ',
+                    ),
+                }));
+            const first = await runGenerate();
+            const indexGenerated = fs.readFileSync(indexPath, 'utf8');
+
+            // a consumer edits the index, under the marker of a prior release
+            fs.writeFileSync(
+              indexPath,
+              [
+                '// @sql-dao-generator curated',
+                "import { reportDaily } from './reportDaily.ts';",
+                'export const generateSqlSchemasFor = [reportDaily];',
+                '',
+              ].join('\n'),
+            );
+            const second = await runGenerate();
+            return {
+              first,
+              second,
+              indexGenerated,
+              indexAfter: fs.readFileSync(indexPath, 'utf8'),
+              declarationNames: fs
+                .readdirSync(path.dirname(indexPath))
+                .filter((name) => name.startsWith('index'))
+                .sort(),
+            };
+          },
         );
-        const neighborSchema = [
-          "import { Literal, prop } from 'sql-schema-generator';",
-          '',
-          'export const reportDaily: Literal = new Literal({',
-          "  name: 'report_daily',",
-          '  properties: { total: prop.NUMERIC() },',
-          '});',
-          '',
-        ].join('\n');
-        const indexCurated = [
-          '// @sql-dao-generator curated',
-          "import { generateSqlSchemasFor as generated } from './index.generated.ts';",
-          "import { reportDaily } from './reportDaily.ts';",
-          '',
-          'export const generateSqlSchemasFor = [...generated, reportDaily];',
-          '',
-        ].join('\n');
 
-        const outcome = useThen('the generate command succeeds', async () => {
-          fs.writeFileSync(neighborPath, neighborSchema);
-          fs.writeFileSync(indexPath, indexCurated);
-          // a stale twin, so a refresh shows as a change from it
-          fs.writeFileSync(
-            path.join(path.dirname(indexPath), 'index.generated.ts'),
-            'export const generateSqlSchemasFor = [];\n',
-          );
-          return await execAsync(`./bin/run generate -c ${configPath}`)
-            .then((result) => ({ failed: false, output: result.stdout }))
-            .catch((error) => ({
-              failed: true,
-              output: `${error.stderr ?? ''}\n${error.stdout ?? ''}\n${
-                error.message ?? ''
-              }`.replace(/\s+/g, ' '),
-            }));
+        then('both runs exit zero', () => {
+          expect(outcome.first.failed ? outcome.first.output : null).toBeNull();
+          expect(
+            outcome.second.failed ? outcome.second.output : null,
+          ).toBeNull();
         });
 
-        then('it exits zero', () => {
-          expect(outcome.output).not.toContain('ERR_MODULE_NOT_FOUND');
-          expect(outcome.failed).toBe(false);
-        });
+        then(
+          '[i001] the second run rewrites the index to the full list',
+          () => {
+            expect(outcome.indexAfter).toEqual(outcome.indexGenerated);
+            expect(outcome.indexAfter).not.toContain('reportDaily');
+          },
+        );
 
-        then('the run says it kept the index', () => {
-          expect(outcome.output).toContain('[KEPT]');
-        });
-
-        then('the index is byte-identical', () => {
-          expect(fs.readFileSync(indexPath, 'utf8')).toEqual(indexCurated);
-        });
-
-        then('the generated twin lists the full schema list', () => {
-          const twin = fs.readFileSync(
-            path.join(path.dirname(indexPath), 'index.generated.ts'),
-            'utf8',
-          );
-          expect(twin).toContain('export const generateSqlSchemasFor');
-          expect(twin).toContain('locomotive');
-          // the whole twin, so a schema dropped from the full list fails the snapshot
-          expect(twin).toMatchSnapshot();
-        });
-
-        then('the run output matches snapshot', () => {
-          // .why = the `[KEPT]` line is the output a consumer of a curated index reads on every run
-          expect(asPlainText(outcome.output)).toMatchSnapshot();
+        then('[i001] the dir has one index, and no twin of it', () => {
+          expect(outcome.declarationNames).toEqual(['index.ts']);
         });
       },
     );
 
     when(
-      '[t15] bin/run generate is executed over a letter-case variant of a declaration file',
+      '[t14] bin/run generate is executed over a letter-case variant of a declaration file',
       () => {
         // .why = a hand rename can leave `Locomotive.ts` beside the generated `locomotive.ts`; the run
         //        converges the dir and says so, so a consumer sees what moved
@@ -848,7 +776,7 @@ describe('generate command via bin/run', () => {
     );
 
     when(
-      '[t16] bin/run generate is executed over a domain object that declares IsoTimeStamp metadata',
+      '[t15] bin/run generate is executed over a domain object that declares IsoTimeStamp metadata',
       () => {
         // .why = a dobj that declares `createdAt` as `IsoTimeStamp` used to throw at generate; it
         //        must now generate, and the dao must read the instant through the isoTimeStamp cast
@@ -952,10 +880,10 @@ describe('generate command via bin/run', () => {
     );
 
     when(
-      '[t17] bin/run generate is executed over a generated index that imports a removed domain object',
+      '[t16] bin/run generate is executed over a generated index that imports a removed domain object',
       () => {
-        // .why = a consumer who deletes a dobj and regenerates leaves a generated index with a stale
-        //        import; the generated header means rewrite, so the run must converge and not refuse
+        // .why = [i001] a consumer who deletes a dobj and regenerates leaves an index with a stale
+        //        import; the generator owns the full set, so the run converges and does not refuse
         const testDir = genTempDir({
           slug: 'generate-acceptance-removed-dobj-import',
           clone: './src/domain.operations/.test.assets/exampleProject',

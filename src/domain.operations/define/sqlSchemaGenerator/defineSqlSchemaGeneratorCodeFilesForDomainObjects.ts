@@ -3,11 +3,6 @@ import type { DomainObjectMetadata } from 'domain-objects-metadata';
 
 import { GeneratedCodeFile } from '@/src/domain.objects/GeneratedCodeFile';
 import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
-import {
-  DECLARATIONS_INDEX_GENERATED_RELPATH,
-  DECLARATIONS_INDEX_HEADER,
-  DECLARATIONS_INDEX_RELPATH,
-} from '@/src/domain.operations/sqlSchemaGenerator/constants';
 import { UnexpectedCodePathDetectedError } from '@/src/domain.operations/UnexpectedCodePathDetectedError';
 
 import { defineSqlSchemaGeneratorCodeForDomainObject } from './defineSqlSchemaGeneratorCodeForDomainObject';
@@ -15,8 +10,8 @@ import { defineSqlSchemaViewDomainObjectHydrated } from './defineSqlSchemaViewDo
 
 /**
  * .what = defines the sql-schema-generator declaration files, per domain object, with their index
- * .why  = sql-schema-generator reads these files to build the schema; the full list is always
- *         written to `index.generated.ts`, so a consumer who curates `index.ts` can compose it
+ * .why  = sql-schema-generator reads these files to build the schema
+ * .note = [i001] the generator owns the full declaration set: one index that lists every domain object
  */
 export const defineSqlSchemaGeneratorCodeFilesForDomainObjects = ({
   domainObjects,
@@ -87,23 +82,12 @@ export const generateSqlSchemasFor = [
   ${domainObjects.map(({ name }) => `${camelCase(name)}`).join(',\n  ')},
 ];
   `.trim();
-  // the full list is always written to `index.generated.ts`, so a curated `index.ts` can compose it
-  const indexGeneratedCodeFile = new GeneratedCodeFile({
-    content: indexContent,
-    relpath: DECLARATIONS_INDEX_GENERATED_RELPATH,
-  });
-
-  // `index.ts` carries the same list, under a header that says how to curate it
+  // the one index lists every domain object; a consumer who wants a different blend names a different target dir
   const indexCodeFile = new GeneratedCodeFile({
-    content: `${DECLARATIONS_INDEX_HEADER}\n${indexContent}`,
-    relpath: DECLARATIONS_INDEX_RELPATH,
+    content: indexContent,
+    relpath: 'index.ts',
   });
 
   // return all of the files
-  return [
-    indexGeneratedCodeFile,
-    indexCodeFile,
-    ...objectsCodeFiles,
-    ...objectsHydratedViewFiles,
-  ];
+  return [indexCodeFile, ...objectsCodeFiles, ...objectsHydratedViewFiles];
 };

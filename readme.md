@@ -302,21 +302,19 @@ export interface Station {
 }
 ```
 
-#### a curated declarations index
+#### the declarations are the generator's, in full
 
-Every run writes the full list of schemas to `provision/schema/declarations/index.generated.ts`, and writes `index.ts` with the same list under a header. To add a hand-written schema beside the generated ones, replace the header's three lines with the marker, then compose from the generated list:
+The generator owns the full declaration set of its target dir: every run writes one declaration per domain object, and one `index.ts` that lists them all. A line you add to that `index.ts` is gone on the next run.
+
+To blend a hand-written schema with the generated ones, name a different target dir and compose there. Point the `declarations` path of your sql-schema-generator config at the dir you own, and import the generated declarations from the generator's dir:
 
 ```ts
-// @sql-dao-generator curated
-import { generateSqlSchemasFor as generated } from './index.generated.ts';
+// provision/schema/blend/index.ts, a dir the generator never writes
+import { generateSqlSchemasFor as generated } from '../declarations/index.ts';
 import { reportDaily } from './reportDaily.ts';
 
 export const generateSqlSchemasFor = [...generated, reportDaily];
 ```
-
-A later run refreshes `index.generated.ts` and leaves a marked `index.ts` alone (`[KEPT]` in the output). An `index.ts` with no marker and no generated header that imports a module no domain object generates stops the run before any file is written, and the error names the fix.
-
-An `index.ts` that still opens with the generated header is rewritten each run, even if you added an import below it. The header says so, and a stale import of a removed domain object looks the same as a hand-added one, so a rewrite is the safe call for a file that is still ours. To keep a hand-added schema, replace the header with the marker.
 
 Write the imports of your own modules with the `.ts` extension, as the example does: the sql-schema-generator loader resolves no other specifier today, and an extensionless import fails with `ERR_MODULE_NOT_FOUND`. A generated declaration file ends its imports in `.ts` too, which a consumer that compiles with `moduleResolution: bundler` meets as TS5097; set `allowImportingTsExtensions` until the loader accepts another specifier. TypeScript accepts that option only with `noEmit` or `emitDeclarationOnly` (TS5096 otherwise), so a project whose build emits needs a separate `tsconfig` for the type check. A loader that wants another specifier needs the same change in your `index.ts`, so check the loader's release notes on upgrade.
 
