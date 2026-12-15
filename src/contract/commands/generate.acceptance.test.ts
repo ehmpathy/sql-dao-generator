@@ -395,7 +395,8 @@ describe('generate command via bin/run', () => {
           expect(castRun).toMatchSnapshot();
         });
       },
-    );    when(
+    );
+    when(
       '[t7] bin/run generate is executed over an entity another team owns (static origin)',
       () => {
         // .why = the wish: no dao and no table for an external entity; a ref to it persists as a plain uuid column
