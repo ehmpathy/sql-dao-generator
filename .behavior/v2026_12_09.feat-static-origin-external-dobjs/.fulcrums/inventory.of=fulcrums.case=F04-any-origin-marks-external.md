@@ -14,7 +14,7 @@ the issue defines absent `origin` as owned by this service, so the owner omits t
 clean: a single predicate, `isExternalDomainObject`.
 
 ## .confidence — 85%
-(b) would matter only if one declaration were shared by owner and consumer through a package. the issue's own example uses a consumer-side copy (`SvcHomeServicesHomeService`).
+(b) would matter only if one declaration were shared by owner and consumer through a package. the issue's own example uses a consumer-side copy (`SvcInstructorsInstructor`).
 
 ## .where
 `1.vision.yield.md` § open questions

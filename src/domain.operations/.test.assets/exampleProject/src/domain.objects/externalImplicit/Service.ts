@@ -1,7 +1,7 @@
 import { DomainEntity } from 'domain-objects';
 
 /**
- * .what = a service the claims team does not own; its owner keeps the table
+ * .what = a service the lessons team does not own; its owner keeps the table
  */
 export interface Service {
   uuid?: string;

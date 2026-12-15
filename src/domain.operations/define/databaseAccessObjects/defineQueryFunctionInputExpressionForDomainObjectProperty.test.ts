@@ -45,8 +45,8 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
     it('should define a uuid-only expression, with a by-unique refusal, for a ref to an external entity', () => {
       const expression =
         defineQueryFunctionInputExpressionForDomainObjectProperty({
-          domainObjectName: 'ClaimSearchScope',
-          dobjInputVarName: 'claimSearchScope',
+          domainObjectName: 'LessonSearchScope',
+          dobjInputVarName: 'lessonSearchScope',
           sqlSchemaProperty: {
             name: 'service_uuid',
             isArray: false,
@@ -72,7 +72,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
           context: GetTypescriptCodeForPropertyContext.FOR_UPSERT_QUERY,
         });
       expect(expression).toContain(
-        'serviceUuid: isRefByPrimary({ of: Service })(claimSearchScope.serviceRef) ? claimSearchScope.serviceRef.uuid : ConstraintError.throw(',
+        'serviceUuid: isRefByPrimary({ of: Service })(lessonSearchScope.serviceRef) ? lessonSearchScope.serviceRef.uuid : ConstraintError.throw(',
       );
       expect(expression).toContain("origin: 'ehmpathy/svc-service'");
       expect(expression).not.toContain('`'); // sql-code-generator scans a generated query file for template literals; a stray backtick breaks its parse
@@ -91,8 +91,8 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
       }
       const expression =
         defineQueryFunctionInputExpressionForDomainObjectProperty({
-          domainObjectName: 'ClaimSearchScope',
-          dobjInputVarName: 'claimSearchScope',
+          domainObjectName: 'LessonSearchScope',
+          dobjInputVarName: 'lessonSearchScope',
           sqlSchemaProperty: {
             name: 'service_uuid',
             isArray: false,
@@ -121,7 +121,7 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
         'isRefByPrimary',
         'ConstraintError',
         'Service',
-        'claimSearchScope',
+        'lessonSearchScope',
         `return { ${expression} };`,
       ) as (...args: unknown[]) => { serviceUuid: string };
 
@@ -144,8 +144,8 @@ describe('defineQueryFunctionInputExpressionForDomainObjectProperty', () => {
     it('should escape an apostrophe in the origin of an external entity, so the generated string stays valid', () => {
       const expression =
         defineQueryFunctionInputExpressionForDomainObjectProperty({
-          domainObjectName: 'ClaimSearchScope',
-          dobjInputVarName: 'claimSearchScope',
+          domainObjectName: 'LessonSearchScope',
+          dobjInputVarName: 'lessonSearchScope',
           sqlSchemaProperty: {
             name: 'service_uuid',
             isArray: false,

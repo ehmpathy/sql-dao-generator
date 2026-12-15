@@ -1,3 +1,3 @@
-export * from './ClaimSearch';
-export * from './ClaimSearchScope';
+export * from './LessonSearch';
+export * from './LessonSearchScope';
 export * from './Service';

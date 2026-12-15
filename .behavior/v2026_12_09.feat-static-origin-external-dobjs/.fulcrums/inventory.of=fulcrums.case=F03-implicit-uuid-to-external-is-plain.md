@@ -1,8 +1,8 @@
 # F03 — an implicit uuid ref to an external target becomes a plain uuid column
 
 ## .the fork
-the issue names only `RefByPrimary`. an implicit ref (`homeServiceUuid: string`) name-matched to an external dobj could:
-- (a) become a plain `home_service_uuid uuid` column, no FK, no reference
+the issue names only `RefByPrimary`. an implicit ref (`instructorUuid: string`) name-matched to an external dobj could:
+- (a) become a plain `instructor_uuid uuid` column, no FK, no reference
 - (b) keep today's IMPLICIT_BY_UUID foreign key, which points at a table that is never generated
 
 ## .taken

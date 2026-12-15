@@ -31,7 +31,7 @@ const gen = (input: {
 describe('getAllLocalDomainObjects and getAllExternalDomainObjects', () => {
   given('an entity, an event, and an entity another service owns', () => {
     const local = gen({
-      name: 'Claim',
+      name: 'Lesson',
       extend: DomainObjectVariant.DOMAIN_ENTITY,
       origin: null,
     });

@@ -9,7 +9,7 @@ resources: # where to find your tables, functions, views, procedures
   - 'provision/schema/sql/views/**/*.sql'
   - 'provision/schema/sql/functions/**/*.sql'
 queries: # where to find your queries (each file must `export const query = `...`);
-  - 'src/access/daos/claim*Dao/**/*.ts'
+  - 'src/access/daos/lesson*Dao/**/*.ts'
   - '!src/access/daos/**/index.ts'
   - '!src/access/daos/**/castFromDatabaseObject.ts'
   - '!src/access/daos/**/findByRef.ts'

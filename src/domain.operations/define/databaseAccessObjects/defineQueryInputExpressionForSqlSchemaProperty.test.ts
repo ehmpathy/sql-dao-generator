@@ -32,7 +32,7 @@ describe('defineQueryInputExpressionForSqlSchemaProperty', () => {
   });
   it('should define the input expression as the plain uuid input for a ref to an external entity', () => {
     const expression = defineQueryInputExpressionForSqlSchemaProperty({
-      sqlSchemaName: 'claim_search_scope',
+      sqlSchemaName: 'lesson_search_scope',
       sqlSchemaProperty: {
         name: 'service_uuid',
         isArray: false,

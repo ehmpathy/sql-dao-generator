@@ -3,21 +3,21 @@
 exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1] a set with an entity another service owns when: [t0] relationships are defined then: the cast reads the uuid back into a by-primary ref 1`] = `
 "import { HasMetadata } from 'type-fns';
 
-import { ClaimSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
-import { SqlQueryFindClaimSearchScopeByIdOutput as SqlQueryFindClaimSearchScopeByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
+import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { SqlQueryFindLessonSearchScopeByIdOutput as SqlQueryFindLessonSearchScopeByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
 import { asFromDatabase } from '../.generated/casts';
 
-export type { SqlQueryFindClaimSearchScopeByIdOutputStrict };
+export type { SqlQueryFindLessonSearchScopeByIdOutputStrict };
 
 export const castFromDatabaseObject = (
-  dbObject: SqlQueryFindClaimSearchScopeByIdOutputStrict,
-): HasMetadata<ClaimSearchScope> =>
-  new ClaimSearchScope({
+  dbObject: SqlQueryFindLessonSearchScopeByIdOutputStrict,
+): HasMetadata<LessonSearchScope> =>
+  new LessonSearchScope({
     id: asFromDatabase.number(dbObject.id),
     uuid: dbObject.uuid,
     region: dbObject.region,
     serviceRef: dbObject.service_uuid === null ? null : { uuid: dbObject.service_uuid },
-  }) as HasMetadata<ClaimSearchScope>;"
+  }) as HasMetadata<LessonSearchScope>;"
 `;
 
 exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1] a set with an entity another service owns when: [t0] relationships are defined then: the find selects the uuid column, with no subquery 1`] = `
@@ -25,20 +25,20 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1] a set with 
 import { VisualogicContext } from 'visualogic';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { ClaimSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryFindClaimSearchScopeByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindLessonSearchScopeByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 
 export const sql = \`
-  -- query_name = find_claim_search_scope_by_unique
+  -- query_name = find_lesson_search_scope_by_unique
   SELECT
-    claim_search_scope.id,
-    claim_search_scope.uuid,
-    claim_search_scope.region,
-    claim_search_scope.service_uuid
-  FROM view_claim_search_scope_hydrated AS claim_search_scope
+    lesson_search_scope.id,
+    lesson_search_scope.uuid,
+    lesson_search_scope.region,
+    lesson_search_scope.service_uuid
+  FROM view_lesson_search_scope_hydrated AS lesson_search_scope
   WHERE 1=1
-    AND claim_search_scope.region = :region;
+    AND lesson_search_scope.region = :region;
 \`;
 
 export const findByUnique = async (
@@ -48,8 +48,8 @@ export const findByUnique = async (
     region: string;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<ClaimSearchScope> | null> => {
-  const results = await sqlQueryFindClaimSearchScopeByUnique({
+): Promise<HasMetadata<LessonSearchScope> | null> => {
+  const results = await sqlQueryFindLessonSearchScopeByUnique({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {
@@ -67,10 +67,10 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1] a set with 
 "import { Entity, prop } from 'sql-schema-generator';
 
 /**
- * sql-schema for the domain entity 'ClaimSearchScope'
+ * sql-schema for the domain entity 'LessonSearchScope'
  */
-export const claimSearchScope: Entity = new Entity({
-  name: 'claim_search_scope',
+export const lessonSearchScope: Entity = new Entity({
+  name: 'lesson_search_scope',
   properties: {
     region: prop.VARCHAR(),
     service_uuid: { ...prop.UUID(), nullable: true },
@@ -86,15 +86,15 @@ import { isRefByPrimary } from 'domain-objects';
 import { ConstraintError } from 'helpful-errors';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { ClaimSearchScope, Service } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryUpsertClaimSearchScope } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { LessonSearchScope, Service } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryUpsertLessonSearchScope } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { asFromDatabase } from '../.generated/casts';
 
 export const sql = \`
-  -- query_name = upsert_claim_search_scope
+  -- query_name = upsert_lesson_search_scope
   SELECT
     dgv.id, dgv.uuid
-  FROM upsert_claim_search_scope(
+  FROM upsert_lesson_search_scope(
     :region,
     :serviceUuid
   ) as dgv;
@@ -102,22 +102,22 @@ export const sql = \`
 
 export const upsert = async (
   {
-    claimSearchScope,
+    lessonSearchScope,
   }: {
-    claimSearchScope: ClaimSearchScope;
+    lessonSearchScope: LessonSearchScope;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<ClaimSearchScope>> => {
-  const results = await sqlQueryUpsertClaimSearchScope({
+): Promise<HasMetadata<LessonSearchScope>> => {
+  const results = await sqlQueryUpsertLessonSearchScope({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {
-      region: claimSearchScope.region,
-      serviceUuid: claimSearchScope.serviceRef === null ? null : isRefByPrimary({ of: Service })(claimSearchScope.serviceRef) ? claimSearchScope.serviceRef.uuid : ConstraintError.throw('a by-unique ref to an external entity can not be persisted. this service has no dao for Service to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owner service gave it.', { domainObjectName: 'ClaimSearchScope', domainObjectPropertyName: 'serviceRef', origin: 'ehmpathy/svc-service' }),
+      region: lessonSearchScope.region,
+      serviceUuid: lessonSearchScope.serviceRef === null ? null : isRefByPrimary({ of: Service })(lessonSearchScope.serviceRef) ? lessonSearchScope.serviceRef.uuid : ConstraintError.throw('a by-unique ref to an external entity can not be persisted. this service has no dao for Service to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owner service gave it.', { domainObjectName: 'LessonSearchScope', domainObjectPropertyName: 'serviceRef', origin: 'ehmpathy/svc-service' }),
     },
   });
   const { id, uuid } = results[0]!; // grab the db generated values
-  return new ClaimSearchScope({ ...claimSearchScope, id: asFromDatabase.number(id), uuid }) as HasMetadata<ClaimSearchScope>;
+  return new LessonSearchScope({ ...lessonSearchScope, id: asFromDatabase.number(id), uuid }) as HasMetadata<LessonSearchScope>;
 };"
 `;
 
@@ -125,10 +125,10 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1b] a required
 "import { Entity, prop } from 'sql-schema-generator';
 
 /**
- * sql-schema for the domain entity 'ClaimSearchScope'
+ * sql-schema for the domain entity 'LessonSearchScope'
  */
-export const claimSearchScope: Entity = new Entity({
-  name: 'claim_search_scope',
+export const lessonSearchScope: Entity = new Entity({
+  name: 'lesson_search_scope',
   properties: {
     region: prop.VARCHAR(),
     service_uuid: prop.UUID(),
@@ -140,21 +140,21 @@ export const claimSearchScope: Entity = new Entity({
 exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1b] a required declared ref to an external entity when: [t0] relationships are defined then: the column has no nullable flag, and the cast drops its null branch 2`] = `
 "import { HasMetadata } from 'type-fns';
 
-import { ClaimSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
-import { SqlQueryFindClaimSearchScopeByIdOutput as SqlQueryFindClaimSearchScopeByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
+import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { SqlQueryFindLessonSearchScopeByIdOutput as SqlQueryFindLessonSearchScopeByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
 import { asFromDatabase } from '../.generated/casts';
 
-export type { SqlQueryFindClaimSearchScopeByIdOutputStrict };
+export type { SqlQueryFindLessonSearchScopeByIdOutputStrict };
 
 export const castFromDatabaseObject = (
-  dbObject: SqlQueryFindClaimSearchScopeByIdOutputStrict,
-): HasMetadata<ClaimSearchScope> =>
-  new ClaimSearchScope({
+  dbObject: SqlQueryFindLessonSearchScopeByIdOutputStrict,
+): HasMetadata<LessonSearchScope> =>
+  new LessonSearchScope({
     id: asFromDatabase.number(dbObject.id),
     uuid: dbObject.uuid,
     region: dbObject.region,
     serviceRef: { uuid: dbObject.service_uuid },
-  }) as HasMetadata<ClaimSearchScope>;"
+  }) as HasMetadata<LessonSearchScope>;"
 `;
 
 exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1c] a ref to an external entity, in the unique key when: [t0] the find-by-unique dao is defined then: the query input passes the uuid of a by-primary ref, with no external dao lookup 1`] = `
@@ -164,21 +164,21 @@ import { Ref, isRefByPrimary } from 'domain-objects';
 import { ConstraintError } from 'helpful-errors';
 
 import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
-import { ClaimSearchScope, Service } from '$PATH_TO_DOMAIN_OBJECT';
-import { sqlQueryFindClaimSearchScopeByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { LessonSearchScope, Service } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindLessonSearchScopeByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
 import { castFromDatabaseObject } from './castFromDatabaseObject';
 
 export const sql = \`
-  -- query_name = find_claim_search_scope_by_unique
+  -- query_name = find_lesson_search_scope_by_unique
   SELECT
-    claim_search_scope.id,
-    claim_search_scope.uuid,
-    claim_search_scope.region,
-    claim_search_scope.service_uuid
-  FROM view_claim_search_scope_hydrated AS claim_search_scope
+    lesson_search_scope.id,
+    lesson_search_scope.uuid,
+    lesson_search_scope.region,
+    lesson_search_scope.service_uuid
+  FROM view_lesson_search_scope_hydrated AS lesson_search_scope
   WHERE 1=1
-    AND claim_search_scope.region = :region
-    AND claim_search_scope.service_uuid = :serviceUuid;
+    AND lesson_search_scope.region = :region
+    AND lesson_search_scope.service_uuid = :serviceUuid;
 \`;
 
 export const findByUnique = async (
@@ -190,13 +190,13 @@ export const findByUnique = async (
     serviceRef: Ref<typeof Service>;
   },
   context: { dbConnection: DatabaseConnection } & VisualogicContext,
-): Promise<HasMetadata<ClaimSearchScope> | null> => {
-  const results = await sqlQueryFindClaimSearchScopeByUnique({
+): Promise<HasMetadata<LessonSearchScope> | null> => {
+  const results = await sqlQueryFindLessonSearchScopeByUnique({
     dbExecute: context.dbConnection.query,
     logDebug: context.log.debug,
     input: {
       region,
-      serviceUuid: isRefByPrimary({ of: Service })(serviceRef) ? serviceRef.uuid : ConstraintError.throw('a by-unique ref to an external entity can not be persisted. this service has no dao for Service to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owner service gave it.', { domainObjectName: 'ClaimSearchScope', domainObjectPropertyName: 'serviceRef', origin: 'ehmpathy/svc-service' }),
+      serviceUuid: isRefByPrimary({ of: Service })(serviceRef) ? serviceRef.uuid : ConstraintError.throw('a by-unique ref to an external entity can not be persisted. this service has no dao for Service to look up its uuid. fix: pass a by-primary ref, { uuid }, with the uuid the owner service gave it.', { domainObjectName: 'LessonSearchScope', domainObjectPropertyName: 'serviceRef', origin: 'ehmpathy/svc-service' }),
     },
   });
   const [dbObject, ...moreDbObjects] = results;
@@ -209,35 +209,35 @@ export const findByUnique = async (
 exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1d] a parent entity that nests a literal which refs an external entity when: [t0] the parent find and the nested cast are defined then: the nested literal casts to a by-primary ref 1`] = `
 "import { HasMetadata } from 'type-fns';
 
-import { ClaimSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
-import { SqlQueryFindClaimSearchScopeByIdOutput as SqlQueryFindClaimSearchScopeByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
+import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { SqlQueryFindLessonSearchScopeByIdOutput as SqlQueryFindLessonSearchScopeByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
 import type { AsJsonFromDbObject } from '../.generated/casts';
 
-export type { SqlQueryFindClaimSearchScopeByIdOutputStrict };
+export type { SqlQueryFindLessonSearchScopeByIdOutputStrict };
 
-export type SqlQueryFindClaimSearchScopeByIdOutputJsoned =
-  AsJsonFromDbObject<SqlQueryFindClaimSearchScopeByIdOutputStrict>;
+export type SqlQueryFindLessonSearchScopeByIdOutputJsoned =
+  AsJsonFromDbObject<SqlQueryFindLessonSearchScopeByIdOutputStrict>;
 
-export type SqlQueryFindClaimSearchScopeByIdOutput =
-  | SqlQueryFindClaimSearchScopeByIdOutputStrict
-  | SqlQueryFindClaimSearchScopeByIdOutputJsoned;
+export type SqlQueryFindLessonSearchScopeByIdOutput =
+  | SqlQueryFindLessonSearchScopeByIdOutputStrict
+  | SqlQueryFindLessonSearchScopeByIdOutputJsoned;
 
 export const castFromDatabaseObject = (
-  dbObject: SqlQueryFindClaimSearchScopeByIdOutput,
-): HasMetadata<ClaimSearchScope> =>
-  new ClaimSearchScope({
+  dbObject: SqlQueryFindLessonSearchScopeByIdOutput,
+): HasMetadata<LessonSearchScope> =>
+  new LessonSearchScope({
     region: dbObject.region,
     serviceRef: dbObject.service_uuid === null ? null : { uuid: dbObject.service_uuid },
-  }) as HasMetadata<ClaimSearchScope>;"
+  }) as HasMetadata<LessonSearchScope>;"
 `;
 
 exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case1d] a parent entity that nests a literal which refs an external entity when: [t0] the parent find and the nested cast are defined then: the parent select carries the uuid column inside the nested json object 1`] = `
 "(
       SELECT json_build_object(
-        'region', claim_search_scope.region,
-        'service_uuid', claim_search_scope.service_uuid
+        'region', lesson_search_scope.region,
+        'service_uuid', lesson_search_scope.service_uuid
       ) AS json_build_object
-      FROM claim_search_scope WHERE claim_search_scope.id = claim_search.scope_id
+      FROM lesson_search_scope WHERE lesson_search_scope.id = lesson_search.scope_id
     ) AS scope"
 `;
 
@@ -245,10 +245,10 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case2] an implicit
 "import { Entity, prop } from 'sql-schema-generator';
 
 /**
- * sql-schema for the domain entity 'ClaimSearchScope'
+ * sql-schema for the domain entity 'LessonSearchScope'
  */
-export const claimSearchScope: Entity = new Entity({
-  name: 'claim_search_scope',
+export const lessonSearchScope: Entity = new Entity({
+  name: 'lesson_search_scope',
   properties: {
     region: prop.VARCHAR(),
     service_uuid: { ...prop.UUID(), nullable: true },
@@ -260,21 +260,21 @@ export const claimSearchScope: Entity = new Entity({
 exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case2] an implicit uuid that points at an external entity when: [t0] relationships are defined then: the schema code and the cast treat it as a plain uuid 2`] = `
 "import { HasMetadata } from 'type-fns';
 
-import { ClaimSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
-import { SqlQueryFindClaimSearchScopeByIdOutput as SqlQueryFindClaimSearchScopeByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
+import { LessonSearchScope } from '$PATH_TO_DOMAIN_OBJECT';
+import { SqlQueryFindLessonSearchScopeByIdOutput as SqlQueryFindLessonSearchScopeByIdOutputStrict } from '$PATH_TO_GENERATED_SQL_TYPES';
 import { asFromDatabase } from '../.generated/casts';
 
-export type { SqlQueryFindClaimSearchScopeByIdOutputStrict };
+export type { SqlQueryFindLessonSearchScopeByIdOutputStrict };
 
 export const castFromDatabaseObject = (
-  dbObject: SqlQueryFindClaimSearchScopeByIdOutputStrict,
-): HasMetadata<ClaimSearchScope> =>
-  new ClaimSearchScope({
+  dbObject: SqlQueryFindLessonSearchScopeByIdOutputStrict,
+): HasMetadata<LessonSearchScope> =>
+  new LessonSearchScope({
     id: asFromDatabase.number(dbObject.id),
     uuid: dbObject.uuid,
     region: dbObject.region,
     serviceUuid: dbObject.service_uuid,
-  }) as HasMetadata<ClaimSearchScope>;"
+  }) as HasMetadata<LessonSearchScope>;"
 `;
 
 exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case4] a domain literal that declares origin when: [t0] relationships are defined then: it is refused, with the fix named 1`] = `
@@ -287,20 +287,20 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case4] a domain li
 `;
 
 exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case5] a ref to an entity outside the generation set when: [t0] relationships are defined then: it is refused, with the fix named 1`] = `
-"✋ ConstraintError: ClaimSearchScope.serviceRef references Service, which is outside the generation set. the generator reads \`static origin\` from the referenced declaration, so the declaration must be in the set. fix: remove Service from \`for.objects.exclude\` in your codegen config (or add it to \`include\`, or to a \`search\` glob), and mark it \`static origin = '<org>/<service>'\` if another service owns it.
+"✋ ConstraintError: LessonSearchScope.serviceRef references Service, which is outside the generation set. the generator reads \`static origin\` from the referenced declaration, so the declaration must be in the set. fix: remove Service from \`for.objects.exclude\` in your codegen config (or add it to \`include\`, or to a \`search\` glob), and mark it \`static origin = '<org>/<service>'\` if another service owns it.
 
 {
-  "domainObjectName": "ClaimSearchScope",
+  "domainObjectName": "LessonSearchScope",
   "domainObjectPropertyName": "serviceRef",
   "referencedDomainObjectName": "Service"
 }"
 `;
 
 exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case6] an external entity that is not keyed by uuid when: [t0] it declares a non-uuid primary then: a declared ref to it is refused, with the fix named 1`] = `
-"✋ ConstraintError: ClaimSearchScope.serviceRef references Service, an external entity whose primary key is ["slug"], not ['uuid']. a ref to an external entity is persisted by its global uuid alone, so the target must be keyed by uuid. fix: declare \`static primary = ['uuid'] as const\` on Service if its owner keys it by uuid, or persist the slug in a plain attribute, \`serviceSlug: string\`, in place of the ref.
+"✋ ConstraintError: LessonSearchScope.serviceRef references Service, an external entity whose primary key is ["slug"], not ['uuid']. a ref to an external entity is persisted by its global uuid alone, so the target must be keyed by uuid. fix: declare \`static primary = ['uuid'] as const\` on Service if its owner keys it by uuid, or persist the slug in a plain attribute, \`serviceSlug: string\`, in place of the ref.
 
 {
-  "domainObjectName": "ClaimSearchScope",
+  "domainObjectName": "LessonSearchScope",
   "domainObjectPropertyName": "serviceRef",
   "referencedDomainObjectName": "Service",
   "primary": [
@@ -310,10 +310,10 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case6] an external
 `;
 
 exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case6] an external entity that is not keyed by uuid when: [t0] it declares an absent primary then: a declared ref to it is refused, with the fix named 1`] = `
-"✋ ConstraintError: ClaimSearchScope.serviceRef references Service, an external entity whose primary key is null, not ['uuid']. a ref to an external entity is persisted by its global uuid alone, so the target must be keyed by uuid. fix: declare \`static primary = ['uuid'] as const\` on Service if its owner keys it by uuid, or persist the key in a plain attribute in place of the ref.
+"✋ ConstraintError: LessonSearchScope.serviceRef references Service, an external entity whose primary key is null, not ['uuid']. a ref to an external entity is persisted by its global uuid alone, so the target must be keyed by uuid. fix: declare \`static primary = ['uuid'] as const\` on Service if its owner keys it by uuid, or persist the key in a plain attribute in place of the ref.
 
 {
-  "domainObjectName": "ClaimSearchScope",
+  "domainObjectName": "LessonSearchScope",
   "domainObjectPropertyName": "serviceRef",
   "referencedDomainObjectName": "Service",
   "primary": null
@@ -321,15 +321,15 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case6] an external
 `;
 
 exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case6b] a declared ref and an implicit uuid that name one column when: [t0] relationships are defined then: it is refused, and names both fields 1`] = `
-"✋ ConstraintError: ClaimSearchScope fields ["serviceRef","serviceUuid"] all name the column 'service_uuid', one of them a ref to an external entity. fix: rename one of the fields, so each names its own column.
+"✋ ConstraintError: LessonSearchScope fields ["serviceRef","serviceUuid"] all name the column 'service_uuid', one of them a ref to an external entity. fix: rename one of the fields, so each names its own column.
 
 {
-  "domainObjectName": "ClaimSearchScope"
+  "domainObjectName": "LessonSearchScope"
 }"
 `;
 
 exports[`defineSqlSchemaRelationshipsForDomainObjects given: [case8] an array of declared refs to an external entity when: [t0] relationships are defined then: it is refused by the extant array-of-entity check 1`] = `
-"DomainEntity found directly nested inside of another domain object. 'ClaimSearchScope.serviceRefs' reference 'Service'
+"DomainEntity found directly nested inside of another domain object. 'LessonSearchScope.serviceRefs' reference 'Service'
 
 This is not allowed, as this is bad practice when persisting domain-objects due to maintainability problems with this pattern. See the readme for more details.
 

@@ -3,8 +3,8 @@
   "include": [
     "src/domain.objects/external/**/*.ts",
     "src/access/daos/.generated/**/*.ts",
-    "src/access/daos/claimSearchDao/**/*.ts",
-    "src/access/daos/claimSearchScopeDao/**/*.ts",
+    "src/access/daos/lessonSearchDao/**/*.ts",
+    "src/access/daos/lessonSearchScopeDao/**/*.ts",
     "src/domain/**/*.ts"
   ]
 }

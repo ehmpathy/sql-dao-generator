@@ -27,7 +27,7 @@ const service = new DomainObjectMetadata({
 
 const genScope = (input: { uniqueKey: string }) =>
   new DomainObjectMetadata({
-    name: 'ClaimSearchScope',
+    name: 'LessonSearchScope',
     extends: DomainObjectVariant.DOMAIN_ENTITY,
     properties: {
       id: { name: 'id', type: DomainObjectPropertyType.NUMBER },

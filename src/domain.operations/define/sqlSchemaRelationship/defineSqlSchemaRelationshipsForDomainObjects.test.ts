@@ -41,7 +41,7 @@ const genService = (overrides?: {
 
 const genScope = (input: { refKind: 'DECLARED' | 'IMPLICIT' }) =>
   new DomainObjectMetadata({
-    name: 'ClaimSearchScope',
+    name: 'LessonSearchScope',
     extends: DomainObjectVariant.DOMAIN_ENTITY,
     properties: {
       id: { name: 'id', type: DomainObjectPropertyType.NUMBER },
@@ -89,7 +89,7 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
         'the external entity gets no relationship, so no table or dao',
         () => {
           expect(relationships.map((r) => r.name.domainObject)).toEqual([
-            'ClaimSearchScope',
+            'LessonSearchScope',
           ]);
         },
       );
@@ -150,7 +150,7 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
           allSqlSchemaRelationships: relationships,
           findByQueryType: FindByQueryType.UNIQUE,
         });
-        expect(code).toContain('claim_search_scope.service_uuid');
+        expect(code).toContain('lesson_search_scope.service_uuid');
         expect(code).not.toContain('serviceDao');
         expect(code).toMatchSnapshot();
       });
@@ -261,7 +261,7 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
     '[case1d] a parent entity that nests a literal which refs an external entity',
     () => {
       const scopeLiteral = new DomainObjectMetadata({
-        name: 'ClaimSearchScope',
+        name: 'LessonSearchScope',
         extends: DomainObjectVariant.DOMAIN_LITERAL,
         properties: {
           region: { name: 'region', type: DomainObjectPropertyType.STRING },
@@ -280,8 +280,8 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
           updatable: null,
         },
       });
-      const claimSearch = new DomainObjectMetadata({
-        name: 'ClaimSearch',
+      const lessonSearch = new DomainObjectMetadata({
+        name: 'LessonSearch',
         extends: DomainObjectVariant.DOMAIN_ENTITY,
         properties: {
           id: { name: 'id', type: DomainObjectPropertyType.NUMBER },
@@ -290,7 +290,7 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
             name: 'scope',
             type: DomainObjectPropertyType.REFERENCE,
             of: {
-              name: 'ClaimSearchScope',
+              name: 'LessonSearchScope',
               extends: DomainObjectVariant.DOMAIN_LITERAL,
             },
           },
@@ -303,17 +303,17 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
           updatable: [],
         },
       });
-      const domainObjects = [genService(), scopeLiteral, claimSearch];
+      const domainObjects = [genService(), scopeLiteral, lessonSearch];
 
       when('[t0] the parent find and the nested cast are defined', () => {
         const relationships = defineSqlSchemaRelationshipsForDomainObjects({
           domainObjects,
         });
         const parentRelationship = relationships.find(
-          (r) => r.name.domainObject === 'ClaimSearch',
+          (r) => r.name.domainObject === 'LessonSearch',
         )!;
         const literalRelationship = relationships.find(
-          (r) => r.name.domainObject === 'ClaimSearchScope',
+          (r) => r.name.domainObject === 'LessonSearchScope',
         )!;
 
         then(
@@ -323,13 +323,13 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
               (p) => p.domainObject?.name === 'scope',
             )!;
             const code = defineQuerySelectExpressionForSqlSchemaProperty({
-              sqlSchemaName: 'claim_search',
+              sqlSchemaName: 'lesson_search',
               sqlSchemaProperty: scopeField.sqlSchema,
               domainObjectProperty: scopeField.domainObject!,
               allSqlSchemaRelationships: relationships,
             });
             expect(code).toContain(
-              "'service_uuid', claim_search_scope.service_uuid",
+              "'service_uuid', lesson_search_scope.service_uuid",
             );
             expect(code).not.toContain('FROM service');
             expect(code).toMatchSnapshot();
@@ -388,7 +388,7 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
     '[case2c] an array of implicit uuids that point at an external entity',
     () => {
       const scopeWithUuidArray = new DomainObjectMetadata({
-        name: 'ClaimSearchScope',
+        name: 'LessonSearchScope',
         extends: DomainObjectVariant.DOMAIN_ENTITY,
         properties: {
           id: { name: 'id', type: DomainObjectPropertyType.NUMBER },
@@ -551,7 +551,7 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
 
   given('[case8] an array of declared refs to an external entity', () => {
     const scopeWithRefArray = new DomainObjectMetadata({
-      name: 'ClaimSearchScope',
+      name: 'LessonSearchScope',
       extends: DomainObjectVariant.DOMAIN_ENTITY,
       properties: {
         id: { name: 'id', type: DomainObjectPropertyType.NUMBER },
@@ -594,7 +594,7 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
     '[case6b] a declared ref and an implicit uuid that name one column',
     () => {
       const scopeWithBoth = new DomainObjectMetadata({
-        name: 'ClaimSearchScope',
+        name: 'LessonSearchScope',
         extends: DomainObjectVariant.DOMAIN_ENTITY,
         properties: {
           id: { name: 'id', type: DomainObjectPropertyType.NUMBER },
@@ -647,7 +647,7 @@ describe('defineSqlSchemaRelationshipsForDomainObjects', () => {
           ],
         });
         const scope = relationships.find(
-          (r) => r.name.domainObject === 'ClaimSearchScope',
+          (r) => r.name.domainObject === 'LessonSearchScope',
         )!;
         const field = scope.properties.find(
           (p) => p.domainObject?.name === 'serviceRef',
