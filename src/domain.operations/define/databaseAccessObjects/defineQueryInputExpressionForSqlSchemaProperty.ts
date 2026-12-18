@@ -7,6 +7,8 @@ import { SqlSchemaReferenceMethod } from '@/src/domain.objects/SqlSchemaReferenc
 import type { SqlSchemaToDomainObjectRelationship } from '@/src/domain.objects/SqlSchemaToDomainObjectRelationship';
 import { UnexpectedCodePathDetectedError } from '@/src/domain.operations/UnexpectedCodePathDetectedError';
 
+import { getOneQueryTokenForSoloProperty } from './getOneQueryTokenForSoloProperty';
+
 export const defineQueryInputExpressionForSqlSchemaProperty = ({
   sqlSchemaName,
   sqlSchemaProperty,
@@ -27,10 +29,11 @@ export const defineQueryInputExpressionForSqlSchemaProperty = ({
 
   // a ref to an external entity is written to its uuid column, under the key the query function takes
   if (sqlSchemaProperty.external?.method === SqlSchemaExternalMethod.EXPLICIT)
-    return `:${camelCase(sqlSchemaProperty.name)}`; // yesql notation
+    return `:${getOneQueryTokenForSoloProperty({ domainObjectProperty, sqlSchemaProperty })}`; // yesql notation
 
   // simple case: non references
-  if (!sqlSchemaProperty.reference) return `:${domainObjectProperty.name}`; // yesql notation
+  if (!sqlSchemaProperty.reference)
+    return `:${getOneQueryTokenForSoloProperty({ domainObjectProperty, sqlSchemaProperty })}`; // yesql notation
 
   // since we know its a reference, lookup the referenced sqlSchemaRelationship
   const referencedSqlSchemaRelationship = allSqlSchemaRelationships.find(
@@ -53,7 +56,9 @@ export const defineQueryInputExpressionForSqlSchemaProperty = ({
       sqlSchemaProperty.reference.method ===
       SqlSchemaReferenceMethod.IMPLICIT_BY_UUID
     )
-      return `(SELECT id FROM ${referencedSqlSchemaName} WHERE ${referencedSqlSchemaName}.uuid = :${domainObjectProperty.name})`;
+      return `(SELECT id FROM ${referencedSqlSchemaName} WHERE ${referencedSqlSchemaName}.uuid = :${getOneQueryTokenForSoloProperty(
+        { domainObjectProperty, sqlSchemaProperty },
+      )})`;
 
     // if its a solo direct declaration reference, then lookup the id by uuid as the input expression
     if (
@@ -61,9 +66,8 @@ export const defineQueryInputExpressionForSqlSchemaProperty = ({
       SqlSchemaReferenceMethod.DIRECT_BY_DECLARATION
     )
       // todo: prefer refByUnique instead
-      return `(SELECT id FROM ${referencedSqlSchemaName} WHERE ${referencedSqlSchemaName}.uuid = :${domainObjectProperty.name.replace(
-        /Ref$/,
-        'Uuid',
+      return `(SELECT id FROM ${referencedSqlSchemaName} WHERE ${referencedSqlSchemaName}.uuid = :${getOneQueryTokenForSoloProperty(
+        { domainObjectProperty, sqlSchemaProperty },
       )})`;
 
     // if its a nested reference, then it will have the id on it already
@@ -71,7 +75,7 @@ export const defineQueryInputExpressionForSqlSchemaProperty = ({
       sqlSchemaProperty.reference.method ===
       SqlSchemaReferenceMethod.DIRECT_BY_NESTING
     )
-      return `:${camelCase(sqlSchemaProperty.name)}`;
+      return `:${getOneQueryTokenForSoloProperty({ domainObjectProperty, sqlSchemaProperty })}`;
   }
 
   // handle array of references

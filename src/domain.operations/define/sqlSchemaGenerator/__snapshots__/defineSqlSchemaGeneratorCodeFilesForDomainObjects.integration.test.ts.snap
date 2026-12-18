@@ -12,6 +12,8 @@ import { invoice } from './invoice.ts';
 import { invoiceLineItem } from './invoiceLineItem.ts';
 import { locomotive } from './locomotive.ts';
 import { price } from './price.ts';
+import { surfBreak } from './surfBreak.ts';
+import { surfBreakRegion } from './surfBreakRegion.ts';
 import { train } from './train.ts';
 import { trainEngineer } from './trainEngineer.ts';
 import { trainLocatedEvent } from './trainLocatedEvent.ts';
@@ -25,6 +27,8 @@ export const generateSqlSchemasFor = [
   carriage,
   carriageCargo,
   certificate,
+  surfBreakRegion,
+  surfBreak,
   trainEngineer,
   geocode,
   price,
@@ -108,6 +112,40 @@ export const certificate: Literal = new Literal({
   },
 });",
     "relpath": "certificate.ts",
+  },
+  GeneratedCodeFile {
+    "content": "import { Literal, prop } from 'sql-schema-generator';
+
+/**
+ * sql-schema for the domain literal 'SurfBreakRegion'
+ */
+export const surfBreakRegion: Literal = new Literal({
+  name: 'surf_break_region',
+  properties: {
+    city: { ...prop.VARCHAR(), nullable: true },
+    province: prop.VARCHAR(),
+    postal: { ...prop.VARCHAR(), nullable: true },
+  },
+});",
+    "relpath": "surfBreakRegion.ts",
+  },
+  GeneratedCodeFile {
+    "content": "import { Entity, prop } from 'sql-schema-generator';
+
+import { surfBreakRegion } from './surfBreakRegion.ts';
+
+/**
+ * sql-schema for the domain entity 'SurfBreak'
+ */
+export const surfBreak: Entity = new Entity({
+  name: 'surf_break',
+  properties: {
+    region_id: prop.REFERENCES(surfBreakRegion),
+    label: { ...prop.VARCHAR(), updatable: true },
+  },
+  unique: ['region_id'],
+});",
+    "relpath": "surfBreak.ts",
   },
   GeneratedCodeFile {
     "content": "import { Entity, prop } from 'sql-schema-generator';
@@ -333,6 +371,34 @@ export const trainLocatedEvent: Event = new Event({
     certificate.industry_id
   FROM certificate;",
     "relpath": "../sql/views/view_certificate_hydrated.sql",
+  },
+  GeneratedCodeFile {
+    "content": "CREATE OR REPLACE VIEW view_surf_break_region_hydrated AS
+  SELECT
+    surf_break_region.id,
+    surf_break_region.city,
+    surf_break_region.province,
+    surf_break_region.postal
+  FROM surf_break_region;",
+    "relpath": "../sql/views/view_surf_break_region_hydrated.sql",
+  },
+  GeneratedCodeFile {
+    "content": "CREATE OR REPLACE VIEW view_surf_break_hydrated AS
+  SELECT
+    surf_break.id,
+    surf_break.uuid,
+    (
+      SELECT json_build_object(
+        'id', surf_break_region.id,
+        'city', surf_break_region.city,
+        'province', surf_break_region.province,
+        'postal', surf_break_region.postal
+      ) AS json_build_object
+      FROM surf_break_region WHERE surf_break_region.id = surf_break.region_id
+    ) AS region,
+    surf_break.label
+  FROM view_surf_break_current surf_break;",
+    "relpath": "../sql/views/view_surf_break_hydrated.sql",
   },
   GeneratedCodeFile {
     "content": "CREATE OR REPLACE VIEW view_train_engineer_hydrated AS

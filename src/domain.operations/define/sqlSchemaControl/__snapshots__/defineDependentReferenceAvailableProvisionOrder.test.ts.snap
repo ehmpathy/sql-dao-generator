@@ -10,9 +10,11 @@ exports[`defineDependentReferenceAvailableProvisionOrder should work on the exam
     "Geocode",
     "Locomotive",
     "Price",
+    "SurfBreakRegion",
     "TrainEngineer",
     "TrainStation",
     "InvoiceLineItem",
+    "SurfBreak",
     "Train",
     "TrainLocatedEvent",
     "AsyncTaskPredictStationCongestion",
@@ -38,6 +40,10 @@ exports[`defineDependentReferenceAvailableProvisionOrder should work on the exam
     ],
     "Locomotive": [],
     "Price": [],
+    "SurfBreak": [
+      "SurfBreakRegion",
+    ],
+    "SurfBreakRegion": [],
     "Train": [
       "Geocode",
       "Locomotive",

@@ -580,6 +580,254 @@ exports[`defineSqlSchemaRelationshipsForDomainObjects should work on the example
         "domainObject": null,
       },
       "unique": {
+        "domainObject": null,
+        "sqlSchema": [
+          "city",
+          "province",
+          "postal",
+        ],
+      },
+    },
+    "name": {
+      "domainObject": "SurfBreakRegion",
+      "sqlSchema": "surf_break_region",
+    },
+    "properties": [
+      {
+        "domainObject": DomainObjectPropertyMetadata {
+          "name": "id",
+          "nullable": false,
+          "required": false,
+          "type": "NUMBER",
+        },
+        "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
+          "isArray": false,
+          "isDatabaseGenerated": true,
+          "isNullable": false,
+          "isUpdatable": false,
+          "name": "id",
+          "reference": null,
+        },
+      },
+      {
+        "domainObject": null,
+        "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
+          "isArray": false,
+          "isDatabaseGenerated": true,
+          "isNullable": false,
+          "isUpdatable": false,
+          "name": "uuid",
+          "reference": null,
+        },
+      },
+      {
+        "domainObject": null,
+        "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
+          "isArray": false,
+          "isDatabaseGenerated": true,
+          "isNullable": false,
+          "isUpdatable": false,
+          "name": "created_at",
+          "reference": null,
+        },
+      },
+      {
+        "domainObject": DomainObjectPropertyMetadata {
+          "name": "city",
+          "nullable": true,
+          "required": true,
+          "type": "STRING",
+        },
+        "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
+          "isArray": false,
+          "isDatabaseGenerated": false,
+          "isNullable": true,
+          "isUpdatable": false,
+          "name": "city",
+          "reference": null,
+        },
+      },
+      {
+        "domainObject": DomainObjectPropertyMetadata {
+          "name": "province",
+          "nullable": false,
+          "required": true,
+          "type": "STRING",
+        },
+        "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
+          "isArray": false,
+          "isDatabaseGenerated": false,
+          "isNullable": false,
+          "isUpdatable": false,
+          "name": "province",
+          "reference": null,
+        },
+      },
+      {
+        "domainObject": DomainObjectPropertyMetadata {
+          "name": "postal",
+          "nullable": true,
+          "required": true,
+          "type": "STRING",
+        },
+        "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
+          "isArray": false,
+          "isDatabaseGenerated": false,
+          "isNullable": true,
+          "isUpdatable": false,
+          "name": "postal",
+          "reference": null,
+        },
+      },
+    ],
+  },
+  SqlSchemaToDomainObjectRelationship {
+    "decorations": {
+      "alias": {
+        "domainObject": null,
+      },
+      "unique": {
+        "domainObject": [
+          "region",
+        ],
+        "sqlSchema": [
+          "region_id",
+        ],
+      },
+    },
+    "name": {
+      "domainObject": "SurfBreak",
+      "sqlSchema": "surf_break",
+    },
+    "properties": [
+      {
+        "domainObject": DomainObjectPropertyMetadata {
+          "name": "id",
+          "nullable": false,
+          "required": false,
+          "type": "NUMBER",
+        },
+        "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
+          "isArray": false,
+          "isDatabaseGenerated": true,
+          "isNullable": false,
+          "isUpdatable": false,
+          "name": "id",
+          "reference": null,
+        },
+      },
+      {
+        "domainObject": DomainObjectPropertyMetadata {
+          "name": "uuid",
+          "nullable": false,
+          "required": false,
+          "type": "STRING",
+        },
+        "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
+          "isArray": false,
+          "isDatabaseGenerated": true,
+          "isNullable": false,
+          "isUpdatable": false,
+          "name": "uuid",
+          "reference": null,
+        },
+      },
+      {
+        "domainObject": null,
+        "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
+          "isArray": false,
+          "isDatabaseGenerated": true,
+          "isNullable": false,
+          "isUpdatable": false,
+          "name": "created_at",
+          "reference": null,
+        },
+      },
+      {
+        "domainObject": null,
+        "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
+          "isArray": false,
+          "isDatabaseGenerated": true,
+          "isNullable": false,
+          "isUpdatable": false,
+          "name": "effective_at",
+          "reference": null,
+        },
+      },
+      {
+        "domainObject": null,
+        "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
+          "isArray": false,
+          "isDatabaseGenerated": true,
+          "isNullable": false,
+          "isUpdatable": false,
+          "name": "updated_at",
+          "reference": null,
+        },
+      },
+      {
+        "domainObject": DomainObjectPropertyMetadata {
+          "name": "region",
+          "nullable": false,
+          "of": DomainObjectReferenceMetadata {
+            "extends": "DomainLiteral",
+            "name": "SurfBreakRegion",
+          },
+          "required": true,
+          "type": "REFERENCE",
+        },
+        "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
+          "isArray": false,
+          "isDatabaseGenerated": false,
+          "isNullable": false,
+          "isUpdatable": false,
+          "name": "region_id",
+          "reference": SqlSchemaReferenceMetadata {
+            "method": "DIRECT_BY_NESTING",
+            "of": DomainObjectReferenceMetadata {
+              "extends": "DomainLiteral",
+              "name": "SurfBreakRegion",
+            },
+          },
+        },
+      },
+      {
+        "domainObject": DomainObjectPropertyMetadata {
+          "name": "label",
+          "nullable": false,
+          "required": true,
+          "type": "STRING",
+        },
+        "sqlSchema": SqlSchemaPropertyMetadata {
+          "external": null,
+          "isArray": false,
+          "isDatabaseGenerated": false,
+          "isNullable": false,
+          "isUpdatable": true,
+          "name": "label",
+          "reference": null,
+        },
+      },
+    ],
+  },
+  SqlSchemaToDomainObjectRelationship {
+    "decorations": {
+      "alias": {
+        "domainObject": null,
+      },
+      "unique": {
         "domainObject": [
           "socialSecurityNumberHash",
         ],

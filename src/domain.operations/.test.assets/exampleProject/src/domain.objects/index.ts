@@ -2,6 +2,8 @@ export * from './AsyncTaskPredictStationCongestion';
 export * from './Carriage';
 export * from './CarriageCargo';
 export * from './Certificate';
+export * from './SurfBreak';
+export * from './SurfBreakRegion';
 export * from './Engineer';
 export * from './Geocode';
 export * from './Invoice';

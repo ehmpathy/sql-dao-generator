@@ -769,3 +769,236 @@ export const findByUuid = async (
   return castFromDatabaseObject(dbObject);
 };"
 `;
+
+exports[`defineDaoFindByMethodCodeForDomainObject given: [case2] a domain object whose unique key has nullable fields when: [t0] findByUnique is defined for a mixed nullable key then: the snapshot shows the whole file 1`] = `
+"import { HasMetadata } from 'type-fns';
+import { VisualogicContext } from 'visualogic';
+
+import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
+import { SurfBreakRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindSurfBreakRegionByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { castFromDatabaseObject } from './castFromDatabaseObject';
+
+export const sql = \`
+  -- query_name = find_surf_break_region_by_unique
+  SELECT
+    surf_break_region.city,
+    surf_break_region.province,
+    surf_break_region.postal
+  FROM view_surf_break_region_hydrated AS surf_break_region
+  WHERE 1=1
+    AND (surf_break_region.city = :city OR (surf_break_region.city IS null AND :city::text IS null))
+    AND surf_break_region.province = :province
+    AND (surf_break_region.postal = :postal OR (surf_break_region.postal IS null AND :postal::text IS null));
+\`;
+
+export const findByUnique = async (
+  {
+    city,
+    province,
+    postal,
+  }: {
+    city: string | null;
+    province: string;
+    postal: string | null;
+  },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<SurfBreakRegion> | null> => {
+  const results = await sqlQueryFindSurfBreakRegionByUnique({
+    dbExecute: context.dbConnection.query,
+    logDebug: context.log.debug,
+    input: {
+      city,
+      province,
+      postal,
+    },
+  });
+  const [dbObject, ...moreDbObjects] = results;
+  if (moreDbObjects.length) throw new Error('expected only one db object for this query');
+  if (!dbObject) return null;
+  return castFromDatabaseObject(dbObject);
+};"
+`;
+
+exports[`defineDaoFindByMethodCodeForDomainObject given: [case2] a domain object whose unique key has nullable fields when: [t2] findByUnique is defined for a nullable nested literal key then: the snapshot shows the whole file 1`] = `
+"import { HasMetadata } from 'type-fns';
+import { VisualogicContext } from 'visualogic';
+
+import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
+import { Geocode, Station } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindStationByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { castFromDatabaseObject } from './castFromDatabaseObject';
+import { geocodeDao } from '../geocodeDao';
+
+export const sql = \`
+  -- query_name = find_station_by_unique
+  SELECT
+    station.id,
+    station.uuid,
+    station.geocode
+  FROM view_station_hydrated AS station
+  JOIN station as view_station_current ON station.id = view_station_current.id
+  WHERE 1=1
+    AND (view_station_current.geocode_id = :geocodeId OR (view_station_current.geocode_id IS null AND :geocodeId::text IS null));
+\`;
+
+export const findByUnique = async (
+  {
+    geocode,
+  }: {
+    geocode: Geocode | null;
+  },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<Station> | null> => {
+  const results = await sqlQueryFindStationByUnique({
+    dbExecute: context.dbConnection.query,
+    logDebug: context.log.debug,
+    input: {
+      geocodeId: geocode === null ? null : geocode.id ? geocode.id : ((await geocodeDao.findByUnique(geocode, context))?.id ?? -1),
+    },
+  });
+  const [dbObject, ...moreDbObjects] = results;
+  if (moreDbObjects.length) throw new Error('expected only one db object for this query');
+  if (!dbObject) return null;
+  return castFromDatabaseObject(dbObject);
+};"
+`;
+
+exports[`defineDaoFindByMethodCodeForDomainObject given: [case2] a domain object whose unique key has nullable fields when: [t3] findByUnique is defined for a literal whose every key is nullable then: the snapshot shows the whole file 1`] = `
+"import { HasMetadata } from 'type-fns';
+import { VisualogicContext } from 'visualogic';
+
+import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
+import { SurfBreakRegion } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindSurfBreakRegionByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { castFromDatabaseObject } from './castFromDatabaseObject';
+
+export const sql = \`
+  -- query_name = find_surf_break_region_by_unique
+  SELECT
+    surf_break_region.city,
+    surf_break_region.province,
+    surf_break_region.postal
+  FROM view_surf_break_region_hydrated AS surf_break_region
+  WHERE 1=1
+    AND (surf_break_region.city = :city OR (surf_break_region.city IS null AND :city::text IS null))
+    AND (surf_break_region.province = :province OR (surf_break_region.province IS null AND :province::text IS null))
+    AND (surf_break_region.postal = :postal OR (surf_break_region.postal IS null AND :postal::text IS null));
+\`;
+
+export const findByUnique = async (
+  {
+    city,
+    province,
+    postal,
+  }: {
+    city: string | null;
+    province: string | null;
+    postal: string | null;
+  },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<SurfBreakRegion> | null> => {
+  const results = await sqlQueryFindSurfBreakRegionByUnique({
+    dbExecute: context.dbConnection.query,
+    logDebug: context.log.debug,
+    input: {
+      city,
+      province,
+      postal,
+    },
+  });
+  const [dbObject, ...moreDbObjects] = results;
+  if (moreDbObjects.length) throw new Error('expected only one db object for this query');
+  if (!dbObject) return null;
+  return castFromDatabaseObject(dbObject);
+};"
+`;
+
+exports[`defineDaoFindByMethodCodeForDomainObject given: [case2] a domain object whose unique key has nullable fields when: [t4] findByUnique is defined for a nullable array key (F02) then: the array key stays non-null, since a null reads as an empty array 1`] = `
+"import { HasMetadata } from 'type-fns';
+import { VisualogicContext } from 'visualogic';
+
+import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
+import { Geocode, TrainRoute } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindTrainRouteByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { castFromDatabaseObject } from './castFromDatabaseObject';
+import { geocodeDao } from '../geocodeDao';
+
+export const sql = \`
+  -- query_name = find_train_route_by_unique
+  SELECT
+    train_route.id,
+    train_route.uuid,
+    train_route.geocodes
+  FROM view_train_route_hydrated AS train_route
+  JOIN view_train_route_current ON train_route.id = view_train_route_current.id
+  WHERE 1=1
+    AND view_train_route_current.geocode_ids = :geocodeIds;
+\`;
+
+export const findByUnique = async (
+  {
+    geocodes,
+  }: {
+    geocodes: Geocode[];
+  },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<TrainRoute> | null> => {
+  const results = await sqlQueryFindTrainRouteByUnique({
+    dbExecute: context.dbConnection.query,
+    logDebug: context.log.debug,
+    input: {
+      geocodeIds: await Promise.all(geocodes.map(async (geocode) => geocode.id ? geocode.id : ((await geocodeDao.findByUnique(geocode, context))?.id ?? -1) )),
+    },
+  });
+  const [dbObject, ...moreDbObjects] = results;
+  if (moreDbObjects.length) throw new Error('expected only one db object for this query');
+  if (!dbObject) return null;
+  return castFromDatabaseObject(dbObject);
+};"
+`;
+
+exports[`defineDaoFindByMethodCodeForDomainObject given: [case2] a domain object whose unique key has nullable fields when: [t5] findByUnique is defined for a nullable directly declared reference key then: the snapshot shows the whole file 1`] = `
+"import { HasMetadata } from 'type-fns';
+import { VisualogicContext } from 'visualogic';
+import { Ref, isRefByPrimary } from 'domain-objects';
+
+import { DatabaseConnection } from '$PATH_TO_DATABASE_CONNECTION';
+import { Carriage, CarriageCargo } from '$PATH_TO_DOMAIN_OBJECT';
+import { sqlQueryFindCarriageCargoByUnique } from '$PATH_TO_GENERATED_SQL_QUERY_FUNCTIONS';
+import { castFromDatabaseObject } from './castFromDatabaseObject';
+import { carriageDao } from '../carriageDao';
+
+export const sql = \`
+  -- query_name = find_carriage_cargo_by_unique
+  SELECT
+    carriage_cargo.id,
+    carriage_cargo.uuid,
+    carriage_cargo.carriage_uuid
+  FROM view_carriage_cargo_hydrated AS carriage_cargo
+  JOIN carriage_cargo as view_carriage_cargo_current ON carriage_cargo.id = view_carriage_cargo_current.id
+  WHERE 1=1
+    AND (view_carriage_cargo_current.carriage_id = (SELECT id FROM carriage WHERE carriage.uuid = :carriageUuid) OR (view_carriage_cargo_current.carriage_id IS null AND :carriageUuid::text IS null));
+\`;
+
+export const findByUnique = async (
+  {
+    carriageRef,
+  }: {
+    carriageRef: Ref<typeof Carriage> | null;
+  },
+  context: { dbConnection: DatabaseConnection } & VisualogicContext,
+): Promise<HasMetadata<CarriageCargo> | null> => {
+  const results = await sqlQueryFindCarriageCargoByUnique({
+    dbExecute: context.dbConnection.query,
+    logDebug: context.log.debug,
+    input: {
+      carriageUuid: carriageRef === null ? null : isRefByPrimary({ of: Carriage })(carriageRef) ? carriageRef.uuid : (await carriageDao.findByRef({ ref: carriageRef }, context).expect('isPresent')).uuid,
+    },
+  });
+  const [dbObject, ...moreDbObjects] = results;
+  if (moreDbObjects.length) throw new Error('expected only one db object for this query');
+  if (!dbObject) return null;
+  return castFromDatabaseObject(dbObject);
+};"
+`;

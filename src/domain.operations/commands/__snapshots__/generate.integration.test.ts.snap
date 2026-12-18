@@ -1,0 +1,3 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`generate use the generated daos surfBreakRegionDao given: [case3] a race has stored the statewide region twice when: [t0] the statewide region is looked up then: it throws loud, and never picks one twin 1`] = `"expected only one db object for this query"`;

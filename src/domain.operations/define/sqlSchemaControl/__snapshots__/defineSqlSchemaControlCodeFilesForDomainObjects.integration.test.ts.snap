@@ -62,6 +62,14 @@ GeneratedCodeFile {
 - type: resource
   path: ./functions/upsert_price.sql
 
+# surf_break_region
+- type: resource
+  path: ./tables/surf_break_region.sql
+- type: resource
+  path: ./views/view_surf_break_region_hydrated.sql
+- type: resource
+  path: ./functions/upsert_surf_break_region.sql
+
 # train_engineer
 - type: resource
   path: ./tables/train_engineer.sql
@@ -101,6 +109,20 @@ GeneratedCodeFile {
   path: ./views/view_invoice_line_item_hydrated.sql
 - type: resource
   path: ./functions/upsert_invoice_line_item.sql
+
+# surf_break
+- type: resource
+  path: ./tables/surf_break.sql
+- type: resource
+  path: ./tables/surf_break_version.sql
+- type: resource
+  path: ./tables/surf_break_cvp.sql
+- type: resource
+  path: ./views/view_surf_break_current.sql
+- type: resource
+  path: ./views/view_surf_break_hydrated.sql
+- type: resource
+  path: ./functions/upsert_surf_break.sql
 
 # train
 - type: resource
