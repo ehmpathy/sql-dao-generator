@@ -2,7 +2,7 @@ import { DomainObject } from 'domain-objects';
 import type { DomainObjectMetadata } from 'domain-objects-metadata';
 import { z } from 'zod';
 
-import { DatabaseLanguage } from './constants';
+import { DatabaseLanguage, DomainObjectsBarrelMech } from './constants';
 
 export interface GeneratedOutputPath {
   to: string;
@@ -19,6 +19,13 @@ const schema = z.object({
       using: z.object({
         log: z.string(),
         DatabaseConnection: z.string(),
+        barrel: z.object({
+          path: z.string(), // path of the domain objects barrel, relative to rootDir
+          mech: z.enum([
+            DomainObjectsBarrelMech.IMPLICIT,
+            DomainObjectsBarrelMech.EXPLICIT,
+          ]),
+        }),
       }),
     }),
     schema: z.object({
@@ -58,6 +65,10 @@ export interface GeneratorConfig {
       using: {
         log: string;
         DatabaseConnection: string;
+        barrel: {
+          path: string; // the barrel the daos import domain objects from
+          mech: DomainObjectsBarrelMech; // implicit when found, explicit when set by the `barrel` key
+        };
       };
     };
     schema: {

@@ -20,3 +20,5 @@ budget:
 briefs:
   not:
     - briefs/domain.terms/term=*.md
+    - briefs/domain.terms/term=*._.choice.reason.md
+    - briefs/domain.terms/term=*._.choice.example=*.md
